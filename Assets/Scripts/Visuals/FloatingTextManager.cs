@@ -33,7 +33,7 @@ namespace BastionCore.Visuals
 
         public void Show(Vector3 worldPosition, string message, Color color, float fontSize = 3.2f, float duration = 0.7f)
         {
-            if (poolManager == null) return;
+            if (poolManager == null || !poolManager.HasPool(PoolKey)) return;
 
             Vector3 jitter = new Vector3(Random.Range(-0.22f, 0.22f), Random.Range(0.1f, 0.32f), 0f);
             GameObject go = poolManager.Spawn(PoolKey, worldPosition + jitter, Quaternion.identity);

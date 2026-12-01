@@ -1,13 +1,11 @@
+using BastionCore.Combat;
 using BastionCore.Core;
-using BastionCore.Enemies;
+using BastionCore.Interfaces;
 using BastionCore.Visuals;
 using UnityEngine;
 
 namespace BastionCore.Enemies
 {
-    /// <summary>
-    /// Concrete Enemy Subclass 1: Chiaroscuro Nevron Fiend (balanced melee rusher).
-    /// </summary>
     public class GruntEnemy : EnemyBase
     {
         public override EnemyType EnemyKind => EnemyType.Grunt;
@@ -19,6 +17,7 @@ namespace BastionCore.Enemies
             maxHealth = 32f + waveNumber * 9f;
             baseMoveSpeed = 1.65f + Mathf.Min(waveNumber * 0.04f, 1.2f);
             towerDamage = 8f + waveNumber * 1.2f;
+            heroMeleeCooldown = 0.85f;
             coinReward = 11 + waveNumber / 2;
             hitRadius = 0.36f;
         }
@@ -26,9 +25,6 @@ namespace BastionCore.Enemies
         protected override Sprite CreateBodySprite() => ProceduralSpriteFactory.GetEnemySprite("Grunt");
     }
 
-    /// <summary>
-    /// Concrete Enemy Subclass 2: Gilded Wraith Runner (fast evasive sine-wave weave).
-    /// </summary>
     public class RunnerEnemy : EnemyBase
     {
         private float weavePhase;
@@ -42,6 +38,7 @@ namespace BastionCore.Enemies
             maxHealth = 20f + waveNumber * 5.5f;
             baseMoveSpeed = 2.65f + Mathf.Min(waveNumber * 0.06f, 1.6f);
             towerDamage = 6f + waveNumber * 0.9f;
+            heroMeleeCooldown = 0.65f;
             coinReward = 14 + waveNumber / 2;
             hitRadius = 0.30f;
             weavePhase = Random.Range(0f, Mathf.PI * 2f);
@@ -49,20 +46,17 @@ namespace BastionCore.Enemies
 
         protected override Sprite CreateBodySprite() => ProceduralSpriteFactory.GetEnemySprite("Runner");
 
-        protected override void MoveBehavior(float dt)
+        protected override void MoveBehavior(float dt, Vector3 targetPos)
         {
-            Vector2 toTower = ((Vector2)targetTower.transform.position - (Vector2)transform.position).normalized;
-            Vector2 perp = new Vector2(-toTower.y, toTower.x);
+            Vector2 toTarget = ((Vector2)targetPos - (Vector2)transform.position).normalized;
+            Vector2 perp = new Vector2(-toTarget.y, toTarget.x);
             weavePhase += dt * 7.5f;
-            Vector2 velocity = (toTower + perp * (Mathf.Sin(weavePhase) * 0.45f)).normalized * CurrentMoveSpeed;
+            Vector2 velocity = (toTarget + perp * (Mathf.Sin(weavePhase) * 0.45f)).normalized * CurrentMoveSpeed;
             transform.position += (Vector3)(velocity * dt);
             bodyRenderer.flipX = velocity.x < 0f;
         }
     }
 
-    /// <summary>
-    /// Concrete Enemy Subclass 3: Obsidian Monolith Tank (overrides TakeDamage with 30% armor mitigation).
-    /// </summary>
     public class TankEnemy : EnemyBase
     {
         private const float ArmorReduction = 0.30f;
@@ -76,6 +70,7 @@ namespace BastionCore.Enemies
             maxHealth = 95f + waveNumber * 26f;
             baseMoveSpeed = 1.05f + Mathf.Min(waveNumber * 0.02f, 0.55f);
             towerDamage = 18f + waveNumber * 2.2f;
+            heroMeleeCooldown = 1.15f;
             coinReward = 26 + waveNumber;
             hitRadius = 0.50f;
         }
@@ -89,10 +84,6 @@ namespace BastionCore.Enemies
         }
     }
 
-    /// <summary>
-    /// Concrete Enemy Subclass 4: Paintress Sovereign Boss (spawns every 10 waves!).
-    /// Overrides MoveBehavior (summons Nevron minions), TakeDamage (Boss HP bar), and OnReachTower (siege slams).
-    /// </summary>
     public class BossEnemy : EnemyBase
     {
         private float summonTimer;
@@ -112,6 +103,7 @@ namespace BastionCore.Enemies
             maxHealth = 420f + waveNumber * 85f;
             baseMoveSpeed = 0.85f + Mathf.Min(waveNumber * 0.012f, 0.4f);
             towerDamage = 24f + waveNumber * 2.5f;
+            heroMeleeCooldown = 1.05f;
             coinReward = 150 + waveNumber * 12;
             hitRadius = 0.85f;
             summonTimer = 3.0f;
@@ -120,26 +112,33 @@ namespace BastionCore.Enemies
 
         protected override Sprite CreateBodySprite() => ProceduralSpriteFactory.GetEnemySprite("Boss");
 
-        protected override void MoveBehavior(float dt)
+        protected override void Update()
         {
-            float distToTower = Vector2.Distance(transform.position, targetTower.transform.position);
-            if (distToTower > targetTower.CollisionRadius + hitRadius * 0.95f)
+            if (IsAlive && waveManager != null && waveManager.IsWaveInProgress)
             {
-                Vector2 dir = ((Vector2)targetTower.transform.position - (Vector2)transform.position).normalized;
-                transform.position += (Vector3)(dir * (CurrentMoveSpeed * dt));
-                bodyRenderer.flipX = dir.x < 0f;
+                summonTimer -= Time.deltaTime;
+                if (summonTimer <= 0f)
+                {
+                    summonTimer = SummonCooldown;
+                    waveManager.SpawnBossMinions(transform.position, 2);
+                    floatingText?.Show(transform.position + Vector3.up * 1.1f, "SUMMON!", BastionPalette.BossCrown, 3.4f, 0.9f);
+                }
             }
+            base.Update();
+        }
 
-            summonTimer -= dt;
-            if (summonTimer <= 0f)
+        protected override void OnAttackHero(IDamageable hero, float dt)
+        {
+            slamTimer -= dt;
+            if (slamTimer <= 0f)
             {
-                summonTimer = SummonCooldown;
-                waveManager?.SpawnBossMinions(transform.position, 2);
-                floatingText?.Show(transform.position + Vector3.up * 1.1f, "SUMMON!", BastionPalette.BossCrown, 3.4f, 0.9f);
+                slamTimer = SlamCooldown;
+                hero.TakeDamage(towerDamage);
+                floatingText?.Show(transform.position + Vector3.up * 0.9f, "PAINTRESS STRIKE!", BastionPalette.DangerRed, 3.4f, 0.8f);
             }
         }
 
-        protected override void OnReachTower(Combat.MainTower tower, float dt)
+        protected override void OnReachTower(MainTower tower, float dt)
         {
             slamTimer -= dt;
             if (slamTimer <= 0f)

@@ -1,4 +1,3 @@
-using System;
 using BastionCore.Combat;
 using BastionCore.Core;
 using BastionCore.Interfaces;
@@ -8,9 +7,10 @@ using UnityEngine;
 namespace BastionCore.Enemies
 {
     /// <summary>
-    /// OOP Abstraction, Encapsulation & Inheritance:
-    /// Abstract base class for all monster types implementing IDamageable.
-    /// Subclasses override MoveBehavior, TakeDamage, and OnReachTower to exhibit Polymorphism.
+    /// OOP Abstraction, Encapsulation & Polymorphism:
+    /// Abstract base class for all monsters implementing IDamageable.
+    /// Prioritizes targeting & attacking living HeroBase units FIRST via IDamageable,
+    /// then targets MainTower once no Heroes remain.
     /// </summary>
     public abstract class EnemyBase : MonoBehaviour, IDamageable
     {
@@ -18,6 +18,7 @@ namespace BastionCore.Enemies
         protected float maxHealth;
         protected float baseMoveSpeed;
         protected float towerDamage;
+        protected float heroMeleeCooldown = 0.85f;
         protected int coinReward;
         protected float hitRadius = 0.45f;
 
@@ -34,6 +35,7 @@ namespace BastionCore.Enemies
         private float slowFactor = 1f;
         private float slowTimer;
         private float hitFlashTimer;
+        private float attackTimer;
         private float spawnAge;
         private Vector3 baseScale = Vector3.one;
 
@@ -67,6 +69,7 @@ namespace BastionCore.Enemies
             slowFactor = 1f;
             slowTimer = 0f;
             hitFlashTimer = 0f;
+            attackTimer = 0f;
             spawnAge = 0f;
 
             EnsureVisuals();
@@ -78,8 +81,8 @@ namespace BastionCore.Enemies
 
         protected abstract void ConfigureBaseStats(int waveNumber);
         protected abstract Sprite CreateBodySprite();
-        protected virtual float VisualScale => 0.72f;
-        protected virtual float HpBarOffsetY => 0.56f;
+        protected virtual float VisualScale => 1.0f;
+        protected virtual float HpBarOffsetY => 0.65f;
 
         protected void EnsureVisuals()
         {
@@ -94,7 +97,6 @@ namespace BastionCore.Enemies
             baseScale = Vector3.one * VisualScale;
             bodyGo.transform.localScale = baseScale;
 
-            // Clean mini world-space HP bar anchored strictly above the non-rotating root
             hpBarRoot = new GameObject("HpBar");
             hpBarRoot.transform.SetParent(transform, false);
             hpBarRoot.transform.localPosition = new Vector3(0f, HpBarOffsetY, 0f);
@@ -128,14 +130,12 @@ namespace BastionCore.Enemies
 
             float dt = Time.deltaTime;
             spawnAge += dt;
+            if (attackTimer > 0f) attackTimer -= dt;
 
             if (slowTimer > 0f)
             {
                 slowTimer -= dt;
-                if (slowTimer <= 0f)
-                {
-                    slowFactor = 1f;
-                }
+                if (slowTimer <= 0f) slowFactor = 1f;
             }
 
             if (hitFlashTimer > 0f)
@@ -154,34 +154,92 @@ namespace BastionCore.Enemies
                 bodyRenderer.color = baseTint;
             }
 
-            // Subtle organic breathing pulse on visual body only so HP bar stays crisp and steady
             float bob = 1f + Mathf.Sin(spawnAge * 7f) * 0.035f;
             bodyRenderer.transform.localScale = new Vector3(baseScale.x * bob, baseScale.y / bob, 1f);
 
-            MoveBehavior(dt);
+            // Priority Target Acquisition: Heroes FIRST, MainTower SECOND!
+            IDamageable priorityTarget = AcquirePriorityTarget(out Vector3 targetPos, out float targetRadius, out bool isHeroTarget);
+            if (priorityTarget == null || !priorityTarget.IsAlive) return;
 
-            float distToTower = Vector2.Distance(transform.position, targetTower.transform.position);
-            if (distToTower <= targetTower.CollisionRadius + hitRadius)
+            float distToTarget = Vector2.Distance(transform.position, targetPos);
+            float engageDist = targetRadius + hitRadius;
+
+            if (distToTarget > engageDist)
             {
-                OnReachTower(targetTower, dt);
+                MoveBehavior(dt, targetPos);
+            }
+            else
+            {
+                if (isHeroTarget)
+                {
+                    OnAttackHero(priorityTarget, dt);
+                }
+                else
+                {
+                    OnReachTower(targetTower, dt);
+                }
             }
         }
 
         protected float CurrentMoveSpeed => baseMoveSpeed * slowFactor;
 
         /// <summary>
-        /// Polymorphic movement hook overridden by RunnerEnemy (evasive weave) and BossEnemy (aura & summon).
+        /// OOP Interface Polymorphism:
+        /// Returns the nearest living HeroBase as IDamageable FIRST; falls back to MainTower if no Heroes are alive.
         /// </summary>
-        protected virtual void MoveBehavior(float dt)
+        protected IDamageable AcquirePriorityTarget(out Vector3 targetPos, out float targetRadius, out bool isHeroTarget)
         {
-            Vector2 dir = ((Vector2)targetTower.transform.position - (Vector2)transform.position).normalized;
+            if (waveManager != null)
+            {
+                var heroes = waveManager.GetActiveHeroes();
+                HeroBase closestHero = null;
+                float bestSqr = float.MaxValue;
+
+                for (int i = 0; i < heroes.Count; i++)
+                {
+                    HeroBase h = heroes[i];
+                    if (h == null || !h.IsAlive || !h.gameObject.activeInHierarchy) continue;
+                    float sqr = ((Vector2)h.transform.position - (Vector2)transform.position).sqrMagnitude;
+                    if (sqr < bestSqr)
+                    {
+                        bestSqr = sqr;
+                        closestHero = h;
+                    }
+                }
+
+                if (closestHero != null)
+                {
+                    targetPos = closestHero.transform.position;
+                    targetRadius = closestHero.CollisionRadius;
+                    isHeroTarget = true;
+                    return closestHero;
+                }
+            }
+
+            targetPos = targetTower.transform.position;
+            targetRadius = targetTower.CollisionRadius;
+            isHeroTarget = false;
+            return targetTower;
+        }
+
+        protected virtual void MoveBehavior(float dt, Vector3 targetPos)
+        {
+            Vector2 dir = ((Vector2)targetPos - (Vector2)transform.position).normalized;
             transform.position += (Vector3)(dir * (CurrentMoveSpeed * dt));
             bodyRenderer.flipX = dir.x < 0f;
         }
 
         /// <summary>
-        /// Polymorphic tower impact hook. Regular monsters strike and despawn; BossEnemy stays and slams periodically.
+        /// Polymorphic melee strike against a living Hero via IDamageable.
         /// </summary>
+        protected virtual void OnAttackHero(IDamageable hero, float dt)
+        {
+            if (attackTimer > 0f) return;
+            attackTimer = heroMeleeCooldown;
+            hero.TakeDamage(towerDamage);
+            audioManager?.PlayTowerHit();
+        }
+
         protected virtual void OnReachTower(MainTower tower, float dt)
         {
             tower.TakeDamage(towerDamage);

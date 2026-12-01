@@ -11,15 +11,17 @@ namespace BastionCore.Core
 {
     /// <summary>
     /// Central Game Loop Controller & State Machine:
-    /// - Starts Wave 1 immediately upon beginning an expedition (no pre-wave shop).
-    /// - During WaveCombat: players draw & deploy random Hero Cards LIVE with Coins via GoF HeroFactory.
-    /// - After each Wave: enters Post-Wave Expedition Shop (UpgradePhase) with 3 random Upgrade Cards
-    ///   (choose 1 free Relic) + Coin Shop for Main Tower & placed Hero upgrades.
+    /// - Starts Wave 1 immediately upon beginning an expedition.
+    /// - During WaveCombat: players deploy random Hero Cards ANYWHERE on the battlefield (free placement
+    ///   with live ghost preview), command Heroes to walk via Right-Click, while monsters prioritize Heroes first!
+    /// - After each Wave: enters Post-Wave Shop (Monolith & Hero upgrades).
+    /// - Every 5th Wave (Wave 5, 10, 15, ...): opens the 3-Card Random Expedition Perk Draft!
     /// </summary>
     public class GameManager : MonoBehaviour
     {
         public const int RerollCost = 15;
-        public const int HeroSlotCount = 8;
+        public const int MaxActiveHeroes = 10;
+        public const int PerkWaveInterval = 5;
         public const float HeroRingRadius = 2.65f;
 
         private GameState currentState = GameState.Title;
@@ -37,10 +39,12 @@ namespace BastionCore.Core
 
         private readonly HeroCardDeck heroCardDeck = new HeroCardDeck();
         private readonly UpgradeCardDeck upgradeCardDeck = new UpgradeCardDeck();
-        private readonly List<HeroSlot> heroSlots = new List<HeroSlot>();
+        private readonly List<HeroBase> activeHeroes = new List<HeroBase>();
 
+        private SpriteRenderer placementGhost;
         private int selectedCardIndex = -1;
         private int pickedRelicIndex = -1;
+        private bool isPerkWaveAvailable;
         private DefenderBase selectedDefender;
 
         public GameState CurrentState => currentState;
@@ -52,15 +56,17 @@ namespace BastionCore.Core
         public ProceduralAudioManager Audio => audioManager;
         public IReadOnlyList<HeroCardData> CurrentCardOffer => heroCardDeck.CurrentOffer;
         public IReadOnlyList<UpgradeCardData> CurrentPostWaveCards => upgradeCardDeck.CurrentDraft;
+        public IReadOnlyList<HeroBase> ActiveHeroes => activeHeroes;
         public int SelectedCardIndex => selectedCardIndex;
         public int PickedRelicIndex => pickedRelicIndex;
+        public bool IsPerkWaveAvailable => isPerkWaveAvailable;
         public bool HasPickedRelic => pickedRelicIndex >= 0;
         public DefenderBase SelectedDefender => selectedDefender;
-        public IReadOnlyList<HeroSlot> HeroSlots => heroSlots;
 
         public event Action<GameState> OnStateChanged;
         public event Action OnCardOfferChanged;
         public event Action OnPostWaveCardsChanged;
+        public event Action OnActiveHeroesChanged;
         public event Action<DefenderBase> OnSelectedDefenderChanged;
         public event Action<string> OnBannerMessage;
 
@@ -83,7 +89,8 @@ namespace BastionCore.Core
             audioManager = audioMgr;
             cameraFeedback = camFeedback;
 
-            CreateHeroSlots();
+            waveManager.BindHeroRosterProvider(() => activeHeroes);
+            BuildPlacementGhost();
 
             waveManager.OnWaveCompleted += HandleWaveCompleted;
             waveManager.OnWaveStarted += HandleWaveStarted;
@@ -92,21 +99,14 @@ namespace BastionCore.Core
             EnterTitleState();
         }
 
-        private void CreateHeroSlots()
+        private void BuildPlacementGhost()
         {
-            var container = new GameObject("HeroSlots").transform;
-            container.SetParent(transform, false);
-
-            for (int i = 0; i < HeroSlotCount; i++)
-            {
-                float angle = (i * 360f / HeroSlotCount) * Mathf.Deg2Rad;
-                Vector3 pos = new Vector3(Mathf.Cos(angle) * HeroRingRadius, Mathf.Sin(angle) * HeroRingRadius, 0f);
-                var slotGo = new GameObject($"HeroSlot_{i}");
-                slotGo.transform.SetParent(container, false);
-                var slot = slotGo.AddComponent<HeroSlot>();
-                slot.Initialize(i, pos);
-                heroSlots.Add(slot);
-            }
+            var ghostGo = new GameObject("HeroPlacementGhost");
+            ghostGo.transform.SetParent(transform, false);
+            placementGhost = ghostGo.AddComponent<SpriteRenderer>();
+            placementGhost.sortingOrder = 24;
+            ghostGo.transform.localScale = Vector3.one * 1.1f;
+            ghostGo.SetActive(false);
         }
 
         public void EnterTitleState()
@@ -118,6 +118,7 @@ namespace BastionCore.Core
             mainTower.ResetTower();
             economyManager.ResetRun(95);
             pickedRelicIndex = -1;
+            isPerkWaveAvailable = false;
 
             combatTimeScale = 1f;
             Time.timeScale = 1f;
@@ -125,9 +126,6 @@ namespace BastionCore.Core
             SetState(GameState.Title);
         }
 
-        /// <summary>
-        /// Immediately starts Wave 1 combat with 3 random Hero Cards ready at the bottom bar!
-        /// </summary>
         public void StartNewRun()
         {
             CancelCardSelection();
@@ -136,6 +134,7 @@ namespace BastionCore.Core
             mainTower.ResetTower();
             economyManager.ResetRun(95);
             pickedRelicIndex = -1;
+            isPerkWaveAvailable = false;
 
             combatTimeScale = 1f;
             Time.timeScale = 1f;
@@ -153,6 +152,7 @@ namespace BastionCore.Core
 
             CancelCardSelection();
             pickedRelicIndex = -1;
+            isPerkWaveAvailable = false;
             Time.timeScale = combatTimeScale;
             SetState(GameState.WaveCombat);
             waveManager.StartNextWave();
@@ -201,9 +201,6 @@ namespace BastionCore.Core
             return true;
         }
 
-        /// <summary>
-        /// Allows selecting a random Hero Card LIVE during WaveCombat to deploy onto any open slot!
-        /// </summary>
         public void SelectHeroCard(int cardIndex)
         {
             if (currentState != GameState.WaveCombat) return;
@@ -222,64 +219,78 @@ namespace BastionCore.Core
                 return;
             }
 
-            if (!HasEmptyHeroSlot())
+            if (activeHeroes.Count >= MaxActiveHeroes)
             {
-                floatingText?.Show(Vector3.up * 1.1f, "ALL SLOTS OCCUPIED!", BastionPalette.DangerRed, 3.0f, 0.8f);
+                floatingText?.Show(Vector3.up * 1.1f, $"MAX {MaxActiveHeroes} HEROES!", BastionPalette.DangerRed, 3.0f, 0.8f);
                 return;
             }
 
             selectedCardIndex = cardIndex;
-            HighlightEmptySlots(true, card.ThemeColor);
+            ShowPlacementGhost(card);
             OnCardOfferChanged?.Invoke();
-            OnBannerMessage?.Invoke($"CLICK ANY GLOWING PEDESTAL TO SUMMON {card.CardTitle.ToUpper()}");
+            OnBannerMessage?.Invoke($"CLICK ANYWHERE ON THE ARENA TO DEPLOY {card.CardTitle.ToUpper()}");
         }
 
         public void CancelCardSelection()
         {
             if (selectedCardIndex == -1) return;
             selectedCardIndex = -1;
-            HighlightEmptySlots(false, BastionPalette.GoldAccent);
+            HidePlacementGhost();
+            RefreshSelectedRangeRing();
             OnCardOfferChanged?.Invoke();
         }
 
         /// <summary>
-        /// Deploys the selected Hero Card using its GoF HeroFactory (no switch-case!),
-        /// and immediately draws a fresh random Hero Card into that hand slot.
+        /// Free Hero Placement ANYWHERE in the battlefield! Uses GoF HeroFactory (zero switch-case).
         /// </summary>
-        public bool TryPlaceSelectedHeroAtSlot(HeroSlot slot)
+        public bool TryDeploySelectedHeroAt(Vector3 worldPosition)
         {
-            if (slot == null || slot.IsOccupied || selectedCardIndex < 0) return false;
-            if (selectedCardIndex >= heroCardDeck.CurrentOffer.Count) return false;
+            if (selectedCardIndex < 0 || selectedCardIndex >= heroCardDeck.CurrentOffer.Count) return false;
+            if (activeHeroes.Count >= MaxActiveHeroes) return false;
 
             HeroCardData card = heroCardDeck.CurrentOffer[selectedCardIndex];
             if (!economyManager.TrySpendCoins(card.CoinCost)) return false;
 
+            Vector3 safePos = HeroBase.ClampToArena(worldPosition);
             HeroBase hero = card.Factory.SpawnHero(
-                card, slot.transform.position,
+                card, safePos,
                 waveManager, poolManager, economyManager, audioManager, floatingText);
-            slot.AssignHero(hero);
 
-            // Replace deployed card with a fresh random Hero Card so the player can keep summoning during combat
+            hero.OnHeroDefeated += HandleHeroDefeated;
+            activeHeroes.Add(hero);
+
+            // Replace deployed card with a fresh random Hero Card
             HeroCardData replacement = heroCardDeck.DrawSingleReplacement(card.HeroType);
             heroCardDeck.ReplaceOfferSlot(selectedCardIndex, replacement);
 
             selectedCardIndex = -1;
-            HighlightEmptySlots(false, BastionPalette.GoldAccent);
+            HidePlacementGhost();
 
             audioManager?.PlayUpgrade();
-            floatingText?.Show(slot.transform.position + Vector3.up * 0.65f, $"{card.CardTitle}!", card.ThemeColor, 3.2f, 0.95f);
+            floatingText?.Show(safePos + Vector3.up * 0.65f, $"{card.CardTitle}!", card.ThemeColor, 3.2f, 0.95f);
 
             SelectDefender(hero);
+            OnActiveHeroesChanged?.Invoke();
             OnCardOfferChanged?.Invoke();
             return true;
         }
 
+        private void HandleHeroDefeated(HeroBase hero)
+        {
+            activeHeroes.Remove(hero);
+            if (selectedDefender == hero)
+            {
+                SelectDefender(null);
+            }
+            OnActiveHeroesChanged?.Invoke();
+        }
+
         /// <summary>
-        /// Claims 1 of the 3 random Post-Wave Upgrade Cards (Relic Draft) after clearing a Wave.
+        /// Claims 1 of the 3 random Expedition Perks (available every 5 waves: Wave 5, 10, 15, ...).
         /// </summary>
         public bool PickPostWaveCard(int index)
         {
-            if (currentState != GameState.UpgradePhase || HasPickedRelic) return false;
+            if (currentState != GameState.UpgradePhase || !isPerkWaveAvailable || HasPickedRelic) return false;
             if (index < 0 || index >= upgradeCardDeck.CurrentDraft.Count) return false;
 
             pickedRelicIndex = index;
@@ -287,7 +298,7 @@ namespace BastionCore.Core
             chosen.Apply(this);
 
             audioManager?.PlayUpgrade();
-            floatingText?.Show(Vector3.up * 1.4f, $"RELIC: {chosen.Title.ToUpper()}!", chosen.AccentColor, 3.5f, 1.1f);
+            floatingText?.Show(Vector3.up * 1.4f, $"PERK: {chosen.Title.ToUpper()}!", chosen.AccentColor, 3.5f, 1.1f);
             RefreshSelectedRangeRing();
             OnPostWaveCardsChanged?.Invoke();
             return true;
@@ -296,61 +307,53 @@ namespace BastionCore.Core
         public void ApplyGlobalFireRateRelic(float mult)
         {
             mainTower.ApplyStatRelic(1f, mult, 0f);
-            foreach (HeroBase hero in GetPlacedHeroes()) hero.ApplyStatRelic(1f, mult, 0f);
+            for (int i = 0; i < activeHeroes.Count; i++) activeHeroes[i].ApplyStatRelic(1f, mult, 0f);
         }
 
         public void ApplyGlobalDamageRelic(float mult)
         {
             mainTower.ApplyStatRelic(mult, 1f, 0f);
-            foreach (HeroBase hero in GetPlacedHeroes()) hero.ApplyStatRelic(mult, 1f, 0f);
+            for (int i = 0; i < activeHeroes.Count; i++) activeHeroes[i].ApplyStatRelic(mult, 1f, 0f);
         }
 
         public void ApplyGlobalRangeRelic(float flatBonus)
         {
             mainTower.ApplyStatRelic(1f, 1f, flatBonus);
-            foreach (HeroBase hero in GetPlacedHeroes()) hero.ApplyStatRelic(1f, 1f, flatBonus);
+            for (int i = 0; i < activeHeroes.Count; i++) activeHeroes[i].ApplyStatRelic(1f, 1f, flatBonus);
         }
 
         public void PromoteAllHeroesOrGrantGold(int fallbackGold)
         {
-            var placed = GetPlacedHeroes();
-            if (placed.Count == 0)
+            if (activeHeroes.Count == 0)
             {
                 economyManager.AddCoins(fallbackGold);
                 return;
             }
-            for (int i = 0; i < placed.Count; i++) placed[i].ForceFreeLevelUp();
+            for (int i = 0; i < activeHeroes.Count; i++) activeHeroes[i].ForceFreeLevelUp();
         }
 
         public List<HeroBase> GetPlacedHeroes()
         {
-            List<HeroBase> list = new List<HeroBase>();
-            for (int i = 0; i < heroSlots.Count; i++)
-            {
-                if (heroSlots[i].IsOccupied) list.Add(heroSlots[i].PlacedHero);
-            }
-            return list;
+            return new List<HeroBase>(activeHeroes);
         }
 
         public void SelectDefender(DefenderBase defender)
         {
             selectedDefender = defender;
-            if (defender != null)
-            {
-                arenaRenderer?.ShowRangeIndicator(defender.transform.position, defender.AttackRange, defender.AccentColor);
-            }
-            else
-            {
-                arenaRenderer?.HideRangeIndicator();
-            }
+            RefreshSelectedRangeRing();
             OnSelectedDefenderChanged?.Invoke(selectedDefender);
         }
 
         public void RefreshSelectedRangeRing()
         {
-            if (selectedDefender != null)
+            if (selectedCardIndex >= 0) return; // Placement ghost owns range ring while deploying
+            if (selectedDefender != null && selectedDefender.gameObject != null)
             {
                 arenaRenderer?.ShowRangeIndicator(selectedDefender.transform.position, selectedDefender.AttackRange, selectedDefender.AccentColor);
+            }
+            else
+            {
+                arenaRenderer?.HideRangeIndicator();
             }
         }
 
@@ -359,7 +362,7 @@ namespace BastionCore.Core
             if (isBossWave)
                 OnBannerMessage?.Invoke($"WARNING: WAVE {wave} — PAINTRESS SOVEREIGN APPROACHES!");
             else
-                OnBannerMessage?.Invoke($"WAVE {wave} — DEFEND THE MONOLITH • DEPLOY HEROES BELOW");
+                OnBannerMessage?.Invoke($"WAVE {wave} — DEPLOY HEROES ANYWHERE • RIGHT-CLICK TO MOVE SELECTED HERO");
         }
 
         private void HandleWaveCompleted(int wave)
@@ -368,13 +371,28 @@ namespace BastionCore.Core
 
             CancelCardSelection();
             SelectDefender(null);
+
+            // Heal Main Tower slightly and surviving Heroes 40% between waves
             mainTower.Heal(mainTower.MaxHealth * 0.08f);
+            for (int i = 0; i < activeHeroes.Count; i++)
+            {
+                if (activeHeroes[i] != null && activeHeroes[i].IsAlive)
+                {
+                    activeHeroes[i].HealPercent(0.40f);
+                }
+            }
 
             Time.timeScale = 1f;
             pickedRelicIndex = -1;
-            upgradeCardDeck.DrawThreeCards();
-            heroCardDeck.DrawRandomOffer(3);
 
+            // Perks are randomly drafted ONLY every 5 waves (Wave 5, 10, 15, ...)
+            isPerkWaveAvailable = (wave > 0 && wave % PerkWaveInterval == 0);
+            if (isPerkWaveAvailable)
+            {
+                upgradeCardDeck.DrawThreeCards();
+            }
+
+            heroCardDeck.DrawRandomOffer(3);
             SetState(GameState.UpgradePhase);
             OnPostWaveCardsChanged?.Invoke();
             OnCardOfferChanged?.Invoke();
@@ -393,7 +411,49 @@ namespace BastionCore.Core
         private void Update()
         {
             HandleKeyboardShortcuts();
-            HandleWorldPointerClick();
+            UpdatePlacementGhostCursor();
+            HandleWorldPointerInput();
+
+            // Keep range indicator synced as walking Heroes move!
+            if (selectedCardIndex < 0 && selectedDefender != null && selectedDefender.gameObject != null)
+            {
+                arenaRenderer?.ShowRangeIndicator(selectedDefender.transform.position, selectedDefender.AttackRange, selectedDefender.AccentColor);
+            }
+        }
+
+        private void ShowPlacementGhost(HeroCardData card)
+        {
+            if (placementGhost == null) return;
+            placementGhost.sprite = card.HeroType switch
+            {
+                HeroClassType.Archer => ProceduralSpriteFactory.GetHeroSprite("Archer", BastionPalette.HeroArcher, BastionPalette.TowerSecondary),
+                HeroClassType.Mage => ProceduralSpriteFactory.GetHeroSprite("Mage", BastionPalette.HeroMage, BastionPalette.GoldAccent),
+                HeroClassType.Lightning => ProceduralSpriteFactory.GetHeroSprite("Lightning", BastionPalette.HeroLightning, BastionPalette.TowerSecondary),
+                _ => ProceduralSpriteFactory.GetHeroSprite("Frost", BastionPalette.HeroFrost, BastionPalette.TowerSecondary)
+            };
+            placementGhost.color = BastionPalette.WithAlpha(Color.white, 0.72f);
+            placementGhost.gameObject.SetActive(true);
+        }
+
+        private void HidePlacementGhost()
+        {
+            if (placementGhost != null) placementGhost.gameObject.SetActive(false);
+        }
+
+        private void UpdatePlacementGhostCursor()
+        {
+            if (selectedCardIndex < 0 || placementGhost == null || !placementGhost.gameObject.activeSelf) return;
+            var mouse = Mouse.current;
+            Camera cam = Camera.main;
+            if (mouse == null || cam == null) return;
+
+            Vector2 screenPos = mouse.position.ReadValue();
+            Vector3 world3 = cam.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, -cam.transform.position.z));
+            Vector3 safePos = HeroBase.ClampToArena(world3);
+            placementGhost.transform.position = safePos;
+
+            HeroCardData card = heroCardDeck.CurrentOffer[selectedCardIndex];
+            arenaRenderer?.ShowRangeIndicator(safePos, card.BaseRange, card.ThemeColor);
         }
 
         private void HandleKeyboardShortcuts()
@@ -414,78 +474,78 @@ namespace BastionCore.Core
             }
         }
 
-        private void HandleWorldPointerClick()
+        private void HandleWorldPointerInput()
         {
             if (currentState != GameState.WaveCombat) return;
 
             var mouse = Mouse.current;
-            if (mouse == null) return;
-
-            if (mouse.rightButton.wasPressedThisFrame && selectedCardIndex >= 0)
-            {
-                CancelCardSelection();
-                return;
-            }
-
-            if (!mouse.leftButton.wasPressedThisFrame) return;
-
-            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
-            {
-                return;
-            }
-
             Camera cam = Camera.main;
-            if (cam == null) return;
+            if (mouse == null || cam == null) return;
 
             Vector2 screenPos = mouse.position.ReadValue();
             Vector3 world3 = cam.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, -cam.transform.position.z));
             Vector2 worldPos = new Vector2(world3.x, world3.y);
 
-            for (int i = 0; i < heroSlots.Count; i++)
+            // Right-Click: cancel Hero Card placement OR command selected Hero to WALK to destination!
+            if (mouse.rightButton.wasPressedThisFrame)
             {
-                HeroSlot slot = heroSlots[i];
-                if (Vector2.Distance(worldPos, slot.transform.position) <= 0.78f)
+                if (selectedCardIndex >= 0)
                 {
-                    if (selectedCardIndex >= 0 && !slot.IsOccupied)
-                    {
-                        TryPlaceSelectedHeroAtSlot(slot);
-                        return;
-                    }
-                    if (slot.IsOccupied)
-                    {
-                        SelectDefender(slot.PlacedHero);
-                        return;
-                    }
+                    CancelCardSelection();
+                    return;
+                }
+
+                if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
+
+                if (selectedDefender is HeroBase selectedHero && selectedHero.IsAlive)
+                {
+                    selectedHero.CommandMoveTo(world3);
+                }
+                return;
+            }
+
+            if (!mouse.leftButton.wasPressedThisFrame) return;
+            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
+
+            // 1. If a Hero Card is selected, deploy freely ANYWHERE on the battlefield!
+            if (selectedCardIndex >= 0)
+            {
+                TryDeploySelectedHeroAt(world3);
+                return;
+            }
+
+            // 2. Check clicking any living Hero to select & inspect / command walk
+            for (int i = 0; i < activeHeroes.Count; i++)
+            {
+                HeroBase hero = activeHeroes[i];
+                if (hero != null && hero.IsAlive && Vector2.Distance(worldPos, hero.transform.position) <= 0.72f)
+                {
+                    SelectDefender(hero);
+                    return;
                 }
             }
 
+            // 3. Check Main Tower click
             if (Vector2.Distance(worldPos, mainTower.transform.position) <= mainTower.CollisionRadius + 0.4f)
             {
                 SelectDefender(mainTower);
                 return;
             }
 
-            if (selectedCardIndex >= 0) CancelCardSelection();
-            else SelectDefender(null);
-        }
-
-        private bool HasEmptyHeroSlot()
-        {
-            for (int i = 0; i < heroSlots.Count; i++)
-                if (!heroSlots[i].IsOccupied) return true;
-            return false;
-        }
-
-        private void HighlightEmptySlots(bool active, Color color)
-        {
-            for (int i = 0; i < heroSlots.Count; i++)
-                heroSlots[i].SetPlacementHighlight(active, color);
+            SelectDefender(null);
         }
 
         private void ClearAllHeroes()
         {
-            for (int i = 0; i < heroSlots.Count; i++)
-                heroSlots[i].ClearHero();
+            for (int i = activeHeroes.Count - 1; i >= 0; i--)
+            {
+                if (activeHeroes[i] != null)
+                {
+                    Destroy(activeHeroes[i].gameObject);
+                }
+            }
+            activeHeroes.Clear();
+            OnActiveHeroesChanged?.Invoke();
         }
 
         private void SetState(GameState next)

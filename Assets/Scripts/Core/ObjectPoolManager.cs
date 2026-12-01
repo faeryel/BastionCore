@@ -45,6 +45,8 @@ namespace BastionCore.Core
             }
         }
 
+        public bool HasPool(string key) => pools.ContainsKey(key);
+
         /// <summary>
         /// Dequeues an inactive instance in O(1), or creates one if the Queue is empty.
         /// </summary>

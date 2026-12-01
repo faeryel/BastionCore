@@ -55,6 +55,9 @@ namespace BastionCore.UI
         private GameObject postWaveShopModal;
         private TextMeshProUGUI shopHeaderTitle;
         private TextMeshProUGUI shopCoinsText;
+        private GameObject relicAreaRoot;
+        private GameObject nextPerkNoticeBar;
+        private TextMeshProUGUI nextPerkNoticeText;
         private TextMeshProUGUI relicPromptText;
         private readonly List<RelicCardUI> relicCardUIs = new List<RelicCardUI>();
         private readonly Dictionary<TowerStatType, Button> towerStatButtons = new Dictionary<TowerStatType, Button>();
@@ -261,8 +264,9 @@ namespace BastionCore.UI
                 new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
                 new Vector2(-530f, 24f), new Vector2(530f, 178f)).gameObject;
 
-            var header = UIHelper.CreateText(combatHeroBar.transform, "HandHeader", "EXPEDITION HERO CARDS  •  CLICK CARD THEN CLICK ANY PEDESTAL TO DEPLOY", 14f, BastionPalette.GoldAccent, TextAlignmentOptions.Left, FontStyles.Bold);
-            SetAnchored(header.rectTransform, new Vector2(0f, 1f), new Vector2(0.8f, 1f), new Vector2(16f, -17f), new Vector2(0f, 22f), new Vector2(0f, 0.5f));
+            var header = UIHelper.CreateText(combatHeroBar.transform, "HandHeader", "HERO CARDS  •  CLICK CARD -> CLICK ANYWHERE TO DEPLOY  •  RIGHT-CLICK TO MOVE HERO", 14f, BastionPalette.GoldAccent, TextAlignmentOptions.Left, FontStyles.Bold);
+            header.textWrappingMode = TextWrappingModes.NoWrap;
+            SetAnchored(header.rectTransform, new Vector2(0f, 1f), new Vector2(0.86f, 1f), new Vector2(16f, -17f), new Vector2(0f, 22f), new Vector2(0f, 0.5f));
 
             rerollBtn = UIHelper.CreateButton(combatHeroBar.transform, "RerollBtn", $"REROLL\n{GameManager.RerollCost}g", BastionPalette.PanelCardBg, BastionPalette.GoldAccent, 16f, out rerollLabel);
             var rrRt = rerollBtn.GetComponent<RectTransform>();
@@ -350,11 +354,18 @@ namespace BastionCore.UI
             shopCoinsText = UIHelper.CreateText(modal, "ShopCoins", "GOLD: 150g", 26f, BastionPalette.GoldAccent, TextAlignmentOptions.Right, FontStyles.Bold);
             SetAnchored(shopCoinsText.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-28f, -34f), new Vector2(280f, 36f), new Vector2(1f, 0.5f));
 
-            // SECTION 1: 3 RANDOM UPGRADE RELIC CARDS (FREE CHOICE)
+            // SECTION 1A: 3 RANDOM PERK CARDS (ONLY EVERY 5 WAVES: Wave 5, 10, 15...)
             var relicArea = UIHelper.CreatePanel(modal, "RelicDraftArea", BastionPalette.WithAlpha(BastionPalette.ArenaFloor, 0.85f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(24f, -338f), new Vector2(-24f, -66f));
+            relicAreaRoot = relicArea.gameObject;
 
-            relicPromptText = UIHelper.CreateText(relicArea, "RelicPrompt", "CHOOSE 1 OF 3 RANDOM EXPEDITION RELICS (FREE REWARD)", 17f, BastionPalette.TowerSecondary, TextAlignmentOptions.Left, FontStyles.Bold);
+            relicPromptText = UIHelper.CreateText(relicArea, "RelicPrompt", "WAVE 5 MILESTONE  —  CHOOSE 1 OF 3 RANDOM EXPEDITION PERKS (FREE)", 17f, BastionPalette.TowerSecondary, TextAlignmentOptions.Left, FontStyles.Bold);
             SetAnchored(relicPromptText.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(16f, -20f), new Vector2(-32f, 26f), new Vector2(0f, 0.5f));
+
+            // SECTION 1B: Notice bar on non-5th waves showing countdown to next Perk Draft
+            var noticeRt = UIHelper.CreatePanel(modal, "NextPerkNoticeBar", BastionPalette.WithAlpha(BastionPalette.ArenaFloor, 0.85f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(24f, -180f), new Vector2(-24f, -72f));
+            nextPerkNoticeBar = noticeRt.gameObject;
+            nextPerkNoticeText = UIHelper.CreateText(noticeRt, "NoticeText", "NEXT RANDOM PERK DRAFT AT WAVE 5 (EVERY 5 WAVES)\nSPEND GOLD BELOW TO UPGRADE YOUR MONOLITH & SURVIVING HEROES", 20f, BastionPalette.TextMuted, TextAlignmentOptions.Center, FontStyles.Bold);
+            UIHelper.StretchFull(nextPerkNoticeText.rectTransform, 24f, 12f);
 
             for (int i = 0; i < 3; i++)
             {
@@ -432,18 +443,18 @@ namespace BastionCore.UI
             shopNoHeroesHint = UIHelper.CreateText(heroShop, "NoHeroesHint", "No Heroes deployed yet.\nDeploy random Hero Cards during Wave Combat!", 16f, BastionPalette.TextMuted, TextAlignmentOptions.Center);
             UIHelper.StretchFull(shopNoHeroesHint.rectTransform, 24f, 44f);
 
-            // 8 possible hero upgrade slots (2 columns x 4 rows)
-            for (int i = 0; i < GameManager.HeroSlotCount; i++)
+            // 10 possible hero upgrade slots (2 columns x 5 rows)
+            for (int i = 0; i < GameManager.MaxActiveHeroes; i++)
             {
                 int slotIdx = i;
                 int col = i % 2;
                 int row = i / 2;
 
-                Button btn = UIHelper.CreateButton(heroShop, $"ShopHero_{i}", "", BastionPalette.PanelCardBg, BastionPalette.TextPrimary, 14f, out TextMeshProUGUI lbl);
+                Button btn = UIHelper.CreateButton(heroShop, $"ShopHero_{i}", "", BastionPalette.PanelCardBg, BastionPalette.TextPrimary, 13f, out TextMeshProUGUI lbl);
                 var rt = btn.GetComponent<RectTransform>();
-                rt.anchorMin = new Vector2(col * 0.5f, (3 - row) * 0.21f);
-                rt.anchorMax = new Vector2((col + 1) * 0.5f, (4 - row) * 0.21f);
-                rt.offsetMin = new Vector2(10f, 6f);
+                rt.anchorMin = new Vector2(col * 0.5f, (4 - row) * 0.17f);
+                rt.anchorMax = new Vector2((col + 1) * 0.5f, (5 - row) * 0.17f);
+                rt.offsetMin = new Vector2(10f, 4f);
                 rt.offsetMax = new Vector2(-10f, -2f);
 
                 // Small pixel-art portrait inside button
@@ -646,6 +657,7 @@ namespace BastionCore.UI
             gameManager.OnStateChanged += HandleStateChanged;
             gameManager.OnCardOfferChanged += RefreshHeroCardsUI;
             gameManager.OnPostWaveCardsChanged += RefreshPostWaveShopUI;
+            gameManager.OnActiveHeroesChanged += RefreshAllUI;
             gameManager.OnSelectedDefenderChanged += _ => RefreshInspector();
             gameManager.OnBannerMessage += ShowBanner;
 
@@ -795,18 +807,31 @@ namespace BastionCore.UI
             shopHeaderTitle.text = $"WAVE {clearedWave} CLEARED  —  EXPEDITION CAMP & SHOP";
             shopCoinsText.text = $"GOLD: {gameManager.Economy.Coins}g";
 
+            bool perkAvailable = gameManager.IsPerkWaveAvailable;
+            relicAreaRoot.SetActive(perkAvailable);
+            nextPerkNoticeBar.SetActive(!perkAvailable);
+
+            int nextPerkWave = ((clearedWave / GameManager.PerkWaveInterval) + 1) * GameManager.PerkWaveInterval;
+            int wavesUntilPerk = nextPerkWave - clearedWave;
+            if (!perkAvailable)
+            {
+                nextPerkNoticeText.text =
+                    $"NEXT RANDOM PERK DRAFT IN {wavesUntilPerk} WAVE{(wavesUntilPerk == 1 ? "" : "S")} (WAVE {nextPerkWave})\n" +
+                    $"<size=16>SPEND GOLD BELOW TO UPGRADE YOUR MONOLITH & SURVIVING HEROES (HEROES HEALED +40%)</size>";
+            }
+
             bool picked = gameManager.HasPickedRelic;
             relicPromptText.text = picked
-                ? "RELIC CLAIMED! SPEND GOLD IN THE SHOP BELOW OR BEGIN THE NEXT WAVE"
-                : "CHOOSE 1 OF 3 RANDOM EXPEDITION RELICS (FREE REWARD)";
+                ? "PERK CLAIMED! SPEND GOLD BELOW OR BEGIN THE NEXT WAVE"
+                : $"WAVE {clearedWave} MILESTONE  —  CHOOSE 1 OF 3 RANDOM EXPEDITION PERKS (FREE)";
             relicPromptText.color = picked ? BastionPalette.SuccessGreen : BastionPalette.GoldAccent;
 
-            // 1. Update 3 Random Relic Cards
+            // 1. Update 3 Random Perk Cards (when Wave % 5 == 0)
             var draft = gameManager.CurrentPostWaveCards;
             for (int i = 0; i < relicCardUIs.Count; i++)
             {
                 RelicCardUI ui = relicCardUIs[i];
-                if (i >= draft.Count)
+                if (!perkAvailable || i >= draft.Count)
                 {
                     ui.Root.SetActive(false);
                     continue;
@@ -909,9 +934,14 @@ namespace BastionCore.UI
             inspectorPanel.SetActive(true);
             inspectorTitle.text = $"{def.DisplayName} (Lv.{def.Level})";
             inspectorTitle.color = def.AccentColor;
+
+            string hpLine = def is HeroBase hb
+                ? $"HP: {Mathf.CeilToInt(hb.CurrentHealth)} / {Mathf.CeilToInt(hb.MaxHealth)}   "
+                : $"HP: {Mathf.CeilToInt(gameManager.Tower.CurrentHealth)} / {Mathf.CeilToInt(gameManager.Tower.MaxHealth)}   ";
+
             inspectorStats.text =
-                $"DMG: {def.Damage:0}   SPD: {def.FireRate:0.00}/s\n" +
-                $"RANGE: {def.AttackRange:0.0}m\n" +
+                $"{hpLine}DMG: {def.Damage:0}\n" +
+                $"SPD: {def.FireRate:0.00}/s   RNG: {def.AttackRange:0.0}m\n" +
                 $"CLASS: {def.GetType().Name}";
 
             inspectorStrategyLabel.text = $"TARGET: {def.TargetingStrategy.StrategyName.ToUpper()}";
@@ -921,7 +951,7 @@ namespace BastionCore.UI
             if (isHero)
             {
                 IUpgradeable upg = def;
-                inspectorNextSummary.text = upg.GetUpgradeSummary();
+                inspectorNextSummary.text = "Right-click arena to walk Hero.\n" + upg.GetUpgradeSummary();
                 inspectorUpgradeBtn.interactable = upg.CanUpgrade();
                 inspectorUpgradeLabel.text = upg.Level >= upg.MaxLevel ? "MAX LEVEL" : $"UPGRADE ({upg.GetUpgradeCost()}g)";
             }
@@ -966,6 +996,14 @@ namespace BastionCore.UI
             {
                 oopTelemetryText.text =
                     $"SpawnQueue: {gameManager.Waves.RemainingToSpawn}  |  Active: {gameManager.Waves.ActiveEnemyCount}  |  Pool(Dict<Queue>): {gameManager.Pools.GetTotalPooledCount()}";
+            }
+
+            if (inspectorPanel != null && inspectorPanel.activeSelf && gameManager.SelectedDefender is HeroBase liveHero && liveHero.IsAlive)
+            {
+                inspectorStats.text =
+                    $"HP: {Mathf.CeilToInt(liveHero.CurrentHealth)} / {Mathf.CeilToInt(liveHero.MaxHealth)}   DMG: {liveHero.Damage:0}\n" +
+                    $"SPD: {liveHero.FireRate:0.00}/s   RNG: {liveHero.AttackRange:0.0}m\n" +
+                    $"CLASS: {liveHero.GetType().Name}";
             }
         }
 

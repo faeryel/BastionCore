@@ -17,6 +17,8 @@ namespace BastionCore.Enemies
     {
         private readonly Queue<EnemySpawnEntry> spawnQueue = new Queue<EnemySpawnEntry>();
         private readonly List<EnemyBase> activeEnemies = new List<EnemyBase>();
+        private Func<IReadOnlyList<HeroBase>> heroRosterProvider;
+        private static readonly List<HeroBase> EmptyHeroes = new List<HeroBase>();
 
         private ObjectPoolManager poolManager;
         private EconomyManager economyManager;
@@ -38,6 +40,16 @@ namespace BastionCore.Enemies
         public int TotalRemainingInWave => spawnQueue.Count + activeEnemies.Count;
         public IReadOnlyList<EnemyBase> ActiveEnemies => activeEnemies;
         public BossEnemy ActiveBoss => activeBoss;
+
+        public void BindHeroRosterProvider(Func<IReadOnlyList<HeroBase>> provider)
+        {
+            heroRosterProvider = provider;
+        }
+
+        public IReadOnlyList<HeroBase> GetActiveHeroes()
+        {
+            return heroRosterProvider != null ? heroRosterProvider() : EmptyHeroes;
+        }
 
         public event Action<int, bool> OnWaveStarted;
         public event Action<int> OnWaveCompleted;
