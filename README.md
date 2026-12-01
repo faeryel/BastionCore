@@ -3,24 +3,25 @@
 > **Data Structures & Object-Oriented Programming for Games (GI161)**  
 > **Game Jam:** [Data Structures for Game 2026 (itch.io)](https://itch.io/jam/data-structures-for-game-2026)
 
-**Bastion Core** is a 2D pixel-art endless wave tower defense game set in an atmospheric **Forest Clearing** (*Clair Obscur: Expedition 33* palette & crisp hand-crafted pixel-art Heroes). Defend the central **Monolith Core** against 360° waves of dark-fantasy forest monsters (**Forest Goblins**, **Dire Shadow Wolves**, **Corrupted Moss Treants**, and the **Fallen Forest Monarch Boss** every 10 waves). Deploy random **Hero Cards** anywhere on the battlefield during live combat, command walking Heroes while monsters prioritize attacking Heroes first, upgrade entire **Hero Classes** at once via `HeroClassUpgradeManager`, and draft **1 of 3 random Expedition Perks every 5 waves**.
+**Bastion Core** is a 2D pixel-art endless wave tower defense game set in an atmospheric Dark Fantasy **Forest Clearing**. Defend the central **Monolith Core** against 360° waves of forest monsters (**Forest Goblins**, **Dire Shadow Wolves**, **Corrupted Moss Treants**, and the **Fallen Forest Monarch Boss** every 10 waves). Deploy random **Hero Cards** anywhere on the battlefield across **7 distinct Hero classes**, time **4 Tactical Gadgets** (`[Q]` Bomb, `[W]` Frost, `[E]` Stun, `[T]` Taunt Beacon) purchasable every wave to protect the Monolith, upgrade entire **Hero Classes** at once, and draft **1 of 3 random Expedition Perks every 5 waves**.
 
 ---
 
-## Core OOP & Data Structures Architecture
+## Core OOP & Data Structures Architecture (GI161)
 
 | Concept / Data Structure | Implementation in Bastion Core | Gameplay Role |
 | :--- | :--- | :--- |
-| **Abstraction & Inheritance** | `DefenderBase` → `MainTower`, `HeroBase` → `PaladinHero`, `FrostHero`, `ArcherHero`, `MageHero`, `LightningHero`, `HealerHero`<br>`EnemyBase` → `GruntEnemy` (Forest Goblin), `RunnerEnemy` (Dire Shadow Wolf), `TankEnemy` (Corrupted Moss Treant), `BossEnemy` (Fallen Forest Monarch) | Shared targeting, cooldown, health, and upgrade logic across 6 Hero classes (2 Melee Tanks/Bruisers, 3 Ranged DPS, 1 Healer) and 4 Dark Fantasy Enemy classes. |
-| **Polymorphism** | `PerformAttack(EnemyBase)`, `TryPerformSupportAction()`, `MoveBehavior(float)`, `TakeDamage(float)`, `OnReachTower(...)` | Melee Sword Cleave + Knockback (`PaladinHero`, 420 HP, 30% armor), Melee Frost Halberd Cleave (`FrostHero`, 310 HP, 15% armor + slow), Ranged Bow / AoE Fireball / Chain Lightning, and Ally Healing (`HealerHero`). |
-| **Multiple Interface Implementation** | `HeroBase` inherits `DefenderBase` (`IUpgradeable`) **and** implements both `IDamageable` and `IHealable`; `MainTower` implements `IDamageable` & `IHealable`; `HeroClassUpgrade` implements `IUpgradeable` | Heroes have HP, take melee damage from monsters (which prioritize Heroes first via `IDamageable`), get healed by `HealerHero` via `IHealable`, walk/kite/charge dynamically, and scale class-wide via `IUpgradeable`. |
-| **Class-Wide Upgrade Architecture** | `HeroClassUpgradeManager` (`Dictionary<HeroClassType, HeroClassUpgrade>`) + `event Action<HeroClassType, int> OnClassUpgraded` | Upgrading a Hero Class automatically levels up **all active Heroes** of that class on the battlefield AND ensures **all newly deployed Heroes** of that class immediately spawn at the upgraded Class Level. |
-| **Factory Method Pattern (GoF)** | `abstract class HeroFactory` → `PaladinHeroFactory`, `FrostHeroFactory`, `ArcherHeroFactory`, `MageHeroFactory`, `LightningHeroFactory`, `HealerHeroFactory` | Eliminates `switch-case` object creation; each `HeroCardData` holds its concrete `HeroFactory` creator. |
-| **Delegates & Events (Observer)** | `event Action<...>` in `EconomyManager`, `WaveManager`, `GameManager`, `MainTower`, `HeroClassUpgradeManager`; `Action<GameManager>` in `UpgradeCardData` | Fully decouples gameplay state from UI and encapsulates every-5-wave Expedition Perk effects. |
+| **Abstraction & Inheritance** | `DefenderBase` → `MainTower`, `HeroBase` → **7 Classes** (`PaladinHero`, `FrostHero`, `ArcherHero`, `MageHero`, `LightningHero`, `HealerHero`, `EngineerHero`)<br>`EnemyBase` → `GruntEnemy`, `RunnerEnemy`, `TankEnemy`, `BossEnemy`<br>`TacticalGadget` → `BombGadget`, `FrostGadget`, `StunGadget`, `TauntGadget` | Shared targeting, cooldown, health, and upgrade logic across 7 Hero classes, 4 Enemy classes, and 4 Tactical Gadgets. |
+| **Polymorphism & Command Pattern** | `PerformAttack(EnemyBase)`, `TryPerformSupportAction()`, `UpdateMovement(float)`, `MoveBehavior(float)`, `TakeDamage(float)`, `TacticalGadget.Execute(...)` | Distinct combat & support behaviors: Melee Cleave + Knockback (`PaladinHero`), Ice Cleave + Slow (`FrostHero`), Arrow/Fireball/Chain Lightning, Hero-only Healing (`HealerHero`), Monolith-only Repair (`EngineerHero`), and 4 active battlefield Gadgets. |
+| **Interface Segregation & Multiple Interfaces** | `IDamageable` (`MainTower`, `HeroBase`, `EnemyBase`, `TauntBeacon`), `IHealable` (`MainTower`, `HeroBase`), `IUpgradeable` (`DefenderBase`, `HeroClassUpgrade`), `ITargetingStrategy` | Clean separation of contracts: `HealerHero` heals `HeroBase` (`IHealable`), `EngineerHero` repairs `MainTower` (`IHealable`), and `TauntBeacon` (`IDamageable`) pulls monster aggro away from the Monolith. |
+| **Class-Wide Upgrade Architecture** | `HeroClassUpgradeManager` (`Dictionary<HeroClassType, HeroClassUpgrade>`) + `event Action<HeroClassType, int> OnClassUpgraded` | Upgrading a Hero Class strengthens **all deployed AND future Heroes** of that class simultaneously. |
+| **Factory Method Pattern (GoF)** | `abstract class HeroFactory` → 7 Concrete Factories (`PaladinHeroFactory`, `FrostHeroFactory`, `ArcherHeroFactory`, `MageHeroFactory`, `LightningHeroFactory`, `HealerHeroFactory`, `EngineerHeroFactory`) | Eliminates `switch-case` Hero creation; each `HeroCardData` holds its concrete `HeroFactory`. |
+| **Strategy Pattern** | `ITargetingStrategy` → `ClosestTargetStrategy`, `StrongestTargetStrategy`, `LowestHpTargetStrategy` | Players switch targeting priorities live per unit during combat. |
+| **Delegates & Events (Observer)** | `event Action<...>` in `EconomyManager`, `WaveManager`, `GameManager`, `MainTower`, `HeroClassUpgradeManager`, `TacticalGadgetManager`; `Action<GameManager>` in `UpgradeCardData` | Fully decouples gameplay systems from `BastionUIController` (press `[F1]` in-game to inspect live OOP/DS telemetry!). |
 | **Data Structure: `Queue<T>`** | `WaveManager` (`Queue<EnemySpawnEntry>`) | FIFO wave scheduling for progressive enemy spawning and Wave 10/20/30 Boss entrances. |
-| **Data Structure: `Dictionary<K, Queue<V>>`** | `ObjectPoolManager` | O(1) Object Pooling for enemies, projectiles, lightning beams, AoE rings, and floating damage popups for smooth WebGL performance. |
-| **Data Structure: `Dictionary<Enum, T>`** | `MainTower` (`Dictionary<TowerStatType, TowerUpgradeStat>`) & `HeroClassUpgradeManager` (`Dictionary<HeroClassType, HeroClassUpgrade>`) | O(1) modular 4-stat Monolith upgrades and 6-Class permanent Hero upgrades. |
-| **Data Structure: `List<T>` + Fisher-Yates Shuffle** | `HeroCardDeck` & `UpgradeCardDeck` | Unbiased random draws for live combat Hero Cards and every-5-wave 3-Card Expedition Perk drafts. |
+| **Data Structure: `Dictionary<K, Queue<V>>`** | `ObjectPoolManager` | O(1) Object Pooling for enemies, projectiles, lightning beams, AoE rings, melee slashes, and floating popups for smooth WebGL performance. |
+| **Data Structure: `Dictionary<Enum, T>`** | `MainTower` (`Dictionary<TowerStatType, TowerUpgradeStat>`), `HeroClassUpgradeManager` (`Dictionary<HeroClassType, HeroClassUpgrade>`), `TacticalGadgetManager` (`Dictionary<GadgetType, TacticalGadget>`) | O(1) lookup for 4-stat Monolith upgrades, 7-Class Hero upgrades, and 4 Tactical Gadget inventories. |
+| **Data Structure: `List<T>` + Fisher-Yates Shuffle** | `HeroCardDeck` & `UpgradeCardDeck` | Unbiased random draws for live Hero Cards and every-5-wave 3-Card Expedition Perk drafts. |
 
 ---
 
@@ -72,12 +73,37 @@ classDiagram
     IUpgradeable <|.. HeroClassUpgrade
 
     class HeroClassUpgradeManager {
-        -Dictionary~HeroClassType, HeroClassUpgrade~ classUpgrades
+        -Dictionary~HeroClassType, HeroClassUpgrade~ upgrades
         +event Action~HeroClassType, int~ OnClassUpgraded
         +GetClassUpgrade(HeroClassType type) HeroClassUpgrade
-        +GetClassLevel(HeroClassType type) int
     }
     HeroClassUpgradeManager --> HeroClassUpgrade
+
+    class TacticalGadget {
+        <<abstract>>
+        +GadgetType Kind
+        +int Charges
+        +TryPurchase(EconomyManager) bool
+        #Execute(...)*
+    }
+    TacticalGadget <|-- BombGadget
+    TacticalGadget <|-- FrostGadget
+    TacticalGadget <|-- StunGadget
+    TacticalGadget <|-- TauntGadget
+
+    class TauntBeacon {
+        +float TauntRadius
+        +TakeDamage(float amount)
+    }
+    IDamageable <|.. TauntBeacon
+    TauntGadget ..> TauntBeacon : spawns
+
+    class TacticalGadgetManager {
+        -Dictionary~GadgetType, TacticalGadget~ gadgets
+        +TryBuyGadget(GadgetType, EconomyManager) bool
+        +TryUseGadget(GadgetType, Vector3, ...) bool
+    }
+    TacticalGadgetManager --> TacticalGadget
 
     class HeroFactory {
         <<abstract>>
@@ -91,6 +117,7 @@ classDiagram
     HeroFactory <|-- MageHeroFactory
     HeroFactory <|-- LightningHeroFactory
     HeroFactory <|-- HealerHeroFactory
+    HeroFactory <|-- EngineerHeroFactory
 
     class DefenderBase {
         <<abstract>>
@@ -115,16 +142,19 @@ classDiagram
     HeroBase <|-- MageHero
     HeroBase <|-- LightningHero
     HeroBase <|-- HealerHero
-    HealerHero ..> IHealable : heals allies
+    HeroBase <|-- EngineerHero
+    HealerHero ..> IHealable : heals Heroes
+    EngineerHero ..> IHealable : repairs Monolith
     HeroFactory ..> HeroBase : creates
 
     class EnemyBase {
         <<abstract>>
         #float currentHealth
         #float maxHealth
-        #MoveBehavior(float dt)
         +TakeDamage(float amount)
-        #OnReachTower(MainTower tower, float dt)
+        +ApplySlow(float factor, float duration)
+        +ApplyStun(float duration)
+        #MoveBehavior(float dt, Vector3 targetPos)
     }
     IDamageable <|.. EnemyBase
     EnemyBase <|-- GruntEnemy
@@ -136,6 +166,7 @@ classDiagram
     GameManager --> EconomyManager
     GameManager --> MainTower
     GameManager --> HeroClassUpgradeManager
+    GameManager --> TacticalGadgetManager
     GameManager --> HeroCardDeck
     GameManager --> UpgradeCardDeck
     WaveManager --> ObjectPoolManager
@@ -147,15 +178,15 @@ classDiagram
 
 ```text
 Assets/
-├── Resources/Sprites/  (6 hand-crafted Pixel Art Hero sprites + Forest Clearing BG)
+├── Resources/Sprites/  (Hand-crafted Pixel Art Hero sprites + Forest Clearing BG)
 ├── Scenes/
 │   └── BastionCore.unity
 └── Scripts/
     ├── Core/         (BastionPalette, GameState, GameManager, EconomyManager, ObjectPoolManager, ProceduralAudioManager)
     ├── Interfaces/   (IDamageable, IHealable, IUpgradeable, ITargetingStrategy)
     ├── Strategies/   (ClosestTargetStrategy, StrongestTargetStrategy, LowestHpTargetStrategy)
-    ├── Factories/    (HeroFactory, PaladinHeroFactory, FrostHeroFactory, ArcherHeroFactory, MageHeroFactory, LightningHeroFactory, HealerHeroFactory)
-    ├── Combat/       (DefenderBase, MainTower, HeroBase, HeroSubclasses, HeroClassUpgradeManager, HeroCardDeck, UpgradeCardDeck, Projectile)
+    ├── Factories/    (HeroFactory + 7 Concrete Hero Factories)
+    ├── Combat/       (DefenderBase, MainTower, HeroBase, HeroSubclasses, HeroClassUpgradeManager, TacticalGadgetSystem, HeroCardDeck, UpgradeCardDeck, Projectile)
     ├── Enemies/      (EnemyBase, EnemySubclasses, EnemyTypes, WaveManager)
     ├── Visuals/      (ProceduralSpriteFactory, ArenaRenderer, FloatingTextManager, CameraFeedback)
     └── UI/           (UIHelper, BastionUIController, GameBootstrapper)
