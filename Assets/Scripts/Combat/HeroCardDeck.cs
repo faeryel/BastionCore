@@ -8,6 +8,7 @@ namespace BastionCore.Combat
 {
     public enum HeroClassType
     {
+        Paladin,
         Archer,
         Mage,
         Lightning,
@@ -73,6 +74,7 @@ namespace BastionCore.Combat
         {
             HeroFactory[] factories =
             {
+                new PaladinHeroFactory(),
                 new ArcherHeroFactory(),
                 new MageHeroFactory(),
                 new LightningHeroFactory(),

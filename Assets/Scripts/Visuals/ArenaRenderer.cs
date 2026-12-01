@@ -27,14 +27,13 @@ namespace BastionCore.Visuals
 
         public void BuildArena(float heroRingRadius, float spawnRadius)
         {
-            // 1. Full-screen Pixel-Art Forest Clearing Backdrop
+            // 1. Full-screen High-Detail Pixel-Art Forest Clearing Backdrop (480x270 @ PPU 24)
             var bgGo = new GameObject("ForestClearingGround");
             bgGo.transform.SetParent(transform, false);
             var bgSr = bgGo.AddComponent<SpriteRenderer>();
-            bgSr.sprite = ProceduralSpriteFactory.GetForestClearingBackdrop(320, 180);
+            bgSr.sprite = ProceduralSpriteFactory.GetForestClearingBackdrop(480, 270);
             bgSr.sortingOrder = -20;
-            // Scale cleanly to fill 100% edge-to-edge across all 16:9 / ultrawide viewports
-            bgGo.transform.localScale = new Vector3(2.05f, 2.05f, 1f);
+            bgGo.transform.localScale = new Vector3(1.55f, 1.55f, 1f);
 
             // 2. Ancient mossy stone sanctuary platform around the central Monolith
             var floorGo = new GameObject("BastionStoneSanctuary");

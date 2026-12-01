@@ -50,6 +50,7 @@ namespace BastionCore.UI
             poolMgr.RegisterPool(Projectile.PoolKey, () => new GameObject("Projectile", typeof(Projectile)), 32);
             poolMgr.RegisterPool(ExplosionRingEffect.PoolKey, () => new GameObject("ExplosionRing", typeof(ExplosionRingEffect)), 10);
             poolMgr.RegisterPool(LightningBeamEffect.PoolKey, () => new GameObject("LightningBeam", typeof(LightningBeamEffect)), 10);
+            poolMgr.RegisterPool(MeleeSlashEffect.PoolKey, () => new GameObject("MeleeSlash", typeof(MeleeSlashEffect)), 12);
 
             // Arena visuals
             var arena = CreateChild<ArenaRenderer>("ArenaRenderer");

@@ -426,6 +426,7 @@ namespace BastionCore.Core
             if (placementGhost == null) return;
             placementGhost.sprite = card.HeroType switch
             {
+                HeroClassType.Paladin => ProceduralSpriteFactory.GetHeroSprite("Paladin", BastionPalette.HeroPaladin, BastionPalette.TowerSecondary),
                 HeroClassType.Archer => ProceduralSpriteFactory.GetHeroSprite("Archer", BastionPalette.HeroArcher, BastionPalette.TowerSecondary),
                 HeroClassType.Mage => ProceduralSpriteFactory.GetHeroSprite("Mage", BastionPalette.HeroMage, BastionPalette.GoldAccent),
                 HeroClassType.Lightning => ProceduralSpriteFactory.GetHeroSprite("Lightning", BastionPalette.HeroLightning, BastionPalette.TowerSecondary),

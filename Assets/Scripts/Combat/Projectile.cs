@@ -297,4 +297,50 @@ namespace BastionCore.Combat
             }
         }
     }
+
+    /// <summary>
+    /// Pooled crisp crescent sword/halberd cleave arc for Melee Heroes (PaladinHero & FrostHero).
+    /// </summary>
+    public class MeleeSlashEffect : MonoBehaviour
+    {
+        public const string PoolKey = "MeleeSlash";
+        private ObjectPoolManager poolManager;
+        private SpriteRenderer sr;
+        private float elapsed;
+        private float duration = 0.20f;
+        private Color baseColor;
+
+        private void Awake()
+        {
+            sr = gameObject.AddComponent<SpriteRenderer>();
+            sr.sortingOrder = 23;
+        }
+
+        public void Play(ObjectPoolManager pool, Vector3 origin, Vector2 direction, float range, Color outerColor, Color coreColor, string spriteKey)
+        {
+            poolManager = pool;
+            elapsed = 0f;
+            baseColor = Color.white;
+            sr.sprite = ProceduralSpriteFactory.GetMeleeSlashSprite(spriteKey, outerColor, coreColor);
+            sr.color = baseColor;
+
+            float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+            transform.position = origin + (Vector3)(direction.normalized * (range * 0.45f));
+            transform.rotation = Quaternion.Euler(0f, 0f, angle);
+            transform.localScale = Vector3.one * Mathf.Max(1.1f, range * 0.95f);
+        }
+
+        private void Update()
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / duration);
+            sr.color = BastionPalette.WithAlpha(baseColor, 1f - t * t);
+            transform.localScale += Vector3.one * (Time.deltaTime * 1.4f);
+
+            if (elapsed >= duration)
+            {
+                poolManager.Despawn(PoolKey, gameObject);
+            }
+        }
+    }
 }

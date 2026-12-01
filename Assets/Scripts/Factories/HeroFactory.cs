@@ -83,16 +83,31 @@ namespace BastionCore.Factories
         protected override HeroBase AddConcreteHeroComponent(GameObject heroGo) => heroGo.AddComponent<LightningHero>();
     }
 
+    public sealed class PaladinHeroFactory : HeroFactory
+    {
+        public override HeroCardData CreateCardData() => new HeroCardData(
+            HeroClassType.Paladin,
+            "Bastion Vanguard",
+            "MELEE TANK",
+            "420 HP Shield Tank (30% Armor). Charges & cleaves enemies!",
+            55,
+            BastionPalette.HeroPaladin,
+            24f, 1.15f, 1.95f,
+            this);
+
+        protected override HeroBase AddConcreteHeroComponent(GameObject heroGo) => heroGo.AddComponent<PaladinHero>();
+    }
+
     public sealed class FrostHeroFactory : HeroFactory
     {
         public override HeroCardData CreateCardData() => new HeroCardData(
             HeroClassType.Frost,
             "Frost Knight",
-            "FROST TANK",
-            "Armored shield knight firing chilling ice lances.",
-            55,
+            "MELEE BRUISER",
+            "310 HP Ice Halberd Knight (15% Armor). Cleaves & slows 45%!",
+            60,
             BastionPalette.HeroFrost,
-            12f, 1.35f, 5.0f,
+            20f, 1.25f, 2.25f,
             this);
 
         protected override HeroBase AddConcreteHeroComponent(GameObject heroGo) => heroGo.AddComponent<FrostHero>();
@@ -104,10 +119,10 @@ namespace BastionCore.Factories
             HeroClassType.Healer,
             "Lumina Cleric",
             "HEALER",
-            "Heals wounded Heroes & Monolith via IHealable aura.",
+            "Heals wounded Tanks, Heroes & Monolith via IHealable aura.",
             60,
             BastionPalette.HeroHealer,
-            18f, 1.05f, 5.6f,
+            24f, 1.10f, 5.8f,
             this);
 
         protected override HeroBase AddConcreteHeroComponent(GameObject heroGo) => heroGo.AddComponent<HealerHero>();

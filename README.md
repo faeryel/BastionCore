@@ -11,10 +11,10 @@
 
 | Concept / Data Structure | Implementation in Bastion Core | Gameplay Role |
 | :--- | :--- | :--- |
-| **Abstraction & Inheritance** | `DefenderBase` → `MainTower`, `HeroBase` → `ArcherHero`, `MageHero`, `LightningHero`, `FrostHero`, `HealerHero`<br>`EnemyBase` → `GruntEnemy`, `RunnerEnemy`, `TankEnemy`, `BossEnemy` | Shared targeting, cooldown, health, and upgrade logic with clean subclass specialization. |
-| **Polymorphism** | `PerformAttack(EnemyBase)`, `TryPerformSupportAction()`, `MoveBehavior(float)`, `TakeDamage(float)`, `OnReachTower(...)` | Distinct Hero roles (rapid bow, AoE fireball staff, chain lightning, frost shield/spear slow, emerald healing cleric) and Enemy behaviors (evasive zig-zag, 30% armor, Boss summon & siege slams). |
-| **Multiple Interface Implementation** | `HeroBase` inherits `DefenderBase` (`IUpgradeable`) **and** implements both `IDamageable` and `IHealable`; `MainTower` implements `IDamageable` and `IHealable` | Heroes have HP, take melee damage from monsters (which prioritize Heroes first via `IDamageable`), get healed by `HealerHero` via `IHealable`, walk/kite dynamically, and upgrade via `IUpgradeable`. |
-| **Factory Method Pattern (GoF)** | `abstract class HeroFactory` → `ArcherHeroFactory`, `MageHeroFactory`, `LightningHeroFactory`, `FrostHeroFactory`, `HealerHeroFactory` | Eliminates `switch-case` object creation; each `HeroCardData` holds its concrete `HeroFactory` creator. |
+| **Abstraction & Inheritance** | `DefenderBase` → `MainTower`, `HeroBase` → `PaladinHero`, `FrostHero`, `ArcherHero`, `MageHero`, `LightningHero`, `HealerHero`<br>`EnemyBase` → `GruntEnemy`, `RunnerEnemy`, `TankEnemy`, `BossEnemy` | Shared targeting, cooldown, health, and upgrade logic across 6 Hero classes (2 Melee Tanks/Bruisers, 3 Ranged DPS, 1 Healer) and 4 Enemy classes. |
+| **Polymorphism** | `PerformAttack(EnemyBase)`, `TryPerformSupportAction()`, `MoveBehavior(float)`, `TakeDamage(float)`, `OnReachTower(...)` | Melee Sword Cleave + Knockback (`PaladinHero`, 420 HP, 30% armor), Melee Frost Halberd Cleave (`FrostHero`, 310 HP, 15% armor + slow), Ranged Bow/AoE Fireball/Chain Lightning, and Healer (`IHealable`). |
+| **Multiple Interface Implementation** | `HeroBase` inherits `DefenderBase` (`IUpgradeable`) **and** implements both `IDamageable` and `IHealable`; `MainTower` implements `IDamageable` and `IHealable` | Heroes have HP, take melee damage from monsters (which prioritize Heroes first via `IDamageable`), get healed by `HealerHero` via `IHealable`, walk/kite/charge dynamically, and upgrade via `IUpgradeable`. |
+| **Factory Method Pattern (GoF)** | `abstract class HeroFactory` → `PaladinHeroFactory`, `ArcherHeroFactory`, `MageHeroFactory`, `LightningHeroFactory`, `FrostHeroFactory`, `HealerHeroFactory` | Eliminates `switch-case` object creation; each `HeroCardData` holds its concrete `HeroFactory` creator. |
 | **Delegates & Events (Observer)** | `event Action<...>` in `EconomyManager`, `WaveManager`, `GameManager`, `MainTower`; `Action<GameManager>` in `UpgradeCardData` | Fully decouples gameplay state from UI and encapsulates post-wave Relic effects. |
 | **Data Structure: `Queue<T>`** | `WaveManager` (`Queue<EnemySpawnEntry>`) | FIFO wave scheduling for progressive enemy spawning and Wave 10/20/30 Boss entrances. |
 | **Data Structure: `Dictionary<K, Queue<V>>`** | `ObjectPoolManager` | O(1) Object Pooling for enemies, projectiles, lightning beams, AoE rings, and floating damage popups for smooth WebGL performance. |
@@ -69,6 +69,7 @@ classDiagram
         #AddConcreteHeroComponent(GameObject go)* HeroBase
         +SpawnHero(...) HeroBase
     }
+    HeroFactory <|-- PaladinHeroFactory
     HeroFactory <|-- ArcherHeroFactory
     HeroFactory <|-- MageHeroFactory
     HeroFactory <|-- LightningHeroFactory
@@ -92,6 +93,7 @@ classDiagram
     DefenderBase <|-- HeroBase
     IDamageable <|.. HeroBase
     IHealable <|.. HeroBase
+    HeroBase <|-- PaladinHero
     HeroBase <|-- ArcherHero
     HeroBase <|-- MageHero
     HeroBase <|-- LightningHero

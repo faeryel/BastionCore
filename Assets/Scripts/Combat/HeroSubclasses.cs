@@ -148,7 +148,7 @@ namespace BastionCore.Combat
             Heal(maxHealth * fraction);
         }
 
-        public void TakeDamage(float amount)
+        public virtual void TakeDamage(float amount)
         {
             if (!IsAlive || amount <= 0f) return;
 
@@ -234,17 +234,28 @@ namespace BastionCore.Combat
             float distToEnemy = toEnemy.magnitude;
 
             Vector2 desiredVelocity = Vector2.zero;
-            float kiteDist = Mathf.Max(1.45f, attackRange * 0.36f);
-
-            if (distToEnemy < kiteDist)
+            if (IsMeleeInterceptor)
             {
-                Vector2 away = (-toEnemy).normalized;
-                Vector2 tangent = new Vector2(-away.y, away.x) * 0.45f;
-                desiredVelocity = (away + tangent).normalized * (moveSpeed * 0.72f);
+                // Melee Tanks/Bruisers aggressively charge forward to intercept monsters before they reach allies!
+                float desiredEngage = Mathf.Max(0.85f, attackRange * 0.55f);
+                if (distToEnemy > desiredEngage)
+                {
+                    desiredVelocity = toEnemy.normalized * moveSpeed;
+                }
             }
-            else if (distToEnemy > attackRange * 0.92f)
+            else
             {
-                desiredVelocity = toEnemy.normalized * (moveSpeed * 0.85f);
+                float kiteDist = Mathf.Max(1.55f, attackRange * 0.36f);
+                if (distToEnemy < kiteDist)
+                {
+                    Vector2 away = (-toEnemy).normalized;
+                    Vector2 tangent = new Vector2(-away.y, away.x) * 0.45f;
+                    desiredVelocity = (away + tangent).normalized * (moveSpeed * 0.72f);
+                }
+                else if (distToEnemy > attackRange * 0.92f)
+                {
+                    desiredVelocity = toEnemy.normalized * (moveSpeed * 0.85f);
+                }
             }
 
             if (desiredVelocity.sqrMagnitude > 0.001f)
@@ -254,6 +265,8 @@ namespace BastionCore.Combat
                     bodyRenderer.flipX = desiredVelocity.x < 0f;
             }
         }
+
+        protected virtual bool IsMeleeInterceptor => false;
 
         protected EnemyBase FindNearestEnemy()
         {
@@ -437,35 +450,147 @@ namespace BastionCore.Combat
         }
     }
 
+    /// <summary>
+    /// Concrete Hero Subclass 4 (Melee Frost Bruiser — 310 HP + 15% Frost Armor):
+    /// Charges enemies and sweeps a crystalline Frost Halberd cleave that damages & slows all nearby enemies by 45%!
+    /// </summary>
     public class FrostHero : HeroBase
     {
+        private const float FrostArmor = 0.15f;
         private float slowFactor = 0.55f;
-        private float slowDuration = 2.4f;
+        private float slowDuration = 2.6f;
+
+        protected override bool IsMeleeInterceptor => true;
 
         protected override void ConfigureHeroVitals()
         {
-            maxHealth = 145f; // Armored frontline frost knight!
-            moveSpeed = 2.15f;
+            maxHealth = 310f;
+            moveSpeed = 2.55f;
         }
 
         protected override Sprite CreateHeroSprite() =>
             ProceduralSpriteFactory.GetHeroSprite("Frost", BastionPalette.HeroFrost, BastionPalette.TowerSecondary);
 
+        public override void TakeDamage(float amount)
+        {
+            base.TakeDamage(Mathf.Max(1f, amount * (1f - FrostArmor)));
+        }
+
         protected override void PerformAttack(EnemyBase target)
         {
-            Vector3 spawnPos = turretPivot.position + turretPivot.right * 0.45f;
-            GameObject proj = poolManager.Spawn(Projectile.PoolKey, spawnPos, Quaternion.identity);
-            proj.GetComponent<Projectile>().Launch(
-                poolManager, waveManager, audioManager, target,
-                damage, 11.5f, ProjectileKind.FrostShard, 0f, slowFactor, slowDuration);
+            if (waveManager == null || target == null) return;
+            Vector2 dir = ((Vector2)target.transform.position - (Vector2)transform.position).normalized;
+            if (bodyRenderer != null) bodyRenderer.flipX = dir.x < 0f;
+
+            // Melee Ice Halberd Cleave hits all enemies within melee sweep radius
+            float cleaveRadius = attackRange + 0.35f;
+            List<EnemyBase> hits = new List<EnemyBase>();
+            var enemies = waveManager.ActiveEnemies;
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                EnemyBase e = enemies[i];
+                if (e != null && e.IsAlive && Vector2.Distance(transform.position, e.transform.position) <= cleaveRadius)
+                {
+                    hits.Add(e);
+                }
+            }
+
+            for (int i = 0; i < hits.Count; i++)
+            {
+                hits[i].TakeDamage(damage);
+                hits[i].ApplySlow(slowFactor, slowDuration);
+            }
+
+            if (poolManager != null && poolManager.HasPool(MeleeSlashEffect.PoolKey))
+            {
+                GameObject slash = poolManager.Spawn(MeleeSlashEffect.PoolKey, transform.position, Quaternion.identity);
+                slash.GetComponent<MeleeSlashEffect>().Play(poolManager, transform.position, dir, attackRange, BastionPalette.HeroFrost, Color.white, "Slash_Frost");
+            }
             audioManager?.PlayFrost();
         }
 
         protected override void ApplyUpgradeBonuses()
         {
             base.ApplyUpgradeBonuses();
+            maxHealth += 40f;
+            currentHealth = Mathf.Min(maxHealth, currentHealth + 40f);
             slowDuration += 0.25f;
             slowFactor = Mathf.Max(0.35f, slowFactor - 0.03f);
+            UpdateHealthBar();
+        }
+    }
+
+    /// <summary>
+    /// Concrete Hero Subclass 6 (TRUE MELEE SHIELD TANK — aligned with GI161 Week 3 Paladin Lab!):
+    /// Massive 420 Base HP + 30% Shield Armor Reduction + Aggressive Melee Intercept + Wide Sword Cleave with Knockback!
+    /// </summary>
+    public class PaladinHero : HeroBase
+    {
+        private const float ShieldArmorReduction = 0.30f;
+
+        protected override bool IsMeleeInterceptor => true;
+
+        protected override void ConfigureHeroVitals()
+        {
+            maxHealth = 420f;
+            moveSpeed = 2.65f;
+            collisionRadius = 0.52f;
+        }
+
+        protected override Sprite CreateHeroSprite() =>
+            ProceduralSpriteFactory.GetHeroSprite("Paladin", BastionPalette.HeroPaladin, BastionPalette.TowerSecondary);
+
+        public override void TakeDamage(float amount)
+        {
+            float blocked = Mathf.Max(1f, amount * (1f - ShieldArmorReduction));
+            base.TakeDamage(blocked);
+        }
+
+        protected override void PerformAttack(EnemyBase target)
+        {
+            if (waveManager == null || target == null) return;
+            Vector2 dir = ((Vector2)target.transform.position - (Vector2)transform.position).normalized;
+            if (bodyRenderer != null) bodyRenderer.flipX = dir.x < 0f;
+
+            // Wide Melee Greatsword Cleave + gentle knockback to hold the frontline!
+            float cleaveRadius = attackRange + 0.45f;
+            List<EnemyBase> hits = new List<EnemyBase>();
+            var enemies = waveManager.ActiveEnemies;
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                EnemyBase e = enemies[i];
+                if (e != null && e.IsAlive && Vector2.Distance(transform.position, e.transform.position) <= cleaveRadius)
+                {
+                    hits.Add(e);
+                }
+            }
+
+            for (int i = 0; i < hits.Count; i++)
+            {
+                EnemyBase hit = hits[i];
+                hit.TakeDamage(damage);
+                // Knock non-boss monsters back slightly to protect backline
+                if (!(hit is BossEnemy) && hit.IsAlive)
+                {
+                    Vector2 push = ((Vector2)hit.transform.position - (Vector2)transform.position).normalized;
+                    hit.transform.position += (Vector3)(push * 0.48f);
+                }
+            }
+
+            if (poolManager != null && poolManager.HasPool(MeleeSlashEffect.PoolKey))
+            {
+                GameObject slash = poolManager.Spawn(MeleeSlashEffect.PoolKey, transform.position, Quaternion.identity);
+                slash.GetComponent<MeleeSlashEffect>().Play(poolManager, transform.position, dir, attackRange, BastionPalette.GoldAccent, Color.white, "Slash_Paladin");
+            }
+            audioManager?.PlayTowerShot();
+        }
+
+        protected override void ApplyUpgradeBonuses()
+        {
+            base.ApplyUpgradeBonuses();
+            maxHealth += 85f;
+            currentHealth = Mathf.Min(maxHealth, currentHealth + 120f);
+            UpdateHealthBar();
         }
     }
 
