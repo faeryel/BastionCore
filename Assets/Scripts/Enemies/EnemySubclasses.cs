@@ -114,7 +114,7 @@ namespace BastionCore.Enemies
 
         protected override void Update()
         {
-            if (IsAlive && waveManager != null && waveManager.IsWaveInProgress)
+            if (IsAlive && !IsStunned && waveManager != null && waveManager.IsWaveInProgress)
             {
                 summonTimer -= Time.deltaTime;
                 if (summonTimer <= 0f)

@@ -89,7 +89,7 @@ namespace BastionCore.Factories
             HeroClassType.Paladin,
             "Bastion Vanguard",
             "MELEE TANK",
-            "420 HP Shield Tank (30% Armor). Charges & cleaves enemies!",
+            "220 HP Shield Tank (18% Armor). Intercepts & cleaves enemies!",
             55,
             BastionPalette.HeroPaladin,
             24f, 1.15f, 1.95f,
@@ -104,7 +104,7 @@ namespace BastionCore.Factories
             HeroClassType.Frost,
             "Frost Knight",
             "MELEE BRUISER",
-            "310 HP Ice Halberd Knight (15% Armor). Cleaves & slows 45%!",
+            "165 HP Ice Halberd Knight (10% Armor). Cleaves & slows 45%!",
             60,
             BastionPalette.HeroFrost,
             20f, 1.25f, 2.25f,
@@ -119,10 +119,10 @@ namespace BastionCore.Factories
             HeroClassType.Healer,
             "Lumina Cleric",
             "HEALER",
-            "Heals wounded Tanks, Heroes & Monolith via IHealable aura.",
-            60,
+            "Mends nearby wounded Heroes (3.6m aura). Cannot repair Monolith.",
+            70,
             BastionPalette.HeroHealer,
-            24f, 1.10f, 5.8f,
+            12f, 0.68f, 3.6f,
             this);
 
         protected override HeroBase AddConcreteHeroComponent(GameObject heroGo) => heroGo.AddComponent<HealerHero>();

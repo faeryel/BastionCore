@@ -899,6 +899,45 @@ namespace BastionCore.Visuals
             return sp;
         }
 
+        public static Sprite GetTauntBeaconSprite()
+        {
+            const string key = "TauntBeacon_32";
+            if (Cache.TryGetValue(key, out Sprite cached) && cached != null) return cached;
+
+            var c = new PixelCanvas(32, 32);
+            Color ink = BastionPalette.OutlineDark;
+            Color gold = BastionPalette.GoldAccent;
+            Color goldHi = new Color(1.0f, 0.94f, 0.72f);
+            Color pole = new Color(0.45f, 0.34f, 0.24f);
+            Color crimson = new Color(0.84f, 0.22f, 0.24f);
+            Color crimsonDark = new Color(0.54f, 0.12f, 0.15f);
+
+            // Ground shadow
+            c.AddGroundShadow(16, 28, 8, 3);
+            // Stone base pedestal
+            c.Rect(11, 24, 10, 4, new Color(0.38f, 0.40f, 0.44f));
+            c.Rect(12, 23, 8, 2, gold);
+            // Spear pole
+            c.Rect(15, 4, 2, 21, pole);
+            // Gilded spear finial at top
+            c.Rect(14, 2, 4, 3, gold);
+            c.Set(15, 1, goldHi);
+            c.Set(16, 1, goldHi);
+            // Crossbar
+            c.Rect(9, 7, 14, 2, gold);
+            // Flowing crimson war banner with gold chevron
+            c.Rect(10, 9, 12, 11, crimson);
+            c.Rect(10, 17, 12, 3, crimsonDark);
+            c.Rect(11, 20, 4, 2, crimsonDark);
+            c.Rect(17, 20, 4, 2, crimsonDark);
+            // Gold emblem in banner center
+            c.Rect(14, 11, 4, 5, gold);
+            c.Rect(15, 12, 2, 3, goldHi);
+
+            c.AddOutline(ink);
+            return c.Build(key, 32);
+        }
+
         public static Sprite GetSolidSquare()
         {
             const string key = "SolidSquare";

@@ -323,17 +323,20 @@ namespace BastionCore.Combat
         protected override void ApplyUpgradeBonuses()
         {
             base.ApplyUpgradeBonuses();
-            maxHealth = Mathf.Round(maxHealth * 1.22f + 15f);
-            currentHealth = Mathf.Min(maxHealth, currentHealth + maxHealth * 0.45f);
+            // Flattened HP scaling (+9% + 6 HP/lvl) so Heroes stay killable in late waves (Wave 30-40+)
+            maxHealth = Mathf.Round(maxHealth * 1.09f + 6f);
+            currentHealth = Mathf.Min(maxHealth, currentHealth + maxHealth * 0.25f);
             UpdateLevelBadge();
             UpdateHealthBar();
-            OnHeroHealthChanged?.Invoke(this);
+            NotifyHealthChanged();
         }
 
         protected void UpdateLevelBadge()
         {
             if (levelBadge != null) levelBadge.text = $"Lv.{level}";
         }
+
+        protected void NotifyHealthChanged() => OnHeroHealthChanged?.Invoke(this);
 
         protected void UpdateHealthBar()
         {
@@ -348,7 +351,7 @@ namespace BastionCore.Combat
     {
         protected override void ConfigureHeroVitals()
         {
-            maxHealth = 90f;
+            maxHealth = 65f;
             moveSpeed = 2.75f;
         }
 
@@ -372,7 +375,7 @@ namespace BastionCore.Combat
 
         protected override void ConfigureHeroVitals()
         {
-            maxHealth = 100f;
+            maxHealth = 70f;
             moveSpeed = 2.25f;
         }
 
@@ -402,7 +405,7 @@ namespace BastionCore.Combat
 
         protected override void ConfigureHeroVitals()
         {
-            maxHealth = 95f;
+            maxHealth = 65f;
             moveSpeed = 2.45f;
         }
 
@@ -474,7 +477,7 @@ namespace BastionCore.Combat
     /// </summary>
     public class FrostHero : HeroBase
     {
-        private const float FrostArmor = 0.15f;
+        private const float FrostArmor = 0.10f;
         private float slowFactor = 0.55f;
         private float slowDuration = 2.6f;
 
@@ -482,7 +485,7 @@ namespace BastionCore.Combat
 
         protected override void ConfigureHeroVitals()
         {
-            maxHealth = 310f;
+            maxHealth = 165f;
             moveSpeed = 2.55f;
         }
 
@@ -530,8 +533,8 @@ namespace BastionCore.Combat
         protected override void ApplyUpgradeBonuses()
         {
             base.ApplyUpgradeBonuses();
-            maxHealth += 40f;
-            currentHealth = Mathf.Min(maxHealth, currentHealth + 40f);
+            maxHealth += 12f;
+            currentHealth = Mathf.Min(maxHealth, currentHealth + 12f);
             slowDuration += 0.25f;
             slowFactor = Mathf.Max(0.35f, slowFactor - 0.03f);
             UpdateHealthBar();
@@ -540,17 +543,17 @@ namespace BastionCore.Combat
 
     /// <summary>
     /// Concrete Hero Subclass 6 (TRUE MELEE SHIELD TANK — aligned with GI161 Week 3 Paladin Lab!):
-    /// Massive 420 Base HP + 30% Shield Armor Reduction + Aggressive Melee Intercept + Wide Sword Cleave with Knockback!
+    /// Balanced 220 Base HP + 18% Shield Armor Reduction + Aggressive Melee Intercept + Wide Sword Cleave with Knockback.
     /// </summary>
     public class PaladinHero : HeroBase
     {
-        private const float ShieldArmorReduction = 0.30f;
+        private const float ShieldArmorReduction = 0.18f;
 
         protected override bool IsMeleeInterceptor => true;
 
         protected override void ConfigureHeroVitals()
         {
-            maxHealth = 420f;
+            maxHealth = 220f;
             moveSpeed = 2.65f;
             collisionRadius = 0.52f;
         }
@@ -606,23 +609,23 @@ namespace BastionCore.Combat
         protected override void ApplyUpgradeBonuses()
         {
             base.ApplyUpgradeBonuses();
-            maxHealth += 85f;
-            currentHealth = Mathf.Min(maxHealth, currentHealth + 120f);
+            maxHealth += 18f;
+            currentHealth = Mathf.Min(maxHealth, currentHealth + 25f);
             UpdateHealthBar();
         }
     }
 
     /// <summary>
     /// Concrete Hero Subclass 5 (Polymorphism + IHealable Interface from GI161 Week 3):
-    /// Lumina Cleric heals the most wounded ally (HeroBase or MainTower via IHealable) inside its aura!
-    /// When all allies are at full HP, fires a radiant bolt at incoming enemies.
+    /// Balanced Lumina Cleric heals wounded HeroBase allies within its 3.6m aura (does NOT repair the Monolith Base).
+    /// When all nearby Heroes are at full HP, fires a modest radiant bolt at incoming enemies.
     /// </summary>
     public class HealerHero : HeroBase
     {
         protected override void ConfigureHeroVitals()
         {
-            maxHealth = 110f;
-            moveSpeed = 2.45f;
+            maxHealth = 65f;
+            moveSpeed = 2.40f;
         }
 
         protected override Sprite CreateHeroSprite() =>
@@ -637,7 +640,7 @@ namespace BastionCore.Combat
             float lowestRatio = 0.995f;
             float sqrRange = attackRange * attackRange;
 
-            // 1. Check all living Heroes (including self) via IHealable
+            // Heals wounded Heroes ONLY (cannot infinitely repair the Monolith — use Gadgets to protect your base!)
             var heroes = waveManager.GetActiveHeroes();
             for (int i = 0; i < heroes.Count; i++)
             {
@@ -656,37 +659,33 @@ namespace BastionCore.Combat
                 }
             }
 
-            // 2. Also check MainTower via IHealable
-            MainTower tower = waveManager.Tower;
-            if (tower != null && tower.NeedsHealing)
-            {
-                float sqr = ((Vector2)tower.transform.position - (Vector2)transform.position).sqrMagnitude;
-                if (sqr <= sqrRange)
-                {
-                    float ratio = tower.CurrentHealth / Mathf.Max(1f, tower.MaxHealth);
-                    if (ratio < lowestRatio)
-                    {
-                        lowestRatio = ratio;
-                        mostWounded = tower;
-                        woundedPos = tower.transform.position;
-                    }
-                }
-            }
-
             if (mostWounded == null) return false;
 
-            float healAmount = Mathf.Round(damage * 1.15f);
+            float healAmount = Mathf.Round(damage * 0.90f);
             mostWounded.Heal(healAmount);
-            floatingText?.Show(woundedPos + Vector3.up * 0.7f, $"+{healAmount:0} HP", BastionPalette.HeroHealer, 3.0f, 0.75f);
+            floatingText?.Show(woundedPos + Vector3.up * 0.7f, $"+{healAmount:0} HP", BastionPalette.HeroHealer, 2.8f, 0.70f);
 
             if (poolManager != null && poolManager.HasPool(ExplosionRingEffect.PoolKey))
             {
                 GameObject ringGo = poolManager.Spawn(ExplosionRingEffect.PoolKey, woundedPos, Quaternion.identity);
-                ringGo.GetComponent<ExplosionRingEffect>().Play(poolManager, 1.05f, BastionPalette.HeroHealer);
+                ringGo.GetComponent<ExplosionRingEffect>().Play(poolManager, 0.90f, BastionPalette.HeroHealer);
             }
 
             audioManager?.PlayCoin();
             return true;
+        }
+
+        protected override void ApplyUpgradeBonuses()
+        {
+            // Nerfed Healer scaling: modest +12% heal, +5% speed, +8% HP so stacked Healers don't grant immortality!
+            damage = Mathf.Round(damage * 1.12f + 1.5f);
+            fireRate *= 1.05f;
+            attackRange += 0.12f;
+            maxHealth = Mathf.Round(maxHealth * 1.08f + 4f);
+            currentHealth = Mathf.Min(maxHealth, currentHealth + maxHealth * 0.25f);
+            UpdateLevelBadge();
+            UpdateHealthBar();
+            NotifyHealthChanged();
         }
 
         protected override void PerformAttack(EnemyBase target)
