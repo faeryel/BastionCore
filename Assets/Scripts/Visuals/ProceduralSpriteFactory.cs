@@ -399,6 +399,42 @@ namespace BastionCore.Visuals
                     pc.Rect(31, 10, 11, 3, Color.white);
                     break;
 
+                case "Engineer": // BASTION ARTISAN (COPPER GOGGLES, LEATHER SMITH APRON, GIANT STEEL WRENCH!)
+                    Color apronL = new Color(0.55f, 0.36f, 0.22f, 1f);
+                    Color apronM = new Color(0.38f, 0.24f, 0.15f, 1f);
+                    Color apronD = new Color(0.22f, 0.13f, 0.08f, 1f);
+                    // Sturdy artisan boots
+                    pc.ShadedRect(cx - 5, 34, 4, 8, apronM, apronD, BastionPalette.OutlineDark);
+                    pc.ShadedRect(cx + 1, 34, 4, 8, apronM, apronD, BastionPalette.OutlineDark);
+                    // Deep slate tunic + thick leather forging apron & brass buckle belt
+                    pc.ShadedRect(cx - 7, 20, 14, 15, steelM, steelD, BastionPalette.OutlineDark);
+                    pc.ShadedRect(cx - 5, 22, 10, 13, apronL, apronM, apronD);
+                    pc.Rect(cx - 7, 28, 14, 2, goldM);
+                    pc.Rect(cx - 2, 27, 4, 4, goldL); // Brass belt buckle
+                    // Copper pauldron on left shoulder
+                    pc.Ellipse(cx - 6, 22, 4.2f, 3.6f, accL, accM, accD);
+                    // Hooded cap + iconic brass smithing goggles with glowing cyan lenses!
+                    pc.Ellipse(cx, 13, 6.8f, 6.2f, apronL, apronM, apronD);
+                    pc.Ellipse(cx, 15, 4.4f, 4.2f, skinL, skinM, skinD);
+                    pc.Rect(cx - 6, 11, 12, 3, accM); // Goggle strap
+                    pc.Rect(cx - 5, 10, 4, 4, goldL); // Left brass goggle frame
+                    pc.Rect(cx + 1, 10, 4, 4, goldL); // Right brass goggle frame
+                    pc.Rect(cx - 4, 11, 2, 2, BastionPalette.TowerCore); // Glowing cyan lens
+                    pc.Rect(cx + 2, 11, 2, 2, BastionPalette.TowerCore); // Glowing cyan lens
+                    // Left hand holding warm glowing amber repair spark/lantern
+                    pc.Ellipse(8, 26, 3.8f, 3.8f, Color.white, accL, accM);
+                    // HUGE UNMISTAKABLE STEEL MECHANIC WRENCH on right!
+                    pc.Line(cx + 5, 29, 36, 12, steelM, 4);
+                    pc.Line(cx + 5, 28, 35, 11, steelL, 2);
+                    // U-shaped wrench jaws at top-right!
+                    pc.Ellipse(38, 10, 5.5f, 5.5f, steelL, steelM, steelD);
+                    pc.Rect(38, 5, 6, 5, Color.clear); // Cutout for wrench jaw notch
+                    pc.Set(41, 7, Color.clear);
+                    pc.Set(40, 8, Color.clear);
+                    pc.AddOutline(BastionPalette.OutlineDark);
+                    pc.AddGroundShadow(cx + 1, 42, 11, 3);
+                    return pc.Build(key, 36);
+
                 default: // FROST KNIGHT (MELEE ICE HALBERD & GLACIAL SHIELD BRUISER)
                     pc.ShadedRect(cx - 6, 33, 5, 9, steelL, steelM, steelD);
                     pc.ShadedRect(cx + 1, 33, 5, 9, steelL, steelM, steelD);

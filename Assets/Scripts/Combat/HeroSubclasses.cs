@@ -27,8 +27,8 @@ namespace BastionCore.Combat
         protected float moveSpeed = 2.35f;
         protected float collisionRadius = 0.45f;
 
-        private Vector3 moveDestination;
-        private bool hasManualOrder;
+        protected Vector3 moveDestination;
+        protected bool hasManualOrder;
         private float idlePhase;
         private float hitFlashTimer;
         private Vector3 lastPosition;
@@ -696,6 +696,91 @@ namespace BastionCore.Combat
                 poolManager, waveManager, audioManager, target,
                 Mathf.Round(damage * 0.55f), 11.5f, ProjectileKind.TowerBolt);
             audioManager?.PlayFrost();
+        }
+    }
+
+    /// <summary>
+    /// Concrete Hero Subclass 7 (Dedicated Tower Repair Class — Interface Segregation with IHealable):
+    /// Bastion Artisan repairs the Main Monolith Tower (MainTower : IHealable) while HealerHero mends Heroes!
+    /// Automatically walks back into repair range when the Monolith is damaged (unless manually ordered).
+    /// </summary>
+    public class EngineerHero : HeroBase
+    {
+        protected override void ConfigureHeroVitals()
+        {
+            maxHealth = 75f;
+            moveSpeed = 2.45f;
+        }
+
+        protected override Sprite CreateHeroSprite() =>
+            ProceduralSpriteFactory.GetHeroSprite("Engineer", BastionPalette.HeroEngineer, BastionPalette.TowerSecondary);
+
+        protected override void UpdateMovement(float dt)
+        {
+            // When Monolith is damaged and no manual Right-Click order is active, walk back to repair the Monolith!
+            if (!hasManualOrder && waveManager != null && waveManager.Tower != null && waveManager.Tower.NeedsHealing)
+            {
+                Vector3 towerPos = waveManager.Tower.transform.position;
+                Vector2 toTower = (Vector2)(towerPos - transform.position);
+                float dist = toTower.magnitude;
+                float desiredDist = Mathf.Max(1.95f, attackRange * 0.72f);
+                if (dist > desiredDist)
+                {
+                    Vector2 step = toTower.normalized * (moveSpeed * dt);
+                    transform.position = ClampToArena(transform.position + (Vector3)step);
+                    if (bodyRenderer != null && Mathf.Abs(step.x) > 0.001f)
+                        bodyRenderer.flipX = step.x < 0f;
+                    return;
+                }
+            }
+
+            base.UpdateMovement(dt);
+        }
+
+        protected override bool TryPerformSupportAction()
+        {
+            if (waveManager == null) return false;
+            MainTower tower = waveManager.Tower;
+            if (tower == null || !tower.NeedsHealing) return false;
+
+            float dist = Vector2.Distance(transform.position, tower.transform.position);
+            if (dist > attackRange + tower.CollisionRadius * 0.5f) return false;
+
+            float repairAmount = Mathf.Round(damage);
+            tower.Heal(repairAmount);
+            floatingText?.Show(tower.transform.position + Vector3.up * 0.9f, $"+{repairAmount:0} REPAIR", BastionPalette.HeroEngineer, 2.9f, 0.75f);
+
+            if (poolManager != null && poolManager.HasPool(ExplosionRingEffect.PoolKey))
+            {
+                GameObject ringGo = poolManager.Spawn(ExplosionRingEffect.PoolKey, tower.transform.position, Quaternion.identity);
+                ringGo.GetComponent<ExplosionRingEffect>().Play(poolManager, 1.35f, BastionPalette.HeroEngineer);
+            }
+
+            audioManager?.PlayUpgrade();
+            return true;
+        }
+
+        protected override void ApplyUpgradeBonuses()
+        {
+            // Balanced scaling (+12% repair, +5% speed, +8% HP) so Monolith stays defendable yet never immortal
+            damage = Mathf.Round(damage * 1.12f + 1.5f);
+            fireRate *= 1.05f;
+            attackRange += 0.12f;
+            maxHealth = Mathf.Round(maxHealth * 1.08f + 5f);
+            currentHealth = Mathf.Min(maxHealth, currentHealth + maxHealth * 0.25f);
+            UpdateLevelBadge();
+            UpdateHealthBar();
+            NotifyHealthChanged();
+        }
+
+        protected override void PerformAttack(EnemyBase target)
+        {
+            Vector3 spawnPos = turretPivot.position + turretPivot.right * 0.45f;
+            GameObject proj = poolManager.Spawn(Projectile.PoolKey, spawnPos, Quaternion.identity);
+            proj.GetComponent<Projectile>().Launch(
+                poolManager, waveManager, audioManager, target,
+                Mathf.Round(damage * 0.75f), 11.0f, ProjectileKind.TowerBolt);
+            audioManager?.PlayTowerShot();
         }
     }
 }

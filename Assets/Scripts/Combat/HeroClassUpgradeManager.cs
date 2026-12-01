@@ -73,6 +73,8 @@ namespace BastionCore.Combat
             if (Level >= MaxLevel) return "CLASS MAX LEVEL";
             if (HeroType == HeroClassType.Healer)
                 return $"All {DisplayName}s: +12% HEAL, +5% SPD, +8% HP";
+            if (HeroType == HeroClassType.Engineer)
+                return $"All {DisplayName}s: +12% REPAIR, +5% SPD, +8% HP";
             return $"All {DisplayName}s: +24% DMG, +10% SPD, +9% HP";
         }
     }
@@ -100,6 +102,7 @@ namespace BastionCore.Combat
             Register(HeroClassType.Mage,      "Chroma Painter",   BastionPalette.HeroMage,      50, economy);
             Register(HeroClassType.Lightning, "Clairvoyant",      BastionPalette.HeroLightning, 55, economy);
             Register(HeroClassType.Healer,    "Lumina Cleric",    BastionPalette.HeroHealer,    48, economy);
+            Register(HeroClassType.Engineer,  "Bastion Artisan",  BastionPalette.HeroEngineer,  50, economy);
         }
 
         private void Register(HeroClassType type, string name, Color color, int baseCost, EconomyManager economy)

@@ -127,4 +127,19 @@ namespace BastionCore.Factories
 
         protected override HeroBase AddConcreteHeroComponent(GameObject heroGo) => heroGo.AddComponent<HealerHero>();
     }
+
+    public sealed class EngineerHeroFactory : HeroFactory
+    {
+        public override HeroCardData CreateCardData() => new HeroCardData(
+            HeroClassType.Engineer,
+            "Bastion Artisan",
+            "TOWER REPAIR",
+            "Walks to the Monolith to repair its HP (+10/pulse) via IHealable!",
+            70,
+            BastionPalette.HeroEngineer,
+            10f, 0.62f, 3.2f,
+            this);
+
+        protected override HeroBase AddConcreteHeroComponent(GameObject heroGo) => heroGo.AddComponent<EngineerHero>();
+    }
 }

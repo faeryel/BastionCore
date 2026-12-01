@@ -30,13 +30,14 @@ namespace BastionCore.Core
         public static readonly Color TowerCore       = Hex("#76C7C0");
         public static readonly Color TowerStone      = Hex("#4E485C");
 
-        // Expeditioner Heroes (6 Distinct Class Palettes)
+        // Expeditioner Heroes (7 Distinct Class Palettes)
         public static readonly Color HeroArcher      = Hex("#3EB884"); // Emerald Ranger
         public static readonly Color HeroMage        = Hex("#E35D3B"); // Crimson Fire Mage
         public static readonly Color HeroLightning   = Hex("#B57CE6"); // Storm Violet
         public static readonly Color HeroFrost       = Hex("#68B5E8"); // Glacial Knight Blue
         public static readonly Color HeroHealer      = Hex("#5BE09B"); // Radiant Cleric Emerald-Gold
         public static readonly Color HeroPaladin     = Hex("#E8C468"); // Gilded Vanguard Melee Tank
+        public static readonly Color HeroEngineer    = Hex("#EB9B3E"); // Forged Copper Monolith Artisan (Tower Repair)
 
         // Chiaroscuro Nevron Enemies & Boss
         public static readonly Color EnemyGrunt      = Hex("#BA3248"); // Paintress Crimson
