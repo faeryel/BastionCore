@@ -83,6 +83,13 @@ namespace BastionCore.UI
         private Button nextWaveBtn;
         private TextMeshProUGUI nextWaveLabel;
 
+        // Left Squad Roster Panel (during WaveCombat: shows every deployed Hero + live HP + click to select!)
+        private GameObject squadRosterPanel;
+        private RectTransform squadRosterRect;
+        private TextMeshProUGUI squadRosterHeader;
+        private TextMeshProUGUI squadRosterEmptyHint;
+        private readonly List<SquadRosterRowUI> squadRosterRows = new List<SquadRosterRowUI>();
+
         // Right Inspector (during WaveCombat when clicking Hero or MainTower)
         private GameObject inspectorPanel;
         private Image inspectorPortrait;
@@ -173,6 +180,20 @@ namespace BastionCore.UI
             public TextMeshProUGUI Label;
         }
 
+        private class SquadRosterRowUI
+        {
+            public GameObject Root;
+            public Image BgImage;
+            public Image RoleStrip;
+            public Image Portrait;
+            public TextMeshProUGUI NameText;
+            public Image HpFill;
+            public TextMeshProUGUI HpText;
+            public Button Button;
+            public Outline Border;
+            public HeroBase BoundHero;
+        }
+
         public void Initialize(GameManager gm, Camera uiCamera)
         {
             gameManager = gm;
@@ -182,6 +203,7 @@ namespace BastionCore.UI
             BuildBanner();
             BuildCombatHeroBar();
             BuildPostWaveShopModal();
+            BuildSquadRosterPanel();
             BuildInspectorPanel();
             BuildTitleScreen();
             BuildPauseScreen();
@@ -708,6 +730,87 @@ namespace BastionCore.UI
             postWaveShopModal.SetActive(false);
         }
 
+        /// <summary>
+        /// Left-side Squad Roster Panel (visible during WaveCombat):
+        /// Displays all currently deployed Heroes with portraits, Class Level, and live HP bars.
+        /// Clicking any row immediately selects that Hero for inspection or Right-Click movement!
+        /// </summary>
+        private void BuildSquadRosterPanel()
+        {
+            squadRosterRect = UIHelper.CreatePanel(
+                hudRoot.transform, "SquadRosterPanel", BastionPalette.WithAlpha(BastionPalette.PanelBg, 0.92f),
+                new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(18f, -228f), new Vector2(262f, -134f));
+            squadRosterPanel = squadRosterRect.gameObject;
+
+            squadRosterHeader = UIHelper.CreateText(squadRosterRect, "RosterHeader", "MY HEROES  (0 / 10)", 14.5f, BastionPalette.GoldAccent, TextAlignmentOptions.Left, FontStyles.Bold);
+            SetAnchored(squadRosterHeader.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(14f, -20f), new Vector2(-28f, 22f), new Vector2(0f, 0.5f));
+
+            squadRosterEmptyHint = UIHelper.CreateText(squadRosterRect, "EmptyHint", "No Heroes deployed.\nPress [1][2][3] below!", 13f, BastionPalette.TextMuted, TextAlignmentOptions.Center);
+            SetAnchored(squadRosterEmptyHint.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -62f), new Vector2(-24f, 44f), new Vector2(0.5f, 0.5f));
+
+            for (int i = 0; i < GameManager.MaxActiveHeroes; i++)
+            {
+                int rowIdx = i;
+                float topY = -40f - i * 52f;
+                var rowRt = UIHelper.CreatePanel(
+                    squadRosterRect, $"RosterRow_{i}", BastionPalette.PanelCardBg,
+                    new Vector2(0f, 1f), new Vector2(1f, 1f),
+                    new Vector2(10f, topY - 46f), new Vector2(-10f, topY), ornateFrame: false);
+
+                Outline border = UIHelper.AddBorder(rowRt.gameObject, BastionPalette.PanelBorder, 1.2f);
+                var btn = rowRt.gameObject.AddComponent<Button>();
+                btn.onClick.AddListener(() =>
+                {
+                    if (rowIdx < squadRosterRows.Count && squadRosterRows[rowIdx].BoundHero != null && squadRosterRows[rowIdx].BoundHero.IsAlive)
+                    {
+                        gameManager.SelectDefender(squadRosterRows[rowIdx].BoundHero);
+                    }
+                });
+
+                var strip = UIHelper.CreatePanel(rowRt, "Strip", BastionPalette.HeroArcher, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 2f), new Vector2(4f, -2f), ornateFrame: false).GetComponent<Image>();
+
+                var pGo = new GameObject("Portrait", typeof(RectTransform), typeof(Image));
+                pGo.transform.SetParent(rowRt, false);
+                var pRt = pGo.GetComponent<RectTransform>();
+                SetAnchored(pRt, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(24f, 0f), new Vector2(32f, 32f), new Vector2(0.5f, 0.5f));
+                var pImg = pGo.GetComponent<Image>();
+                pImg.preserveAspect = true;
+                pImg.raycastTarget = false;
+
+                var nameTxt = UIHelper.CreateText(rowRt, "Name", "Bastion Vanguard Lv.1", 12.5f, BastionPalette.TextPrimary, TextAlignmentOptions.Left, FontStyles.Bold);
+                nameTxt.textWrappingMode = TextWrappingModes.NoWrap;
+                SetAnchored(nameTxt.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(46f, -13f), new Vector2(-52f, 18f), new Vector2(0f, 0.5f));
+
+                var hpBg = UIHelper.CreatePanel(rowRt, "HpBg", BastionPalette.OutlineDark, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(46f, 7f), new Vector2(-8f, 20f), ornateFrame: false);
+                var hpFillRt = UIHelper.CreatePanel(hpBg, "Fill", BastionPalette.SuccessGreen, Vector2.zero, Vector2.one, new Vector2(1.5f, 1.5f), new Vector2(-1.5f, -1.5f), ornateFrame: false);
+                var hpFillImg = hpFillRt.GetComponent<Image>();
+                hpFillImg.type = Image.Type.Filled;
+                hpFillImg.fillMethod = Image.FillMethod.Horizontal;
+                hpFillImg.fillAmount = 1f;
+
+                var hpTxt = UIHelper.CreateText(hpBg, "HpTxt", "220/220", 10.5f, BastionPalette.TextPrimary, TextAlignmentOptions.Center, FontStyles.Bold);
+                UIHelper.StretchFull(hpTxt.rectTransform);
+
+                rowRt.gameObject.SetActive(false);
+
+                squadRosterRows.Add(new SquadRosterRowUI
+                {
+                    Root = rowRt.gameObject,
+                    BgImage = rowRt.GetComponent<Image>(),
+                    RoleStrip = strip,
+                    Portrait = pImg,
+                    NameText = nameTxt,
+                    HpFill = hpFillImg,
+                    HpText = hpTxt,
+                    Button = btn,
+                    Border = border
+                });
+            }
+
+            squadRosterPanel.SetActive(false);
+        }
+
         private void BuildInspectorPanel()
         {
             inspectorPanel = UIHelper.CreatePanel(
@@ -974,7 +1077,7 @@ namespace BastionCore.UI
             gameManager.OnCardOfferChanged += RefreshHeroCardsUI;
             gameManager.OnPostWaveCardsChanged += RefreshPostWaveShopUI;
             gameManager.OnActiveHeroesChanged += RefreshAllUI;
-            gameManager.OnSelectedDefenderChanged += _ => RefreshInspector();
+            gameManager.OnSelectedDefenderChanged += _ => { RefreshInspector(); RefreshSquadRosterUI(); };
             gameManager.OnBannerMessage += ShowBanner;
             gameManager.OnSpeedChanged += spd => { if (speedBtnLabel != null) speedBtnLabel.text = $"{spd:0}x [F]"; };
             gameManager.OnGadgetSelectionChanged += RefreshHeroCardsUI;
@@ -1003,6 +1106,7 @@ namespace BastionCore.UI
 
             combatHeroBar.SetActive(state == GameState.WaveCombat);
             if (combatGadgetBar != null) combatGadgetBar.SetActive(state == GameState.WaveCombat);
+            if (squadRosterPanel != null) squadRosterPanel.SetActive(state == GameState.WaveCombat);
             postWaveShopModal.SetActive(state == GameState.UpgradePhase);
 
             if (state == GameState.Title)
@@ -1060,6 +1164,7 @@ namespace BastionCore.UI
             HandleTowerHealthChanged(gameManager.Tower.CurrentHealth, gameManager.Tower.MaxHealth);
             RefreshHeroCardsUI();
             RefreshPostWaveShopUI();
+            RefreshSquadRosterUI();
             RefreshInspector();
             if (killsText != null) killsText.text = $"SLAIN: {gameManager.Economy.TotalKills}";
             if (speedBtnLabel != null) speedBtnLabel.text = $"{gameManager.CombatTimeScale:0}x [F]";
@@ -1110,6 +1215,7 @@ namespace BastionCore.UI
 
             RefreshHeroCardsUI();
             RefreshPostWaveShopUI();
+            RefreshSquadRosterUI();
             RefreshInspector();
         }
 
@@ -1414,6 +1520,60 @@ namespace BastionCore.UI
             nextWaveLabel.color = nextIsBoss ? BastionPalette.TextPrimary : BastionPalette.OutlineDark;
         }
 
+        private void RefreshSquadRosterUI()
+        {
+            if (squadRosterPanel == null) return;
+            var heroes = gameManager.ActiveHeroes;
+            int count = heroes.Count;
+
+            if (squadRosterHeader != null)
+            {
+                squadRosterHeader.text = $"MY HEROES  ({count} / {GameManager.MaxActiveHeroes})";
+            }
+
+            if (squadRosterEmptyHint != null)
+            {
+                squadRosterEmptyHint.gameObject.SetActive(count == 0);
+            }
+
+            // Dynamic compact height anchored from top-left (-134px) so it never overlaps Top Bar or Bottom Deck!
+            float panelHeight = count == 0 ? 94f : 48f + count * 52f;
+            squadRosterRect.offsetMin = new Vector2(18f, -134f - panelHeight);
+            squadRosterRect.offsetMax = new Vector2(262f, -134f);
+
+            for (int i = 0; i < squadRosterRows.Count; i++)
+            {
+                SquadRosterRowUI row = squadRosterRows[i];
+                if (i >= count || heroes[i] == null || !heroes[i].IsAlive)
+                {
+                    row.BoundHero = null;
+                    row.Root.SetActive(false);
+                    continue;
+                }
+
+                HeroBase hero = heroes[i];
+                row.BoundHero = hero;
+                row.Root.SetActive(true);
+
+                bool isSelected = gameManager.SelectedDefender == hero;
+                row.RoleStrip.color = hero.CardData.ThemeColor;
+                row.Portrait.sprite = GetHeroPortrait(hero.CardData.HeroType);
+                row.NameText.text = $"{hero.DisplayName}  <color=#E6BD68>Lv.{hero.Level}</color>";
+                row.BgImage.color = isSelected ? BastionPalette.ArenaStoneLight : BastionPalette.PanelCardBg;
+                row.Border.effectColor = isSelected ? BastionPalette.GoldAccent : BastionPalette.PanelBorder;
+
+                UpdateRosterRowHp(row, hero);
+            }
+        }
+
+        private static void UpdateRosterRowHp(SquadRosterRowUI row, HeroBase hero)
+        {
+            float ratio = hero.MaxHealth > 0f ? Mathf.Clamp01(hero.CurrentHealth / hero.MaxHealth) : 0f;
+            row.HpFill.fillAmount = ratio;
+            row.HpFill.color = ratio > 0.35f ? BastionPalette.SuccessGreen : BastionPalette.DangerRed;
+            row.HpText.text = $"{Mathf.CeilToInt(hero.CurrentHealth)}/{Mathf.CeilToInt(hero.MaxHealth)}";
+        }
+
         private void RefreshInspector()
         {
             DefenderBase def = gameManager.SelectedDefender;
@@ -1536,6 +1696,18 @@ namespace BastionCore.UI
             {
                 oopTelemetryText.text =
                     $"[F1] SpawnQueue: {gameManager.Waves.RemainingToSpawn}  |  Active: {gameManager.Waves.ActiveEnemyCount}  |  Pool(Dict<Queue>): {gameManager.Pools.GetTotalPooledCount()}";
+            }
+
+            if (squadRosterPanel != null && squadRosterPanel.activeSelf)
+            {
+                for (int i = 0; i < squadRosterRows.Count; i++)
+                {
+                    SquadRosterRowUI row = squadRosterRows[i];
+                    if (row.Root.activeSelf && row.BoundHero != null && row.BoundHero.IsAlive)
+                    {
+                        UpdateRosterRowHp(row, row.BoundHero);
+                    }
+                }
             }
 
             if (inspectorPanel != null && inspectorPanel.activeSelf)
