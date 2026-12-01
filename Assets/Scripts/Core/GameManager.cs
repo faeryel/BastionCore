@@ -540,6 +540,7 @@ namespace BastionCore.Core
                 HeroClassType.Mage => ProceduralSpriteFactory.GetHeroSprite("Mage", BastionPalette.HeroMage, BastionPalette.GoldAccent),
                 HeroClassType.Lightning => ProceduralSpriteFactory.GetHeroSprite("Lightning", BastionPalette.HeroLightning, BastionPalette.TowerSecondary),
                 HeroClassType.Healer => ProceduralSpriteFactory.GetHeroSprite("Healer", BastionPalette.HeroHealer, BastionPalette.TowerSecondary),
+                HeroClassType.Engineer => ProceduralSpriteFactory.GetHeroSprite("Engineer", BastionPalette.HeroEngineer, BastionPalette.TowerSecondary),
                 _ => ProceduralSpriteFactory.GetHeroSprite("Frost", BastionPalette.HeroFrost, BastionPalette.TowerSecondary)
             };
             placementGhost.color = BastionPalette.WithAlpha(Color.white, 0.72f);

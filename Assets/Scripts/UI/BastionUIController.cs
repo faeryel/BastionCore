@@ -640,39 +640,41 @@ namespace BastionCore.UI
                 towerStatLabels[st] = lbl;
             }
 
-            // SECTION 3 (Bottom Right): CLASS-WIDE HERO UPGRADES (6 Classes 2x3 Grid)
+            // SECTION 3 (Bottom Right): CLASS-WIDE HERO UPGRADES (7 Classes — 2x4 Grid)
             heroShopRect = UIHelper.CreatePanel(shopModalRect, "HeroesShop", BastionPalette.WithAlpha(BastionPalette.ArenaFloor, 0.88f), new Vector2(0.51f, 0f), new Vector2(1f, 1f), new Vector2(8f, 92f), new Vector2(-24f, -342f));
             var hHeader = UIHelper.CreateText(heroShopRect, "Header", "CLASS UPGRADES  (UPGRADES EVERY UNIT OF CLASS)", 15f, BastionPalette.HeroArcher, TextAlignmentOptions.Left, FontStyles.Bold);
-            SetAnchored(hHeader.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(16f, -20f), new Vector2(-32f, 24f), new Vector2(0f, 0.5f));
+            SetAnchored(hHeader.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(16f, -18f), new Vector2(-32f, 22f), new Vector2(0f, 0.5f));
 
             var allClasses = gameManager.ClassUpgrades.AllClassUpgrades;
+            int totalRows = Mathf.CeilToInt(allClasses.Count / 2f);
+            float rowBand = 0.86f / Mathf.Max(1, totalRows);
             for (int i = 0; i < allClasses.Count; i++)
             {
                 HeroClassType classType = allClasses[i].HeroType;
                 int col = i % 2;
                 int row = i / 2;
 
-                Button btn = UIHelper.CreateButton(heroShopRect, $"ShopClass_{classType}", "", BastionPalette.PanelCardBg, BastionPalette.TextPrimary, 14f, out TextMeshProUGUI lbl);
+                Button btn = UIHelper.CreateButton(heroShopRect, $"ShopClass_{classType}", "", BastionPalette.PanelCardBg, BastionPalette.TextPrimary, 13f, out TextMeshProUGUI lbl);
                 var cg = btn.gameObject.AddComponent<CanvasGroup>();
                 var rt = btn.GetComponent<RectTransform>();
-                rt.anchorMin = new Vector2(col * 0.5f, (2 - row) * 0.285f);
-                rt.anchorMax = new Vector2((col + 1) * 0.5f, (3 - row) * 0.285f);
-                rt.offsetMin = new Vector2(10f, 8f);
-                rt.offsetMax = new Vector2(-10f, -2f);
+                rt.anchorMin = new Vector2(col * 0.5f, (totalRows - 1 - row) * rowBand);
+                rt.anchorMax = new Vector2((col + 1) * 0.5f, (totalRows - row) * rowBand);
+                rt.offsetMin = new Vector2(9f, 5f);
+                rt.offsetMax = new Vector2(-9f, -2f);
 
-                var strip = UIHelper.CreatePanel(btn.transform, "RoleStrip", GetClassColor(classType), new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(2f, 4f), new Vector2(7f, -4f), ornateFrame: false).GetComponent<Image>();
+                var strip = UIHelper.CreatePanel(btn.transform, "RoleStrip", GetClassColor(classType), new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(2f, 3f), new Vector2(7f, -3f), ornateFrame: false).GetComponent<Image>();
 
                 var pGo = new GameObject("Portrait", typeof(RectTransform), typeof(Image));
                 pGo.transform.SetParent(btn.transform, false);
                 var pRt = pGo.GetComponent<RectTransform>();
-                SetAnchored(pRt, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(32f, 0f), new Vector2(40f, 40f), new Vector2(0.5f, 0.5f));
+                SetAnchored(pRt, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(28f, 0f), new Vector2(34f, 34f), new Vector2(0.5f, 0.5f));
                 var pImg = pGo.GetComponent<Image>();
                 pImg.sprite = GetHeroPortrait(classType);
                 pImg.preserveAspect = true;
                 pImg.raycastTarget = false;
 
                 lbl.alignment = TextAlignmentOptions.Left;
-                lbl.rectTransform.offsetMin = new Vector2(58f, 2f);
+                lbl.rectTransform.offsetMin = new Vector2(52f, 2f);
 
                 btn.onClick.AddListener(() =>
                 {
@@ -788,7 +790,7 @@ namespace BastionCore.UI
             SetAnchored(titleTmp.rectTransform, new Vector2(0.5f, 0.74f), new Vector2(0.5f, 0.74f), Vector2.zero, new Vector2(1150f, 120f), new Vector2(0.5f, 0.5f));
             UIHelper.AddBorder(titleTmp.gameObject, BastionPalette.OutlineDark, 4f);
 
-            var subtitle = UIHelper.CreateText(titleScreen.transform, "Subtitle", "DARK FANTASY FOREST TOWER DEFENSE  •  6 HERO CLASSES  •  BOSS EVERY 10 WAVES", 21f, BastionPalette.TowerSecondary, TextAlignmentOptions.Center, FontStyles.Bold);
+            var subtitle = UIHelper.CreateText(titleScreen.transform, "Subtitle", "DARK FANTASY FOREST TOWER DEFENSE  •  7 HERO CLASSES  •  TACTICAL GADGETS", 21f, BastionPalette.TowerSecondary, TextAlignmentOptions.Center, FontStyles.Bold);
             SetAnchored(subtitle.rectTransform, new Vector2(0.5f, 0.64f), new Vector2(0.5f, 0.64f), Vector2.zero, new Vector2(1240f, 38f), new Vector2(0.5f, 0.5f));
 
             titleBestWaveText = UIHelper.CreateText(titleScreen.transform, "BestWave", "", 19f, BastionPalette.GoldAccent, TextAlignmentOptions.Center, FontStyles.Bold);
@@ -1170,7 +1172,9 @@ namespace BastionCore.UI
                 slot.RoleTag.color = card.ThemeColor;
                 slot.Stats.text = card.HeroType == HeroClassType.Healer
                     ? $"HEAL {card.BaseDamage:0} • SPD {card.BaseFireRate:0.0}"
-                    : $"DMG {card.BaseDamage:0} • SPD {card.BaseFireRate:0.0}";
+                    : card.HeroType == HeroClassType.Engineer
+                        ? $"REPAIR {card.BaseDamage:0} • SPD {card.BaseFireRate:0.0}"
+                        : $"DMG {card.BaseDamage:0} • SPD {card.BaseFireRate:0.0}";
 
                 // Accessibility Week 6: Never rely on color alone — show explicit "NEED Xg" / "FULL" text + dim opacity
                 if (atHeroCap)
@@ -1482,6 +1486,7 @@ namespace BastionCore.UI
                 HeroClassType.Mage => BastionPalette.HeroMage,
                 HeroClassType.Lightning => BastionPalette.HeroLightning,
                 HeroClassType.Healer => BastionPalette.HeroHealer,
+                HeroClassType.Engineer => BastionPalette.HeroEngineer,
                 _ => BastionPalette.HeroFrost
             };
         }
@@ -1495,6 +1500,7 @@ namespace BastionCore.UI
                 HeroClassType.Mage => ProceduralSpriteFactory.GetHeroSprite("Mage", BastionPalette.HeroMage, BastionPalette.GoldAccent),
                 HeroClassType.Lightning => ProceduralSpriteFactory.GetHeroSprite("Lightning", BastionPalette.HeroLightning, BastionPalette.TowerSecondary),
                 HeroClassType.Healer => ProceduralSpriteFactory.GetHeroSprite("Healer", BastionPalette.HeroHealer, BastionPalette.TowerSecondary),
+                HeroClassType.Engineer => ProceduralSpriteFactory.GetHeroSprite("Engineer", BastionPalette.HeroEngineer, BastionPalette.TowerSecondary),
                 _ => ProceduralSpriteFactory.GetHeroSprite("Frost", BastionPalette.HeroFrost, BastionPalette.TowerSecondary)
             };
         }
