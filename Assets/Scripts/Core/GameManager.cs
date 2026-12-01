@@ -71,6 +71,7 @@ namespace BastionCore.Core
         public event Action OnActiveHeroesChanged;
         public event Action<DefenderBase> OnSelectedDefenderChanged;
         public event Action<string> OnBannerMessage;
+        public event Action<float> OnSpeedChanged;
 
         public void Initialize(
             EconomyManager economy,
@@ -186,6 +187,7 @@ namespace BastionCore.Core
             {
                 Time.timeScale = combatTimeScale;
             }
+            OnSpeedChanged?.Invoke(combatTimeScale);
         }
 
         public bool RefreshHeroCards(bool freeDraw)
@@ -510,13 +512,29 @@ namespace BastionCore.Core
             if (kb.escapeKey.wasPressedThisFrame)
             {
                 if (selectedCardIndex >= 0) CancelCardSelection();
+                else if (selectedDefender != null && currentState == GameState.WaveCombat) SelectDefender(null);
                 else if (currentState == GameState.WaveCombat || currentState == GameState.UpgradePhase || currentState == GameState.Paused)
                     TogglePause();
+            }
+
+            if (kb.pKey.wasPressedThisFrame && (currentState == GameState.WaveCombat || currentState == GameState.UpgradePhase || currentState == GameState.Paused))
+            {
+                TogglePause();
             }
 
             if (currentState == GameState.Title && (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame))
             {
                 StartNewRun();
+                return;
+            }
+
+            if (currentState == GameState.WaveCombat)
+            {
+                if (kb.digit1Key.wasPressedThisFrame) SelectHeroCard(0);
+                else if (kb.digit2Key.wasPressedThisFrame) SelectHeroCard(1);
+                else if (kb.digit3Key.wasPressedThisFrame) SelectHeroCard(2);
+                else if (kb.rKey.wasPressedThisFrame) RefreshHeroCards(freeDraw: false);
+                else if (kb.fKey.wasPressedThisFrame) ToggleSpeed();
             }
         }
 
