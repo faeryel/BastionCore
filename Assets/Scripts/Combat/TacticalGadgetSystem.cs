@@ -416,6 +416,7 @@ namespace BastionCore.Combat
 
         public void ResetForNewRun()
         {
+            if (gadgets.Count == 0) Initialize();
             // Give players 1 Bomb + 1 Taunt starter charges so they can immediately test tactical play on Wave 1!
             gadgets[GadgetType.Bomb].SetCharges(1);
             gadgets[GadgetType.Frost].SetCharges(0);
@@ -424,7 +425,11 @@ namespace BastionCore.Combat
             OnGadgetsChanged?.Invoke();
         }
 
-        public TacticalGadget GetGadget(GadgetType kind) => gadgets[kind];
+        public TacticalGadget GetGadget(GadgetType kind)
+        {
+            if (gadgets.Count == 0) Initialize();
+            return gadgets[kind];
+        }
 
         public bool TryBuyGadget(GadgetType kind, EconomyManager economy)
         {
