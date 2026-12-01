@@ -93,9 +93,9 @@ namespace BastionCore.Enemies
         private const float SlamCooldown = 1.15f;
 
         public override EnemyType EnemyKind => EnemyType.Boss;
-        protected override float VisualScale => 0.95f;
-        protected override float HpBarOffsetY => 1.72f;
-        public string BossTitle => $"WAVE {bossWave} — PAINTRESS SOVEREIGN";
+        protected override float VisualScale => 1.0f;
+        protected override float HpBarOffsetY => 1.55f;
+        public string BossTitle => $"WAVE {bossWave} — FALLEN FOREST MONARCH";
 
         protected override void ConfigureBaseStats(int waveNumber)
         {

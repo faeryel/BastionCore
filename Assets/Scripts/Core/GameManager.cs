@@ -39,6 +39,7 @@ namespace BastionCore.Core
 
         private readonly HeroCardDeck heroCardDeck = new HeroCardDeck();
         private readonly UpgradeCardDeck upgradeCardDeck = new UpgradeCardDeck();
+        private readonly HeroClassUpgradeManager classUpgradeManager = new HeroClassUpgradeManager();
         private readonly List<HeroBase> activeHeroes = new List<HeroBase>();
 
         private SpriteRenderer placementGhost;
@@ -57,6 +58,7 @@ namespace BastionCore.Core
         public IReadOnlyList<HeroCardData> CurrentCardOffer => heroCardDeck.CurrentOffer;
         public IReadOnlyList<UpgradeCardData> CurrentPostWaveCards => upgradeCardDeck.CurrentDraft;
         public IReadOnlyList<HeroBase> ActiveHeroes => activeHeroes;
+        public HeroClassUpgradeManager ClassUpgrades => classUpgradeManager;
         public int SelectedCardIndex => selectedCardIndex;
         public int PickedRelicIndex => pickedRelicIndex;
         public bool IsPerkWaveAvailable => isPerkWaveAvailable;
@@ -90,6 +92,8 @@ namespace BastionCore.Core
             cameraFeedback = camFeedback;
 
             waveManager.BindHeroRosterProvider(() => activeHeroes);
+            classUpgradeManager.Initialize(economyManager);
+            classUpgradeManager.OnClassUpgraded += HandleHeroClassUpgraded;
             BuildPlacementGhost();
 
             waveManager.OnWaveCompleted += HandleWaveCompleted;
@@ -115,6 +119,7 @@ namespace BastionCore.Core
             SelectDefender(null);
             waveManager.ResetAllWaves();
             ClearAllHeroes();
+            classUpgradeManager.ResetAll();
             mainTower.ResetTower();
             economyManager.ResetRun(95);
             pickedRelicIndex = -1;
@@ -131,6 +136,7 @@ namespace BastionCore.Core
             CancelCardSelection();
             waveManager.ResetAllWaves();
             ClearAllHeroes();
+            classUpgradeManager.ResetAll();
             mainTower.ResetTower();
             economyManager.ResetRun(95);
             pickedRelicIndex = -1;
@@ -256,6 +262,10 @@ namespace BastionCore.Core
                 card, safePos,
                 waveManager, poolManager, economyManager, audioManager, floatingText);
 
+            // Automatically apply the permanent Class Level to every newly deployed Hero!
+            int classLvl = classUpgradeManager.GetClassLevel(card.HeroType);
+            if (classLvl > 1) hero.SyncToClassLevel(classLvl, showPopup: false);
+
             hero.OnHeroDefeated += HandleHeroDefeated;
             activeHeroes.Add(hero);
 
@@ -322,14 +332,48 @@ namespace BastionCore.Core
             for (int i = 0; i < activeHeroes.Count; i++) activeHeroes[i].ApplyStatRelic(1f, 1f, flatBonus);
         }
 
+        private void HandleHeroClassUpgraded(HeroClassType heroType, int newLevel)
+        {
+            audioManager?.PlayUpgrade();
+            for (int i = 0; i < activeHeroes.Count; i++)
+            {
+                HeroBase h = activeHeroes[i];
+                if (h != null && h.IsAlive && h.CardData.HeroType == heroType)
+                {
+                    h.SyncToClassLevel(newLevel, showPopup: true);
+                }
+            }
+            RefreshSelectedRangeRing();
+            OnActiveHeroesChanged?.Invoke();
+        }
+
+        public int CountDeployedOfClass(HeroClassType heroType)
+        {
+            int count = 0;
+            for (int i = 0; i < activeHeroes.Count; i++)
+            {
+                if (activeHeroes[i] != null && activeHeroes[i].IsAlive && activeHeroes[i].CardData.HeroType == heroType)
+                    count++;
+            }
+            return count;
+        }
+
         public void PromoteAllHeroesOrGrantGold(int fallbackGold)
         {
-            if (activeHeroes.Count == 0)
+            var allClasses = classUpgradeManager.AllClassUpgrades;
+            bool promotedAny = false;
+            for (int i = 0; i < allClasses.Count; i++)
+            {
+                if (CountDeployedOfClass(allClasses[i].HeroType) > 0)
+                {
+                    allClasses[i].ForceFreeLevelUp();
+                    promotedAny = true;
+                }
+            }
+            if (!promotedAny)
             {
                 economyManager.AddCoins(fallbackGold);
-                return;
             }
-            for (int i = 0; i < activeHeroes.Count; i++) activeHeroes[i].ForceFreeLevelUp();
         }
 
         public List<HeroBase> GetPlacedHeroes()

@@ -428,109 +428,181 @@ namespace BastionCore.Visuals
 
         public static Sprite GetEnemySprite(string enemyKey)
         {
-            string key = $"RES_Enemy_{enemyKey}";
+            string key = $"DF_ForestEnemy_{enemyKey}";
             if (Cache.TryGetValue(key, out Sprite cached) && cached != null) return cached;
-
-            string resPath = $"Sprites/enemy_{enemyKey.ToLowerInvariant()}";
-            Sprite loaded = Resources.Load<Sprite>(resPath);
-            if (loaded != null)
-            {
-                Cache[key] = loaded;
-                return loaded;
-            }
 
             if (enemyKey == "Boss")
             {
-                // 64x64 Sovereign Paintress Boss with floating broken gilded halo, horned mask & crimson mantle
-                var pc = new PixelCanvas(64, 64);
-                Color redL = Shade(BastionPalette.EnemyBoss, 1.45f);
+                // 80x80 Original Dark Fantasy Boss: Fallen Forest Monarch (Gilded Stag Antlers + Crimson Cloak + Rune Halberd)
+                var pc = new PixelCanvas(80, 80);
+                Color redL = Shade(BastionPalette.EnemyBoss, 1.42f);
                 Color redM = BastionPalette.EnemyBoss;
-                Color redD = Shade(BastionPalette.EnemyBoss, 0.50f);
+                Color redD = Shade(BastionPalette.EnemyBoss, 0.48f);
+                Color armorL = new Color(0.46f, 0.43f, 0.50f, 1f);
+                Color armorM = new Color(0.28f, 0.25f, 0.32f, 1f);
+                Color armorD = new Color(0.14f, 0.12f, 0.17f, 1f);
                 Color goldL = BastionPalette.BossCrown;
                 Color goldM = BastionPalette.GoldAccent;
                 Color goldD = BastionPalette.GoldDark;
+                Color boneL = BastionPalette.TowerSecondary;
+                Color boneM = new Color(0.75f, 0.68f, 0.58f, 1f);
 
-                // Broken radiant golden halo crown
-                pc.Ellipse(32, 11, 21f, 6f, goldL, goldM, goldD);
-                pc.Ellipse(32, 12, 15f, 4f, Color.clear, Color.clear, Color.clear);
-                pc.Rect(29, 4, 6, 6, Color.clear); // Iconic broken gap at top of halo
+                // Sweeping tattered wine-crimson royal cape
+                pc.Triangle(36, 26, 8, 70, 62, 70, redL, redM, redD);
+                pc.Triangle(20, 42, 6, 68, 28, 66, redM, redD, BastionPalette.ArenaDeep);
 
-                // Sweeping tattered wine-crimson royal mantle
-                pc.Triangle(32, 18, 8, 56, 56, 56, redL, redM, redD);
-                pc.ShadedRect(18, 22, 28, 26, redL, redM, redD);
-                // Ornate gold shoulder spires
-                pc.Triangle(12, 16, 14, 30, 24, 24, goldL, goldM, goldD);
-                pc.Triangle(52, 16, 50, 30, 40, 24, goldL, goldM, goldD);
-                // Porcelain chiaroscuro mask head
-                pc.Ellipse(32, 19, 8.5f, 9.5f, BastionPalette.TowerSecondary, BastionPalette.TextMuted, BastionPalette.ArenaDeep);
-                pc.Rect(26, 17, 4, 3, BastionPalette.OutlineDark);
-                pc.Rect(34, 17, 4, 3, BastionPalette.OutlineDark);
-                pc.Rect(27, 18, 2, 1, goldL);
-                pc.Rect(35, 18, 2, 1, goldL);
-                // Glowing golden core chest sigil
-                pc.Ellipse(32, 34, 6.5f, 7.5f, Color.white, goldL, goldM, dither: true);
+                // Towering Gilded Stag Antler Crown (unmistakable Dark Fantasy Forest Monarch!)
+                pc.Line(29, 20, 17, 7, goldM, 3);
+                pc.Line(17, 7, 13, 14, goldL, 2);
+                pc.Line(22, 13, 22, 4, goldL, 2);
+                pc.Line(43, 20, 55, 7, goldM, 3);
+                pc.Line(55, 7, 59, 14, goldL, 2);
+                pc.Line(50, 13, 50, 4, goldL, 2);
+
+                // Armored obsidian-gold torso & spiked pauldrons
+                pc.ShadedRect(24, 30, 24, 28, armorL, armorM, armorD);
+                pc.ShadedRect(27, 56, 7, 14, armorM, armorD, BastionPalette.OutlineDark);
+                pc.ShadedRect(38, 56, 7, 14, armorM, armorD, BastionPalette.OutlineDark);
+                pc.Ellipse(21, 34, 7.5f, 6.5f, goldL, goldM, goldD);
+                pc.Ellipse(51, 34, 7.5f, 6.5f, goldL, goldM, goldD);
+
+                // Blazing golden-crimson solar heart inside chest armor
+                pc.Ellipse(36, 42, 6.5f, 7.5f, Color.white, goldL, redL, dither: true);
+                pc.Rect(34, 38, 4, 8, Color.white);
+
+                // Crowned skull-helm head with glowing molten eyes
+                pc.ShadedRect(29, 17, 14, 14, boneL, boneM, armorD);
+                pc.Rect(27, 16, 18, 4, goldM); // Royal crown band
+                pc.Rect(31, 23, 3, 2, BastionPalette.DangerRed);
+                pc.Rect(38, 23, 3, 2, BastionPalette.DangerRed);
+                pc.Rect(32, 23, 1, 1, goldL);
+                pc.Rect(39, 23, 1, 1, goldL);
+
+                // Giant Gilded Battle Halberd held on right!
+                pc.ShadedRect(62, 10, 4, 62, goldL, goldM, goldD);
+                pc.Triangle(64, 3, 58, 16, 70, 16, Color.white, goldL, goldM);
+                pc.Triangle(78, 22, 65, 13, 65, 34, redL, goldL, goldD);
+                pc.Line(50, 40, 62, 40, armorL, 4);
+
                 pc.AddOutline(BastionPalette.OutlineDark);
-                pc.AddGroundShadow(32, 58, 22, 4);
-                return pc.Build(key, 32);
+                pc.AddGroundShadow(38, 72, 26, 5);
+                return pc.Build(key, 30);
             }
 
             if (enemyKey == "Tank")
             {
-                // 44x44 Obsidian Stone Monolith Golem with glowing cracks
-                var pc = new PixelCanvas(44, 44);
-                Color stL = Shade(BastionPalette.EnemyTank, 1.32f);
-                Color stM = BastionPalette.EnemyTank;
-                Color stD = Shade(BastionPalette.EnemyTank, 0.56f);
-                pc.ShadedRect(9, 10, 26, 22, stL, stM, stD);
-                pc.ShadedRect(5, 12, 8, 17, stL, stM, stD);  // Huge left arm
-                pc.ShadedRect(31, 12, 8, 17, stL, stM, stD); // Huge right arm
-                pc.ShadedRect(11, 31, 8, 9, stM, stD, BastionPalette.ArenaFloor);
-                pc.ShadedRect(25, 31, 8, 9, stM, stD, BastionPalette.ArenaFloor);
-                // Gilded brow & glowing crimson visor
-                pc.Rect(14, 13, 16, 4, BastionPalette.OutlineDark);
-                pc.Rect(16, 14, 4, 2, BastionPalette.GoldAccent);
-                pc.Rect(24, 14, 4, 2, BastionPalette.GoldAccent);
-                pc.Line(15, 21, 22, 26, BastionPalette.GoldAccent, 2);
-                pc.Line(22, 26, 28, 22, BastionPalette.EnemyGrunt, 2);
+                // 60x60 Original Dark Fantasy Tank: Corrupted Ancient Moss Treant / Forest Ent!
+                var pc = new PixelCanvas(60, 60);
+                Color barkL = new Color(0.42f, 0.30f, 0.21f, 1f);
+                Color barkM = new Color(0.28f, 0.19f, 0.13f, 1f);
+                Color barkD = new Color(0.15f, 0.10f, 0.07f, 1f);
+                Color mossL = new Color(0.32f, 0.56f, 0.30f, 1f);
+                Color mossM = BastionPalette.ForestGrassLite;
+                Color mossD = BastionPalette.ForestGrassDark;
+                Color ember = new Color(1.0f, 0.62f, 0.18f, 1f);
+
+                // Massive gnarled tree trunk torso & root legs
+                pc.ShadedRect(17, 16, 26, 26, barkL, barkM, barkD);
+                pc.ShadedRect(16, 40, 10, 13, barkM, barkD, BastionPalette.OutlineDark);
+                pc.ShadedRect(34, 40, 10, 13, barkM, barkD, BastionPalette.OutlineDark);
+
+                // Huge mossy boulder-wood fists on left & right
+                pc.Ellipse(11, 31, 7.5f, 11f, barkL, barkM, barkD, dither: true);
+                pc.Ellipse(49, 31, 7.5f, 11f, barkL, barkM, barkD, dither: true);
+
+                // Moss canopy & jagged deadwood branches sprouting from shoulders/head
+                pc.Ellipse(20, 14, 9f, 6.5f, mossL, mossM, mossD, dither: true);
+                pc.Ellipse(40, 14, 9f, 6.5f, mossL, mossM, mossD, dither: true);
+                pc.Ellipse(30, 12, 11f, 7f, mossL, mossM, mossD, dither: true);
+                pc.Line(18, 12, 11, 3, barkL, 3);
+                pc.Line(42, 12, 49, 3, barkL, 3);
+
+                // Hollow tree face with blazing amber eyes & carved chest rune
+                pc.Ellipse(30, 23, 8f, 5f, barkD, BastionPalette.OutlineDark, BastionPalette.OutlineDark);
+                pc.Rect(24, 21, 4, 3, ember);
+                pc.Rect(33, 21, 4, 3, ember);
+                pc.Rect(25, 22, 2, 1, Color.white);
+                pc.Rect(34, 22, 2, 1, Color.white);
+                pc.Line(26, 31, 30, 36, ember, 2);
+                pc.Line(30, 36, 34, 31, ember, 2);
+
                 pc.AddOutline(BastionPalette.OutlineDark);
-                pc.AddGroundShadow(22, 40, 15, 3);
-                return pc.Build(key, 32);
+                pc.AddGroundShadow(30, 54, 21, 4);
+                return pc.Build(key, 34);
             }
 
             if (enemyKey == "Runner")
             {
-                // 36x36 Winged Gilded Wraith
-                var pc = new PixelCanvas(36, 36);
-                Color yL = BastionPalette.BossCrown;
-                Color yM = BastionPalette.EnemyRunner;
-                Color yD = BastionPalette.GoldDark;
-                pc.Triangle(18, 14, 2, 8, 10, 24, yL, yM, yD);   // Left wing
-                pc.Triangle(18, 14, 34, 8, 26, 24, yL, yM, yD);  // Right wing
-                pc.Ellipse(18, 15, 6.5f, 8.5f, BastionPalette.ArenaFloor, BastionPalette.OutlineDark, BastionPalette.OutlineDark);
-                pc.Ellipse(18, 12, 5.2f, 5.2f, yL, yM, yD);
-                pc.Rect(15, 11, 2, 2, Color.white);
-                pc.Rect(19, 11, 2, 2, Color.white);
-                pc.Triangle(18, 31, 12, 20, 24, 20, yM, yD, BastionPalette.ArenaDeep);
+                // 52x40 Original Dark Fantasy Runner: Dire Shadow Forest Wolf sprinting right!
+                var pc = new PixelCanvas(52, 40);
+                Color furL = new Color(0.36f, 0.35f, 0.42f, 1f);
+                Color furM = new Color(0.20f, 0.19f, 0.25f, 1f);
+                Color furD = new Color(0.10f, 0.09f, 0.14f, 1f);
+                Color maneL = BastionPalette.GoldAccent;
+                Color maneM = BastionPalette.GoldDark;
+
+                // Bushy wolf tail streaming left
+                pc.Triangle(2, 17, 14, 14, 12, 23, furL, furM, furD);
+                // Lean sprinting wolf torso
+                pc.Ellipse(24, 20, 12f, 6.5f, furL, furM, furD);
+                // Sprinting 4 wolf legs
+                pc.Line(15, 24, 9, 34, furM, 3);
+                pc.Line(19, 24, 17, 34, furD, 3);
+                pc.Line(31, 24, 36, 34, furM, 3);
+                pc.Line(35, 23, 42, 32, furL, 3);
+                // Bristling golden-tipped wolf ruff/mane
+                pc.Triangle(26, 10, 18, 17, 34, 17, maneL, maneM, furD);
+                // Fierce wolf head, pointed ears & snapping jaw facing right
+                pc.Ellipse(37, 15, 6.5f, 5.5f, furL, furM, furD);
+                pc.Triangle(33, 5, 31, 12, 36, 11, furL, furM, furD);  // Back ear
+                pc.Triangle(38, 6, 36, 12, 40, 12, furL, furM, furD);  // Front ear
+                pc.ShadedRect(41, 14, 8, 5, furL, furM, furD);         // Snout
+                pc.Rect(43, 18, 2, 2, Color.white);                    // Fang!
+                pc.Rect(46, 18, 2, 2, Color.white);
+                pc.Rect(38, 13, 3, 2, BastionPalette.DangerRed);       // Glowing predator eye
+                pc.Rect(39, 13, 1, 1, BastionPalette.BossCrown);
+
                 pc.AddOutline(BastionPalette.OutlineDark);
-                pc.AddGroundShadow(18, 32, 8, 2);
-                return pc.Build(key, 32);
+                pc.AddGroundShadow(26, 35, 16, 3);
+                return pc.Build(key, 38);
             }
 
-            // Default Grunt: 36x36 Chiaroscuro Nevron Fiend
-            var g = new PixelCanvas(36, 36);
-            Color rL = Shade(BastionPalette.EnemyGrunt, 1.38f);
-            Color rM = BastionPalette.EnemyGrunt;
-            Color rD = Shade(BastionPalette.EnemyGrunt, 0.52f);
-            g.Triangle(18, 14, 7, 30, 29, 30, rL, rM, rD);
-            g.Ellipse(18, 13, 7f, 7f, rL, rM, rD);
-            g.Ellipse(18, 14, 4.8f, 5.2f, BastionPalette.TowerSecondary, BastionPalette.TextMuted, BastionPalette.ArenaDeep); // Porcelain Nevron mask
-            g.Rect(15, 13, 2, 3, BastionPalette.OutlineDark);
-            g.Rect(19, 13, 2, 3, BastionPalette.OutlineDark);
-            g.Rect(15, 14, 1, 1, BastionPalette.GoldAccent);
-            g.Rect(20, 14, 1, 1, BastionPalette.GoldAccent);
+            // Default Grunt: 48x48 Original Dark Fantasy Forest Goblin / Shadow Imp with jagged cleaver!
+            var g = new PixelCanvas(48, 48);
+            Color gobL = new Color(0.46f, 0.58f, 0.34f, 1f);
+            Color gobM = new Color(0.30f, 0.42f, 0.22f, 1f);
+            Color gobD = new Color(0.18f, 0.26f, 0.14f, 1f);
+            Color ragL = Shade(BastionPalette.EnemyGrunt, 1.25f);
+            Color ragM = BastionPalette.EnemyGrunt;
+            Color ragD = Shade(BastionPalette.EnemyGrunt, 0.50f);
+            Color steelL = new Color(0.82f, 0.85f, 0.88f, 1f);
+            Color steelD = new Color(0.42f, 0.45f, 0.50f, 1f);
+
+            // Hunched goblin legs & tattered crimson forest cloak
+            g.ShadedRect(17, 33, 5, 8, gobM, gobD, BastionPalette.OutlineDark);
+            g.ShadedRect(25, 33, 5, 8, gobM, gobD, BastionPalette.OutlineDark);
+            g.Triangle(23, 20, 11, 36, 34, 36, ragL, ragM, ragD);
+            g.ShadedRect(16, 22, 14, 12, ragL, ragM, ragD);
+
+            // Goblin head with HUGE pointed ears & fierce yellow-red eyes
+            g.Triangle(6, 14, 16, 14, 15, 21, gobL, gobM, gobD);   // Left pointed ear
+            g.Triangle(39, 14, 29, 14, 30, 21, gobL, gobM, gobD);  // Right pointed ear
+            g.Ellipse(23, 17, 7.5f, 6.5f, gobL, gobM, gobD);
+            g.Rect(19, 16, 3, 2, BastionPalette.GoldAccent);
+            g.Rect(25, 16, 3, 2, BastionPalette.GoldAccent);
+            g.Rect(20, 16, 1, 1, BastionPalette.DangerRed);
+            g.Rect(26, 16, 1, 1, BastionPalette.DangerRed);
+            g.Rect(21, 20, 5, 1, Color.white); // Toothy grin
+
+            // Jagged rusted iron cleaver held on right!
+            g.Line(29, 27, 36, 25, gobM, 3);
+            g.ShadedRect(35, 13, 6, 14, steelL, steelD, BastionPalette.ArenaFloor);
+            g.Triangle(41, 11, 35, 14, 41, 18, steelL, steelL, steelD);
+            g.Rect(35, 26, 3, 6, BastionPalette.ForestTrunk);
+
             g.AddOutline(BastionPalette.OutlineDark);
-            g.AddGroundShadow(18, 32, 9, 2);
-            return g.Build(key, 32);
+            g.AddGroundShadow(24, 42, 12, 3);
+            return g.Build(key, 36);
         }
 
         public static Sprite GetMeleeSlashSprite(string key, Color outerColor, Color coreColor)

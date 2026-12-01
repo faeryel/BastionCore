@@ -88,10 +88,10 @@ namespace BastionCore.Combat
             pivotGo.transform.SetParent(transform, false);
             turretPivot = pivotGo.transform;
 
-            // World-space Hero HP Bar above head
+            // Compact world-space Hero HP Bar above head
             hpBarRoot = new GameObject("HeroHpBar");
             hpBarRoot.transform.SetParent(transform, false);
-            hpBarRoot.transform.localPosition = new Vector3(0f, 1.12f, 0f);
+            hpBarRoot.transform.localPosition = new Vector3(0f, 0.78f, 0f);
 
             var bgGo = new GameObject("Bg");
             bgGo.transform.SetParent(hpBarRoot.transform, false);
@@ -99,33 +99,51 @@ namespace BastionCore.Combat
             bgSr.sprite = ProceduralSpriteFactory.GetSolidSquare();
             bgSr.color = BastionPalette.OutlineDark;
             bgSr.sortingOrder = 27;
-            bgGo.transform.localScale = new Vector3(0.92f, 0.13f, 1f);
+            bgGo.transform.localScale = new Vector3(0.72f, 0.10f, 1f);
 
             var fillPivot = new GameObject("FillPivot");
             fillPivot.transform.SetParent(hpBarRoot.transform, false);
-            fillPivot.transform.localPosition = new Vector3(-0.43f, 0f, 0f);
+            fillPivot.transform.localPosition = new Vector3(-0.33f, 0f, 0f);
             hpBarFill = fillPivot.transform;
 
             var fillGo = new GameObject("Fill");
             fillGo.transform.SetParent(fillPivot.transform, false);
-            fillGo.transform.localPosition = new Vector3(0.43f, 0f, 0f);
+            fillGo.transform.localPosition = new Vector3(0.33f, 0f, 0f);
             var fillSr = fillGo.AddComponent<SpriteRenderer>();
             fillSr.sprite = ProceduralSpriteFactory.GetSolidSquare();
             fillSr.color = BastionPalette.SuccessGreen;
             fillSr.sortingOrder = 28;
-            fillGo.transform.localScale = new Vector3(0.86f, 0.08f, 1f);
+            fillGo.transform.localScale = new Vector3(0.66f, 0.065f, 1f);
 
-            // Clean world-space Lv badge beneath Hero
+            // Compact world-space Lv badge beneath Hero
             var badgeGo = new GameObject("LevelBadge");
             badgeGo.transform.SetParent(transform, false);
-            badgeGo.transform.localPosition = new Vector3(0f, -1.06f, 0f);
+            badgeGo.transform.localPosition = new Vector3(0f, -0.74f, 0f);
             levelBadge = badgeGo.AddComponent<TextMeshPro>();
             levelBadge.alignment = TextAlignmentOptions.Center;
-            levelBadge.fontSize = 2.5f;
+            levelBadge.fontSize = 2.0f;
             levelBadge.fontStyle = FontStyles.Bold;
             levelBadge.color = BastionPalette.GoldAccent;
             levelBadge.sortingOrder = 30;
-            levelBadge.rectTransform.sizeDelta = new Vector2(2.2f, 0.6f);
+            levelBadge.rectTransform.sizeDelta = new Vector2(2.0f, 0.5f);
+        }
+
+        /// <summary>
+        /// Syncs this Hero's stats to its shared Class Level (called on spawn and whenever the Class upgrades!).
+        /// </summary>
+        public void SyncToClassLevel(int targetLevel, bool showPopup = false)
+        {
+            while (level < targetLevel && level < maxLevel)
+            {
+                level++;
+                ApplyUpgradeBonuses();
+            }
+            UpdateLevelBadge();
+            UpdateHealthBar();
+            if (showPopup)
+            {
+                floatingText?.Show(transform.position + Vector3.up * 0.7f, $"CLASS LV.{level}!", BastionPalette.GoldAccent, 3.0f, 0.85f);
+            }
         }
 
         public void CommandMoveTo(Vector3 targetPos)
@@ -190,8 +208,8 @@ namespace BastionCore.Combat
             idlePhase += Time.unscaledDeltaTime * (isWalking ? 12f : 3.2f);
             if (bodyRenderer != null)
             {
-                float scaleBoost = 1.0f + (level - 1) * 0.035f;
-                float bob = 1f + Mathf.Sin(idlePhase) * (isWalking ? 0.06f : 0.025f);
+                float scaleBoost = 1.0f + (level - 1) * 0.018f;
+                float bob = 1f + Mathf.Sin(idlePhase) * (isWalking ? 0.055f : 0.025f);
                 bodyRenderer.transform.localScale = new Vector3(scaleBoost * bob, scaleBoost / bob, 1f);
                 if (!isWalking && turretPivot != null)
                 {

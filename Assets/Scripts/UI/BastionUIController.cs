@@ -433,50 +433,50 @@ namespace BastionCore.UI
                 towerStatLabels[st] = lbl;
             }
 
-            // SECTION 3 (Bottom Right): DEPLOYED HEROES UPGRADE SHOP (IUpgradeable)
+            // SECTION 3 (Bottom Right): CLASS-WIDE UPGRADE SHOP (Dictionary<HeroClassType, HeroClassUpgrade> + IUpgradeable)
             var heroShop = UIHelper.CreatePanel(modal, "HeroesShop", BastionPalette.WithAlpha(BastionPalette.ArenaFloor, 0.85f), new Vector2(0.51f, 0f), new Vector2(1f, 1f), new Vector2(8f, 92f), new Vector2(-24f, -352f));
-            var hHeader = UIHelper.CreateText(heroShop, "Header", "UPGRADE DEPLOYED HEROES  (IUpgradeable)", 16f, BastionPalette.HeroArcher, TextAlignmentOptions.Left, FontStyles.Bold);
+            var hHeader = UIHelper.CreateText(heroShop, "Header", "CLASS UPGRADES  (UPGRADES ALL HEROES OF CLASS)", 15f, BastionPalette.HeroArcher, TextAlignmentOptions.Left, FontStyles.Bold);
             SetAnchored(hHeader.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(16f, -20f), new Vector2(-32f, 24f), new Vector2(0f, 0.5f));
 
-            shopNoHeroesHint = UIHelper.CreateText(heroShop, "NoHeroesHint", "No Heroes deployed yet.\nDeploy random Hero Cards during Wave Combat!", 16f, BastionPalette.TextMuted, TextAlignmentOptions.Center);
-            UIHelper.StretchFull(shopNoHeroesHint.rectTransform, 24f, 44f);
+            shopNoHeroesHint = UIHelper.CreateText(heroShop, "NoHeroesHint", "", 14f, BastionPalette.TextMuted, TextAlignmentOptions.Center);
+            shopNoHeroesHint.gameObject.SetActive(false);
 
-            // 10 possible hero upgrade slots (2 columns x 5 rows)
-            for (int i = 0; i < GameManager.MaxActiveHeroes; i++)
+            // Clean 2 columns x 3 rows grid for all 6 Hero Classes!
+            var allClasses = gameManager.ClassUpgrades.AllClassUpgrades;
+            for (int i = 0; i < allClasses.Count; i++)
             {
-                int slotIdx = i;
+                HeroClassType classType = allClasses[i].HeroType;
                 int col = i % 2;
                 int row = i / 2;
 
-                Button btn = UIHelper.CreateButton(heroShop, $"ShopHero_{i}", "", BastionPalette.PanelCardBg, BastionPalette.TextPrimary, 13f, out TextMeshProUGUI lbl);
+                Button btn = UIHelper.CreateButton(heroShop, $"ShopClass_{classType}", "", BastionPalette.PanelCardBg, BastionPalette.TextPrimary, 14f, out TextMeshProUGUI lbl);
                 var rt = btn.GetComponent<RectTransform>();
-                rt.anchorMin = new Vector2(col * 0.5f, (4 - row) * 0.17f);
-                rt.anchorMax = new Vector2((col + 1) * 0.5f, (5 - row) * 0.17f);
-                rt.offsetMin = new Vector2(10f, 4f);
+                rt.anchorMin = new Vector2(col * 0.5f, (2 - row) * 0.28f);
+                rt.anchorMax = new Vector2((col + 1) * 0.5f, (3 - row) * 0.28f);
+                rt.offsetMin = new Vector2(10f, 8f);
                 rt.offsetMax = new Vector2(-10f, -2f);
 
-                // Small pixel-art portrait inside button
                 var pGo = new GameObject("Portrait", typeof(RectTransform), typeof(Image));
                 pGo.transform.SetParent(btn.transform, false);
                 var pRt = pGo.GetComponent<RectTransform>();
-                SetAnchored(pRt, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(24f, 0f), new Vector2(36f, 36f), new Vector2(0.5f, 0.5f));
+                SetAnchored(pRt, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(28f, 0f), new Vector2(42f, 42f), new Vector2(0.5f, 0.5f));
                 var pImg = pGo.GetComponent<Image>();
+                pImg.sprite = GetHeroPortrait(classType);
                 pImg.preserveAspect = true;
                 pImg.raycastTarget = false;
 
                 lbl.alignment = TextAlignmentOptions.Left;
-                lbl.rectTransform.offsetMin = new Vector2(48f, 2f);
+                lbl.rectTransform.offsetMin = new Vector2(56f, 2f);
 
                 btn.onClick.AddListener(() =>
                 {
-                    var placed = gameManager.GetPlacedHeroes();
-                    if (slotIdx < placed.Count && placed[slotIdx].TryUpgrade())
+                    IUpgradeable classUpg = gameManager.ClassUpgrades.GetClassUpgrade(classType);
+                    if (classUpg.TryUpgrade())
                     {
                         RefreshAllUI();
                     }
                 });
 
-                btn.gameObject.SetActive(false);
                 shopHeroRows.Add(new ShopHeroRowUI
                 {
                     Root = btn.gameObject,
@@ -525,15 +525,15 @@ namespace BastionCore.UI
                 }
             });
 
-            inspectorUpgradeBtn = UIHelper.CreateButton(inspectorPanel.transform, "UpgradeHeroBtn", "UPGRADE HERO", BastionPalette.GoldAccent, BastionPalette.OutlineDark, 17f, out inspectorUpgradeLabel);
+            inspectorUpgradeBtn = UIHelper.CreateButton(inspectorPanel.transform, "UpgradeHeroBtn", "UPGRADE CLASS", BastionPalette.GoldAccent, BastionPalette.OutlineDark, 16f, out inspectorUpgradeLabel);
             SetAnchored(inspectorUpgradeBtn.GetComponent<RectTransform>(), new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(16f, 30f), new Vector2(-32f, 44f), new Vector2(0f, 0.5f));
             inspectorUpgradeBtn.onClick.AddListener(() =>
             {
-                if (gameManager.SelectedDefender is IUpgradeable upgradeable && !(gameManager.SelectedDefender is MainTower))
+                if (gameManager.SelectedDefender is HeroBase selectedHero)
                 {
-                    if (upgradeable.TryUpgrade())
+                    IUpgradeable classUpg = gameManager.ClassUpgrades.GetClassUpgrade(selectedHero.CardData.HeroType);
+                    if (classUpg.TryUpgrade())
                     {
-                        gameManager.RefreshSelectedRangeRing();
                         RefreshAllUI();
                     }
                 }
@@ -890,27 +890,26 @@ namespace BastionCore.UI
                     : $"{info.Label} Lv.{info.StatLevel} [{statVal}]\n<color=#E6BD68>{cost}g</color>";
             }
 
-            // 3. Update Placed Heroes Quick-Upgrade Shop
-            var placed = gameManager.GetPlacedHeroes();
-            shopNoHeroesHint.gameObject.SetActive(placed.Count == 0);
+            // 3. Update All 6 Class-Wide Upgrade Shop Buttons (IUpgradeable)
+            var allClasses = gameManager.ClassUpgrades.AllClassUpgrades;
             for (int i = 0; i < shopHeroRows.Count; i++)
             {
                 ShopHeroRowUI row = shopHeroRows[i];
-                if (i >= placed.Count)
+                if (i >= allClasses.Count)
                 {
                     row.Root.SetActive(false);
                     continue;
                 }
 
                 row.Root.SetActive(true);
-                HeroBase hero = placed[i];
-                IUpgradeable upg = hero;
-                int cost = upg.GetUpgradeCost();
-                row.Portrait.sprite = GetHeroPortrait(hero.CardData.HeroType);
-                row.Button.interactable = upg.CanUpgrade();
-                row.Label.text = upg.Level >= upg.MaxLevel
-                    ? $"{hero.DisplayName} (MAX)"
-                    : $"{hero.DisplayName} Lv.{hero.Level}\n<color=#E6BD68>Upgrade {cost}g</color>";
+                HeroClassUpgrade classUpg = allClasses[i];
+                int deployedCount = gameManager.CountDeployedOfClass(classUpg.HeroType);
+                int cost = classUpg.GetUpgradeCost();
+                row.Button.interactable = classUpg.CanUpgrade();
+                string countTag = deployedCount > 0 ? $" <color=#65B891>(x{deployedCount})</color>" : "";
+                row.Label.text = classUpg.Level >= classUpg.MaxLevel
+                    ? $"{classUpg.DisplayName}{countTag}\nMAX LEVEL"
+                    : $"{classUpg.DisplayName} Lv.{classUpg.Level}{countTag}\n<color=#E6BD68>Upgrade All: {cost}g</color>";
             }
 
             // 4. Next Wave CTA
@@ -946,12 +945,14 @@ namespace BastionCore.UI
 
             bool isHero = def is HeroBase;
             inspectorUpgradeBtn.gameObject.SetActive(isHero);
-            if (isHero)
+            if (def is HeroBase heroDef)
             {
-                IUpgradeable upg = def;
-                inspectorNextSummary.text = "Right-click arena to walk Hero.\n" + upg.GetUpgradeSummary();
-                inspectorUpgradeBtn.interactable = upg.CanUpgrade();
-                inspectorUpgradeLabel.text = upg.Level >= upg.MaxLevel ? "MAX LEVEL" : $"UPGRADE ({upg.GetUpgradeCost()}g)";
+                IUpgradeable classUpg = gameManager.ClassUpgrades.GetClassUpgrade(heroDef.CardData.HeroType);
+                inspectorNextSummary.text = "Right-click arena to walk Hero.\n" + classUpg.GetUpgradeSummary();
+                inspectorUpgradeBtn.interactable = classUpg.CanUpgrade();
+                inspectorUpgradeLabel.text = classUpg.Level >= classUpg.MaxLevel
+                    ? "CLASS MAX LV"
+                    : $"UPGRADE CLASS ({classUpg.GetUpgradeCost()}g)";
             }
             else
             {
