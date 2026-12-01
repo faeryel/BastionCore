@@ -11,11 +11,11 @@ namespace BastionCore.Combat
 {
     /// <summary>
     /// OOP Multiple Interface Implementation (GI161 Week 3):
-    /// HeroBase inherits DefenderBase (IUpgradeable) AND implements IDamageable!
-    /// Heroes can be deployed anywhere on the battlefield, walk autonomously to engage/kite enemies,
-    /// move to player right-click waypoints, and take damage from monsters.
+    /// HeroBase inherits DefenderBase (IUpgradeable) AND implements both IDamageable and IHealable!
+    /// Heroes can be deployed anywhere in the forest clearing, walk/kite dynamically,
+    /// receive damage from monsters, and be healed by HealerHero via IHealable.
     /// </summary>
-    public abstract class HeroBase : DefenderBase, IDamageable
+    public abstract class HeroBase : DefenderBase, IDamageable, IHealable
     {
         protected HeroCardData cardData;
         protected TextMeshPro levelBadge;
@@ -25,7 +25,7 @@ namespace BastionCore.Combat
         protected float maxHealth = 95f;
         protected float currentHealth = 95f;
         protected float moveSpeed = 2.35f;
-        protected float collisionRadius = 0.42f;
+        protected float collisionRadius = 0.45f;
 
         private Vector3 moveDestination;
         private bool hasManualOrder;
@@ -39,6 +39,7 @@ namespace BastionCore.Combat
         public float CurrentHealth => currentHealth;
         public float MaxHealth => maxHealth;
         public bool IsAlive => currentHealth > 0f;
+        public bool NeedsHealing => IsAlive && currentHealth < maxHealth - 0.5f;
         public float CollisionRadius => collisionRadius;
 
         public event Action<HeroBase> OnHeroDefeated;
@@ -81,7 +82,7 @@ namespace BastionCore.Combat
             bodyRenderer = bodyGo.AddComponent<SpriteRenderer>();
             bodyRenderer.sprite = CreateHeroSprite();
             bodyRenderer.sortingOrder = 12;
-            bodyGo.transform.localScale = Vector3.one * 1.1f;
+            bodyGo.transform.localScale = Vector3.one;
 
             var pivotGo = new GameObject("TurretPivot");
             pivotGo.transform.SetParent(transform, false);
@@ -90,7 +91,7 @@ namespace BastionCore.Combat
             // World-space Hero HP Bar above head
             hpBarRoot = new GameObject("HeroHpBar");
             hpBarRoot.transform.SetParent(transform, false);
-            hpBarRoot.transform.localPosition = new Vector3(0f, 0.74f, 0f);
+            hpBarRoot.transform.localPosition = new Vector3(0f, 0.92f, 0f);
 
             var bgGo = new GameObject("Bg");
             bgGo.transform.SetParent(hpBarRoot.transform, false);
@@ -98,26 +99,26 @@ namespace BastionCore.Combat
             bgSr.sprite = ProceduralSpriteFactory.GetSolidSquare();
             bgSr.color = BastionPalette.OutlineDark;
             bgSr.sortingOrder = 27;
-            bgGo.transform.localScale = new Vector3(0.84f, 0.12f, 1f);
+            bgGo.transform.localScale = new Vector3(0.92f, 0.13f, 1f);
 
             var fillPivot = new GameObject("FillPivot");
             fillPivot.transform.SetParent(hpBarRoot.transform, false);
-            fillPivot.transform.localPosition = new Vector3(-0.39f, 0f, 0f);
+            fillPivot.transform.localPosition = new Vector3(-0.43f, 0f, 0f);
             hpBarFill = fillPivot.transform;
 
             var fillGo = new GameObject("Fill");
             fillGo.transform.SetParent(fillPivot.transform, false);
-            fillGo.transform.localPosition = new Vector3(0.39f, 0f, 0f);
+            fillGo.transform.localPosition = new Vector3(0.43f, 0f, 0f);
             var fillSr = fillGo.AddComponent<SpriteRenderer>();
             fillSr.sprite = ProceduralSpriteFactory.GetSolidSquare();
             fillSr.color = BastionPalette.SuccessGreen;
             fillSr.sortingOrder = 28;
-            fillGo.transform.localScale = new Vector3(0.78f, 0.075f, 1f);
+            fillGo.transform.localScale = new Vector3(0.86f, 0.08f, 1f);
 
             // Clean world-space Lv badge beneath Hero
             var badgeGo = new GameObject("LevelBadge");
             badgeGo.transform.SetParent(transform, false);
-            badgeGo.transform.localPosition = new Vector3(0f, -0.66f, 0f);
+            badgeGo.transform.localPosition = new Vector3(0f, -0.82f, 0f);
             levelBadge = badgeGo.AddComponent<TextMeshPro>();
             levelBadge.alignment = TextAlignmentOptions.Center;
             levelBadge.fontSize = 2.5f;
@@ -127,9 +128,6 @@ namespace BastionCore.Combat
             levelBadge.rectTransform.sizeDelta = new Vector2(2.2f, 0.6f);
         }
 
-        /// <summary>
-        /// Commands this Hero to walk to a player-chosen battlefield destination (Right-Click move).
-        /// </summary>
         public void CommandMoveTo(Vector3 targetPos)
         {
             moveDestination = ClampToArena(targetPos);
@@ -137,12 +135,17 @@ namespace BastionCore.Combat
             floatingText?.Show(moveDestination + Vector3.up * 0.25f, "MOVE", AccentColor, 2.3f, 0.45f);
         }
 
-        public void HealPercent(float fraction)
+        public void Heal(float amount)
         {
-            if (!IsAlive) return;
-            currentHealth = Mathf.Min(maxHealth, currentHealth + maxHealth * fraction);
+            if (!IsAlive || amount <= 0f) return;
+            currentHealth = Mathf.Min(maxHealth, currentHealth + amount);
             UpdateHealthBar();
             OnHeroHealthChanged?.Invoke(this);
+        }
+
+        public void HealPercent(float fraction)
+        {
+            Heal(maxHealth * fraction);
         }
 
         public void TakeDamage(float amount)
@@ -154,11 +157,11 @@ namespace BastionCore.Combat
             UpdateHealthBar();
             OnHeroHealthChanged?.Invoke(this);
 
-            floatingText?.Show(transform.position + Vector3.up * 0.45f, $"-{Mathf.RoundToInt(amount)}", BastionPalette.DangerRed, 2.7f, 0.55f);
+            floatingText?.Show(transform.position + Vector3.up * 0.55f, $"-{Mathf.RoundToInt(amount)}", BastionPalette.DangerRed, 2.7f, 0.55f);
 
             if (!IsAlive)
             {
-                floatingText?.Show(transform.position + Vector3.up * 0.6f, $"{DisplayName} FALLEN!", BastionPalette.DangerRed, 3.2f, 1.0f);
+                floatingText?.Show(transform.position + Vector3.up * 0.7f, $"{DisplayName} FALLEN!", BastionPalette.DangerRed, 3.2f, 1.0f);
                 OnHeroDefeated?.Invoke(this);
                 Destroy(gameObject);
             }
@@ -180,7 +183,6 @@ namespace BastionCore.Combat
 
             UpdateMovement(dt);
 
-            // Walk / idle squash-and-stretch animation
             float moved = Vector3.Distance(transform.position, lastPosition);
             bool isWalking = moved > 0.002f;
             lastPosition = transform.position;
@@ -188,8 +190,8 @@ namespace BastionCore.Combat
             idlePhase += Time.unscaledDeltaTime * (isWalking ? 12f : 3.2f);
             if (bodyRenderer != null)
             {
-                float scaleBoost = 1.08f + (level - 1) * 0.04f;
-                float bob = 1f + Mathf.Sin(idlePhase) * (isWalking ? 0.065f : 0.03f);
+                float scaleBoost = 1.0f + (level - 1) * 0.035f;
+                float bob = 1f + Mathf.Sin(idlePhase) * (isWalking ? 0.06f : 0.025f);
                 bodyRenderer.transform.localScale = new Vector3(scaleBoost * bob, scaleBoost / bob, 1f);
                 if (!isWalking && turretPivot != null)
                 {
@@ -200,11 +202,10 @@ namespace BastionCore.Combat
             base.Update();
         }
 
-        private void UpdateMovement(float dt)
+        protected virtual void UpdateMovement(float dt)
         {
             if (dt <= 0f) return;
 
-            // 1. Player right-click move order takes priority
             if (hasManualOrder)
             {
                 Vector3 toDest = moveDestination - transform.position;
@@ -224,7 +225,6 @@ namespace BastionCore.Combat
                 return;
             }
 
-            // 2. Autonomous tactical combat movement (engage within range or gently kite away from melee threat)
             if (waveManager == null || !waveManager.IsWaveInProgress) return;
 
             EnemyBase nearest = FindNearestEnemy();
@@ -234,31 +234,28 @@ namespace BastionCore.Combat
             float distToEnemy = toEnemy.magnitude;
 
             Vector2 desiredVelocity = Vector2.zero;
-            float kiteDist = Mathf.Max(1.35f, attackRange * 0.36f);
+            float kiteDist = Mathf.Max(1.45f, attackRange * 0.36f);
 
             if (distToEnemy < kiteDist)
             {
-                // Backpedal / strafe slightly to kite pursuing monsters
                 Vector2 away = (-toEnemy).normalized;
                 Vector2 tangent = new Vector2(-away.y, away.x) * 0.45f;
                 desiredVelocity = (away + tangent).normalized * (moveSpeed * 0.72f);
             }
             else if (distToEnemy > attackRange * 0.92f)
             {
-                // Walk closer to bring targets into attack range
                 desiredVelocity = toEnemy.normalized * (moveSpeed * 0.85f);
             }
 
             if (desiredVelocity.sqrMagnitude > 0.001f)
             {
-                Vector3 nextPos = ClampToArena(transform.position + (Vector3)(desiredVelocity * dt));
-                transform.position = nextPos;
+                transform.position = ClampToArena(transform.position + (Vector3)(desiredVelocity * dt));
                 if (bodyRenderer != null && Mathf.Abs(desiredVelocity.x) > 0.05f)
                     bodyRenderer.flipX = desiredVelocity.x < 0f;
             }
         }
 
-        private EnemyBase FindNearestEnemy()
+        protected EnemyBase FindNearestEnemy()
         {
             EnemyBase best = null;
             float bestSqr = float.MaxValue;
@@ -280,17 +277,15 @@ namespace BastionCore.Combat
         public static Vector3 ClampToArena(Vector3 pos)
         {
             pos.z = 0f;
-            // Keep outside the Main Tower core body
             float distFromCenter = pos.magnitude;
-            const float minTowerClearance = 1.45f;
+            const float minTowerClearance = 1.55f;
             if (distFromCenter < minTowerClearance)
             {
                 pos = (distFromCenter > 0.01f ? pos.normalized : Vector3.right) * minTowerClearance;
             }
 
-            // Keep inside visible playable battlefield bounds
-            pos.x = Mathf.Clamp(pos.x, -9.2f, 9.2f);
-            pos.y = Mathf.Clamp(pos.y, -4.6f, 5.6f);
+            pos.x = Mathf.Clamp(pos.x, -8.8f, 8.8f);
+            pos.y = Mathf.Clamp(pos.y, -4.4f, 5.2f);
             return pos;
         }
 
@@ -331,7 +326,7 @@ namespace BastionCore.Combat
 
         protected override void PerformAttack(EnemyBase target)
         {
-            Vector3 spawnPos = turretPivot.position + turretPivot.right * 0.35f;
+            Vector3 spawnPos = turretPivot.position + turretPivot.right * 0.45f;
             GameObject proj = poolManager.Spawn(Projectile.PoolKey, spawnPos, Quaternion.identity);
             proj.GetComponent<Projectile>().Launch(
                 poolManager, waveManager, audioManager, target,
@@ -355,7 +350,7 @@ namespace BastionCore.Combat
 
         protected override void PerformAttack(EnemyBase target)
         {
-            Vector3 spawnPos = turretPivot.position + turretPivot.right * 0.35f;
+            Vector3 spawnPos = turretPivot.position + turretPivot.right * 0.45f;
             GameObject proj = poolManager.Spawn(Projectile.PoolKey, spawnPos, Quaternion.identity);
             proj.GetComponent<Projectile>().Launch(
                 poolManager, waveManager, audioManager, target,
@@ -449,7 +444,7 @@ namespace BastionCore.Combat
 
         protected override void ConfigureHeroVitals()
         {
-            maxHealth = 135f; // Sturdy frontline porcelain warden!
+            maxHealth = 145f; // Armored frontline frost knight!
             moveSpeed = 2.15f;
         }
 
@@ -458,7 +453,7 @@ namespace BastionCore.Combat
 
         protected override void PerformAttack(EnemyBase target)
         {
-            Vector3 spawnPos = turretPivot.position + turretPivot.right * 0.35f;
+            Vector3 spawnPos = turretPivot.position + turretPivot.right * 0.45f;
             GameObject proj = poolManager.Spawn(Projectile.PoolKey, spawnPos, Quaternion.identity);
             proj.GetComponent<Projectile>().Launch(
                 poolManager, waveManager, audioManager, target,
@@ -471,6 +466,94 @@ namespace BastionCore.Combat
             base.ApplyUpgradeBonuses();
             slowDuration += 0.25f;
             slowFactor = Mathf.Max(0.35f, slowFactor - 0.03f);
+        }
+    }
+
+    /// <summary>
+    /// Concrete Hero Subclass 5 (Polymorphism + IHealable Interface from GI161 Week 3):
+    /// Lumina Cleric heals the most wounded ally (HeroBase or MainTower via IHealable) inside its aura!
+    /// When all allies are at full HP, fires a radiant bolt at incoming enemies.
+    /// </summary>
+    public class HealerHero : HeroBase
+    {
+        protected override void ConfigureHeroVitals()
+        {
+            maxHealth = 110f;
+            moveSpeed = 2.45f;
+        }
+
+        protected override Sprite CreateHeroSprite() =>
+            ProceduralSpriteFactory.GetHeroSprite("Healer", BastionPalette.HeroHealer, BastionPalette.TowerSecondary);
+
+        protected override bool TryPerformSupportAction()
+        {
+            if (waveManager == null) return false;
+
+            IHealable mostWounded = null;
+            Vector3 woundedPos = Vector3.zero;
+            float lowestRatio = 0.995f;
+            float sqrRange = attackRange * attackRange;
+
+            // 1. Check all living Heroes (including self) via IHealable
+            var heroes = waveManager.GetActiveHeroes();
+            for (int i = 0; i < heroes.Count; i++)
+            {
+                HeroBase h = heroes[i];
+                if (h == null || !h.NeedsHealing) continue;
+                float sqr = ((Vector2)h.transform.position - (Vector2)transform.position).sqrMagnitude;
+                if (sqr <= sqrRange)
+                {
+                    float ratio = h.CurrentHealth / Mathf.Max(1f, h.MaxHealth);
+                    if (ratio < lowestRatio)
+                    {
+                        lowestRatio = ratio;
+                        mostWounded = h;
+                        woundedPos = h.transform.position;
+                    }
+                }
+            }
+
+            // 2. Also check MainTower via IHealable
+            MainTower tower = waveManager.Tower;
+            if (tower != null && tower.NeedsHealing)
+            {
+                float sqr = ((Vector2)tower.transform.position - (Vector2)transform.position).sqrMagnitude;
+                if (sqr <= sqrRange)
+                {
+                    float ratio = tower.CurrentHealth / Mathf.Max(1f, tower.MaxHealth);
+                    if (ratio < lowestRatio)
+                    {
+                        lowestRatio = ratio;
+                        mostWounded = tower;
+                        woundedPos = tower.transform.position;
+                    }
+                }
+            }
+
+            if (mostWounded == null) return false;
+
+            float healAmount = Mathf.Round(damage * 1.15f);
+            mostWounded.Heal(healAmount);
+            floatingText?.Show(woundedPos + Vector3.up * 0.7f, $"+{healAmount:0} HP", BastionPalette.HeroHealer, 3.0f, 0.75f);
+
+            if (poolManager != null && poolManager.HasPool(ExplosionRingEffect.PoolKey))
+            {
+                GameObject ringGo = poolManager.Spawn(ExplosionRingEffect.PoolKey, woundedPos, Quaternion.identity);
+                ringGo.GetComponent<ExplosionRingEffect>().Play(poolManager, 1.05f, BastionPalette.HeroHealer);
+            }
+
+            audioManager?.PlayCoin();
+            return true;
+        }
+
+        protected override void PerformAttack(EnemyBase target)
+        {
+            Vector3 spawnPos = turretPivot.position + turretPivot.right * 0.45f;
+            GameObject proj = poolManager.Spawn(Projectile.PoolKey, spawnPos, Quaternion.identity);
+            proj.GetComponent<Projectile>().Launch(
+                poolManager, waveManager, audioManager, target,
+                Mathf.Round(damage * 0.55f), 11.5f, ProjectileKind.TowerBolt);
+            audioManager?.PlayFrost();
         }
     }
 }

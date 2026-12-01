@@ -87,14 +87,29 @@ namespace BastionCore.Factories
     {
         public override HeroCardData CreateCardData() => new HeroCardData(
             HeroClassType.Frost,
-            "Porcelain Warden",
-            "CROWD CTRL",
-            "Fires crystalline shards that chill & slow 45%.",
+            "Frost Knight",
+            "FROST TANK",
+            "Armored shield knight firing chilling ice lances.",
             55,
             BastionPalette.HeroFrost,
-            12f, 1.35f, 5.1f,
+            12f, 1.35f, 5.0f,
             this);
 
         protected override HeroBase AddConcreteHeroComponent(GameObject heroGo) => heroGo.AddComponent<FrostHero>();
+    }
+
+    public sealed class HealerHeroFactory : HeroFactory
+    {
+        public override HeroCardData CreateCardData() => new HeroCardData(
+            HeroClassType.Healer,
+            "Lumina Cleric",
+            "HEALER",
+            "Heals wounded Heroes & Monolith via IHealable aura.",
+            60,
+            BastionPalette.HeroHealer,
+            18f, 1.05f, 5.6f,
+            this);
+
+        protected override HeroBase AddConcreteHeroComponent(GameObject heroGo) => heroGo.AddComponent<HealerHero>();
     }
 }

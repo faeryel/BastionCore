@@ -40,6 +40,7 @@ namespace BastionCore.Enemies
         public int TotalRemainingInWave => spawnQueue.Count + activeEnemies.Count;
         public IReadOnlyList<EnemyBase> ActiveEnemies => activeEnemies;
         public BossEnemy ActiveBoss => activeBoss;
+        public MainTower Tower => mainTower;
 
         public void BindHeroRosterProvider(Func<IReadOnlyList<HeroBase>> provider)
         {

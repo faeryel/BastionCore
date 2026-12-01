@@ -115,87 +115,155 @@ namespace BastionCore.Visuals
 
         public static Sprite GetHeroSprite(string heroKey, Color accent, Color secondary)
         {
-            string key = $"PA_Hero_{heroKey}";
+            string key = $"PA24_Hero_{heroKey}";
             if (Cache.TryGetValue(key, out Sprite cached) && cached != null) return cached;
 
-            // Distinct 16x16 Chiaroscuro Expeditioner Pixel-Art Characters
+            // High-clarity 24x24 pixel-art RPG Heroes with unmistakable class headgear & large iconic weapons!
             string[] art = heroKey switch
             {
+                // ARCHER: Green Ranger Hood + HUGE curved Longbow & glowing Cyan Arrow on right
                 "Archer" => new[]
                 {
-                    "......oooo......",
-                    ".....oAAAAo.....",
-                    "....oAAWWAAo....",
-                    "....oAooooAo....",
-                    "....oOEEEEOo....",
-                    "...oGGCCCCGGo...",
-                    "..oGCCCCCCCCGo..",
-                    ".oGACCGGGGCCAGo.",
-                    ".oGACCWGGWCCAGo.",
-                    "..oGCCCCCCCCGo..",
-                    "...oCCGGGGCCo...",
-                    "...oCCo..oCCo...",
-                    "...oCCo..oCCo...",
-                    "...oGGo..oGGo...",
-                    "....oo....oo....",
-                    "................"
+                    "........................",
+                    ".....oooooo.............",
+                    "....oAAAAAAo....oo......",
+                    "...oAAooooAAo....oBo....",
+                    "...oAoEEEEoAo.....oBo...",
+                    "...oAoEooEoAo.....oWBo..",
+                    "....oOEEEEOo.....oWWBo..",
+                    "...ooGGGGGGoo...oWo.oBo.",
+                    "..oAAACCCCAAAo..oWo..oBo",
+                    "..oAACCCCCCCCoooWWWWWWBo",
+                    "..oAACCGGCCAAAAAWWWWWWWo",
+                    "..oAACCCCCCCCoooWWWWWWBo",
+                    "..oAAoCCCCoAAo..oWo..oBo",
+                    "...oo.oGGGo.oo..oWo.oBo.",
+                    ".....oCCCCCo.....oWWBo..",
+                    ".....oCCoCCo.....oWBo...",
+                    ".....oCCoCCo.....oBo....",
+                    ".....oBBoBBo....oBo.....",
+                    ".....oBBoBBo....oo......",
+                    ".....oBBoBBo............",
+                    "......oo.oo.............",
+                    "........................",
+                    "........................",
+                    "........................"
                 },
+
+                // MAGE: Tall Pointed Crimson Wizard Hat + Tall Wood Staff topped with BLAZING FIREBALL!
                 "Mage" => new[]
                 {
-                    ".......oo.......",
-                    "......oAAo......",
-                    ".....oAYYAo.....",
-                    "....oGGWWGGo....",
-                    "...oOEEEEEEOo...",
-                    "..oGAAACCCCAGo..",
-                    ".oGAAYYGGYYAAGo.",
-                    ".oGAAYWWWWYAAGo.",
-                    "..oGAAACCCCAGo..",
-                    "..oAAACGGGAAAGo.",
-                    "..oAACGGGGCAAGo.",
-                    "..oAAoG..GoAAo..",
-                    "...oAo....oAo...",
-                    "...oGo....oGo...",
-                    "....o......o....",
-                    "................"
+                    ".......oo...............",
+                    "......oAAo........oo....",
+                    ".....oAAAAo......oFFo...",
+                    "....oAAAAAAo....oFYYFo..",
+                    "...oAAYGGYAAo..oFYWWYFo.",
+                    ".ooGGGGGGGGGGoo.oFYYFo..",
+                    "oAAAAAAAAAAAAAAo.oFFo...",
+                    ".oooOEEEEEEOooo...oBo...",
+                    "....oOEEEEOo......oBo...",
+                    "...oGAAAAAAAGo....oBo...",
+                    "..oGAAAYYYAAAGo...oBo...",
+                    "..oGAAYWWWYAAAGoooBBo...",
+                    "..oGAAAYYYAAAGGGGBBo....",
+                    "..oGAAAAAAAAAGo...oBo...",
+                    "..oGAAAGGGAAAGo...oBo...",
+                    "..oGAAAGGGAAGGo...oBo...",
+                    "..oGAAAGGGAAAGo...oBo...",
+                    "...oAAoGGGoAAo....oBo...",
+                    "...oAAo...oAAo....oBo...",
+                    "...oGGo...oGGo....oBo...",
+                    "....oo.....oo.....oo....",
+                    "........................",
+                    "........................",
+                    "........................"
                 },
+
+                // LIGHTNING: Violet Storm Mantle + Floating Gold Crown + HUGE ZIG-ZAG LIGHTNING BOLT!
                 "Lightning" => new[]
                 {
-                    "....oo....oo....",
-                    "...oYYo..oYYo...",
-                    "....oYAAAAYo....",
-                    "....oAWWWWAo....",
-                    "....oOEEEEOo....",
-                    "...oGGAAAAGGo...",
-                    "..oGAACWWCAAGo..",
-                    ".oGAAAWYYWAAAGo.",
-                    ".oGAAACWWCAAGo..",
-                    "..oGGAAAAAAGo...",
-                    "...oAACGGCAAo...",
-                    "...oAAo..oAAo...",
-                    "...oGGo..oGGo...",
-                    "....oo....oo....",
-                    "................",
-                    "................"
+                    ".................ooo....",
+                    ".....oo..oo.....oYYYo...",
+                    "....oYYooYYo...oYWWYo...",
+                    "....oGGGGGGoo.oYWWYo....",
+                    "...oOEEEEEEO.oYWWYo.....",
+                    "...oOEYooYEO.oYWWWWYo...",
+                    "....oOEEEEO...ooYWWYo...",
+                    "...oGGAAAAGGoo.oYWWYo...",
+                    "..oGAAACCCAAAGoYWWYo....",
+                    "..oGAAYWWWYAAAYWWYo.....",
+                    "..oGAAACCCAAAGoYYo......",
+                    "..oGAAAAAAAAAGooBo......",
+                    "...oGAAAGGGAGo..oBo.....",
+                    "...oGAAAGGGAGo..oBo.....",
+                    "...oAAAoGoAAAo..oBo.....",
+                    "...oAAo...oAAo..oBo.....",
+                    "...oAAo...oAAo..oBo.....",
+                    "...oGGo...oGGo..oBo.....",
+                    "....oo.....oo...oo......",
+                    "........................",
+                    "........................",
+                    "........................",
+                    "........................",
+                    "........................"
                 },
-                _ => new[] // Frost Warden
+
+                // HEALER: White/Gold Cleric Hood & Robe + Tall Gold Staff with HUGE EMERALD '+' CROSS!
+                "Healer" => new[]
                 {
-                    ".....oooooo.....",
-                    "....oWWWWWWo....",
-                    "...oWWAAAAWWo...",
-                    "....oOEEEEOo....",
-                    "...oGGWWWWGGo...",
-                    "..oGWWAAAAWWGo..",
-                    ".oGWWAAWWAAWWGo.",
-                    ".oGWWAAYYAAWWGo.",
-                    "..oGWWAAAAWWGo..",
-                    "...oWWGGGGWWo...",
-                    "...oWWo..oWWo...",
-                    "...oAAo..oAAo...",
-                    "...oGGo..oGGo...",
-                    "....oo....oo....",
-                    "................",
-                    "................"
+                    "..................oo....",
+                    ".....oooooo......oAAo...",
+                    "....oWWWWWWo.....oAAo...",
+                    "...oWWGGGGWWo..ooAAAAoo.",
+                    "...oWoEEEEoWo..oAAAAAAo.",
+                    "...oWoEooEoWo..ooAAAAoo.",
+                    "....oOEEEEOo.....oAAo...",
+                    "...ooGGGGGGoo....oGYo...",
+                    "..oWWGGYYGGWWo....oYo...",
+                    "..oWWWGYYGWWWo....oYo...",
+                    "..oWWWGYYGWWWo...oYYo...",
+                    "..oWWWGYYGWWWo..oYYo....",
+                    "..oWWWGYYGWWWo...oYo....",
+                    "..oWWWGYYGWWWo...oYo....",
+                    "..oWWWGYYGWWWo...oYo....",
+                    "..oWWWGYYGWWWo...oYo....",
+                    "...oWWGYYGWWo....oYo....",
+                    "...oWWoGGooWWo...oYo....",
+                    "...oGGo..oGGo....oYo....",
+                    "....oo....oo.....oo.....",
+                    "........................",
+                    "........................",
+                    "........................",
+                    "........................"
+                },
+
+                // FROST KNIGHT: Plumed Knight Helmet + BIG Ice Tower Shield (left) + Tall Ice Spear (right)!
+                _ => new[]
+                {
+                    "........oo........oo....",
+                    ".......oAAo......oWWo...",
+                    "......oAAAAo.....oAWo...",
+                    ".....oSSSSSSo....oAAo...",
+                    "....oSSWWWWSSo...oAAo...",
+                    "....oSOEEEEOSo....oBo...",
+                    "....oSOooooOSo....oBo...",
+                    "..ooooGGGGGGoo....oBo...",
+                    ".oAAAAoSSSSSSoo...oBo...",
+                    "oAAWWAAoSSSSSSoo..oBo...",
+                    "oAWWWWAoSSGGSSSoooBBo...",
+                    "oAAWWAAoSSSSSSSooBBo....",
+                    "oAAWWAAoSSGGSSSo..oBo...",
+                    ".oAAAAoSSSSSSSSo..oBo...",
+                    "..oAAo.oSSooSSo...oBo...",
+                    "...oo..oSSooSSo...oBo...",
+                    ".......oSSooSSo...oBo...",
+                    ".......oGGo.oGGo..oBo...",
+                    "........oo...oo...oBo...",
+                    "..................oo....",
+                    "........................",
+                    "........................",
+                    "........................",
+                    "........................"
                 }
             };
 
@@ -203,12 +271,161 @@ namespace BastionCore.Visuals
             {
                 ['o'] = BastionPalette.OutlineDark,
                 ['O'] = BastionPalette.ArenaDeep,
-                ['C'] = BastionPalette.ArenaStoneLight,
+                ['C'] = new Color(0.16f, 0.24f, 0.22f, 1f),
+                ['S'] = new Color(0.56f, 0.68f, 0.78f, 1f),
+                ['B'] = new Color(0.48f, 0.31f, 0.18f, 1f),
                 ['A'] = accent,
                 ['W'] = secondary,
                 ['G'] = BastionPalette.GoldDark,
                 ['Y'] = BastionPalette.GoldAccent,
-                ['E'] = BastionPalette.TowerSecondary
+                ['F'] = new Color(1.0f, 0.42f, 0.14f, 1f),
+                ['E'] = new Color(0.95f, 0.85f, 0.74f, 1f)
+            };
+            return GetPixelArt(key, art, legend, 16);
+        }
+
+        public static Sprite GetForestClearingBackdrop(int width = 320, int height = 180)
+        {
+            const string key = "PA_ForestClearingBackdrop";
+            if (Cache.TryGetValue(key, out Sprite cached) && cached != null) return cached;
+
+            Texture2D tex = CreatePointTexture(width, height);
+            System.Random rng = new System.Random(1833); // Deterministic Clair Obscur seed
+
+            float cx = width * 0.5f;
+            float cy = height * 0.5f;
+
+            for (int y = 0; y < height; y++)
+            {
+                for (int x = 0; x < width; x++)
+                {
+                    float dx = (x - cx) / (width * 0.5f);
+                    float dy = (y - cy) / (height * 0.5f);
+                    float r = Mathf.Sqrt(dx * dx * 0.82f + dy * dy);
+
+                    // Subtle organic noise
+                    int hash = ((x * 73856093) ^ (y * 19349663)) & 255;
+                    float noise = hash / 255f;
+
+                    Color col;
+                    if (r < 0.58f + (noise - 0.5f) * 0.08f)
+                    {
+                        // Sunlit mossy forest clearing grass
+                        col = (noise > 0.62f)
+                            ? BastionPalette.ForestGrassLite
+                            : (noise > 0.22f ? BastionPalette.ForestGrassMid : BastionPalette.ForestGrassDark);
+
+                        // Subtle grass blade tufts
+                        if ((x % 7 == 0 && y % 5 == 0) && noise > 0.45f)
+                            col = BastionPalette.ForestGrassDark;
+
+                        // Occasional Clair Obscur crimson poppies & golden wildflower specks
+                        if (r > 0.24f && hash == 17)
+                            col = BastionPalette.EnemyGrunt;
+                        else if (r > 0.22f && hash == 93)
+                            col = BastionPalette.GoldAccent;
+                    }
+                    else if (r < 0.84f + (noise - 0.5f) * 0.1f)
+                    {
+                        // Mid-shaded forest edge under trees
+                        col = (noise > 0.55f) ? BastionPalette.ForestGrassDark : BastionPalette.ForestCanopy1;
+                    }
+                    else
+                    {
+                        // Deep woodland border shadow
+                        col = (noise > 0.65f) ? BastionPalette.ForestCanopy1 : BastionPalette.ArenaDeep;
+                    }
+
+                    // Faint weathered dirt cross-paths leading into the clearing
+                    bool onPath = (Mathf.Abs(dx) < 0.055f + (noise - 0.5f) * 0.015f || Mathf.Abs(dy) < 0.07f + (noise - 0.5f) * 0.015f) && r < 0.72f;
+                    if (onPath && noise > 0.30f)
+                    {
+                        col = Color.Lerp(col, new Color(0.24f, 0.21f, 0.18f, 1f), 0.55f);
+                    }
+
+                    tex.SetPixel(x, y, col);
+                }
+            }
+
+            tex.Apply();
+            Sprite sp = Sprite.Create(tex, new Rect(0, 0, width, height), new Vector2(0.5f, 0.5f), 16);
+            Cache[key] = sp;
+            return sp;
+        }
+
+        public static Sprite GetPixelTreeSprite(string variantKey, Color leafDark, Color leafMid, Color leafLite)
+        {
+            string key = $"PA_Tree_{variantKey}";
+            if (Cache.TryGetValue(key, out Sprite cached) && cached != null) return cached;
+
+            string[] art =
+            {
+                ".........oooooo.........",
+                ".......ooLLLLLLoo.......",
+                "......oLLMMMMMMLLo......",
+                ".....oLMMMMMMMMMMLo.....",
+                "....oLMMLLMMMMMMMDLo....",
+                "...oLMLLLLMMMMMMMDDDo...",
+                "..oLMMMMLLMMMMMMMMDDDo..",
+                "..oLMMMMMMMMMMMMMMMDDo..",
+                ".oLMMMMMMMLLMMMMMMMMDDo.",
+                ".oMMLLMMMLLLLMMMMMMMDDDo",
+                ".oMLLLMMMMMMMMMMMMMMDDDo",
+                "oMMMMMMMMMMMMMMMMMMMMDDo",
+                "oMMMMMMMMMMMLLMMMMMMMDDo",
+                "oDMMMMMMMMMLLLMMMMMMMDDo",
+                ".oDDMMMMMMMMMMMMMMMMDDo.",
+                ".oDDDMMMMMMMMMMMMMMDDDo.",
+                "..oDDDDMMMMMMMMMMDDDDo..",
+                "...oDDDDDDDDDDDDDDDDo...",
+                "....oooDDDDDDDDDDooo....",
+                ".......ooBTTTTBoo.......",
+                ".........oTTTTBo........",
+                ".........oTTTTBo........",
+                ".........oTTTTBo........",
+                "........oBTTTTBBo.......",
+                ".......oSSBBBBSSSo......",
+                "......oSSSSSSSSSSSo.....",
+                ".......ooooooooooo......",
+                "........................"
+            };
+
+            var legend = new Dictionary<char, Color>
+            {
+                ['o'] = BastionPalette.OutlineDark,
+                ['D'] = leafDark,
+                ['M'] = leafMid,
+                ['L'] = leafLite,
+                ['T'] = BastionPalette.ForestTrunk,
+                ['B'] = new Color(0.16f, 0.11f, 0.09f, 1f),
+                ['S'] = BastionPalette.WithAlpha(BastionPalette.OutlineDark, 0.55f)
+            };
+            return GetPixelArt(key, art, legend, 16);
+        }
+
+        public static Sprite GetPixelRockSprite()
+        {
+            const string key = "PA_ForestRock";
+            if (Cache.TryGetValue(key, out Sprite cached) && cached != null) return cached;
+
+            string[] art =
+            {
+                "....oooooo....",
+                "..ooGGLLLLoo..",
+                ".oGGLLSSSSSLo.",
+                "oGLLSSSSSSSSDo",
+                "oLSSSSSSSSDDDo",
+                "oSSSSSSSSDDDDo",
+                ".oDDDDDDDDDDo.",
+                "..oooooooooo.."
+            };
+            var legend = new Dictionary<char, Color>
+            {
+                ['o'] = BastionPalette.OutlineDark,
+                ['G'] = BastionPalette.ForestGrassLite,
+                ['L'] = BastionPalette.TowerStone,
+                ['S'] = BastionPalette.ArenaStoneLight,
+                ['D'] = BastionPalette.ArenaFloor
             };
             return GetPixelArt(key, art, legend, 16);
         }

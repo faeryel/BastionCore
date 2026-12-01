@@ -79,6 +79,14 @@ namespace BastionCore.Combat
             if (waveManager == null || !CanAttackNow()) return;
 
             attackCooldown -= Time.deltaTime;
+
+            // Hook for support subclasses (e.g., HealerHero healing wounded allies via IHealable)
+            if (attackCooldown <= 0f && TryPerformSupportAction())
+            {
+                attackCooldown = 1f / Mathf.Max(0.15f, fireRate);
+                return;
+            }
+
             EnemyBase target = targetingStrategy.SelectTarget(transform.position, attackRange, waveManager.ActiveEnemies);
 
             if (target != null)
@@ -91,6 +99,8 @@ namespace BastionCore.Combat
                 }
             }
         }
+
+        protected virtual bool TryPerformSupportAction() => false;
 
         protected virtual bool CanAttackNow() => waveManager.IsWaveInProgress;
 

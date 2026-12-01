@@ -11,12 +11,10 @@
 
 | Concept / Data Structure | Implementation in Bastion Core | Gameplay Role |
 | :--- | :--- | :--- |
-| **Abstraction & Inheritance** | `DefenderBase` → `MainTower`, `HeroBase` → `ArcherHero`, `MageHero`, `LightningHero`, `FrostHero`<br>`EnemyBase` → `GruntEnemy`, `RunnerEnemy`, `TankEnemy`, `BossEnemy` | Shared targeting, cooldown, health, and upgrade logic with clean subclass specialization. |
-| **Polymorphism** | `PerformAttack(EnemyBase)`, `MoveBehavior(float)`, `TakeDamage(float)`, `OnReachTower(...)` | Distinct Hero attacks (rapid arrows, AoE ember burst, 3-target chain lightning, 45% frost slow) and Enemy behaviors (evasive zig-zag weave, 30% armor reduction, Boss minion summon & siege slams). |
-| **Multiple Interface Implementation** | `HeroBase` inherits `DefenderBase` (`IUpgradeable`) **and** implements `IDamageable` | Heroes have HP, take melee damage from monsters (which target Heroes first via `IDamageable`), walk/kite dynamically, and upgrade polymorphically. |
-| **Interfaces** | `IDamageable`, `IUpgradeable`, `ITargetingStrategy` | Shared by `MainTower`, `HeroBase`, and `EnemyBase` — monsters prioritize `HeroBase` first and fall back to `MainTower` polymorphically. |
-| **Strategy Pattern (GoF)** | `ClosestTargetStrategy`, `StrongestTargetStrategy`, `LowestHpTargetStrategy` | Players toggle defender targeting priority at runtime (e.g., switch to `Strongest` on Wave 10 Boss). |
-| **Factory Method Pattern (GoF)** | `abstract class HeroFactory` → `ArcherHeroFactory`, `MageHeroFactory`, `LightningHeroFactory`, `FrostHeroFactory` | Eliminates `switch-case` object creation; each `HeroCardData` holds its concrete `HeroFactory` creator. |
+| **Abstraction & Inheritance** | `DefenderBase` → `MainTower`, `HeroBase` → `ArcherHero`, `MageHero`, `LightningHero`, `FrostHero`, `HealerHero`<br>`EnemyBase` → `GruntEnemy`, `RunnerEnemy`, `TankEnemy`, `BossEnemy` | Shared targeting, cooldown, health, and upgrade logic with clean subclass specialization. |
+| **Polymorphism** | `PerformAttack(EnemyBase)`, `TryPerformSupportAction()`, `MoveBehavior(float)`, `TakeDamage(float)`, `OnReachTower(...)` | Distinct Hero roles (rapid bow, AoE fireball staff, chain lightning, frost shield/spear slow, emerald healing cleric) and Enemy behaviors (evasive zig-zag, 30% armor, Boss summon & siege slams). |
+| **Multiple Interface Implementation** | `HeroBase` inherits `DefenderBase` (`IUpgradeable`) **and** implements both `IDamageable` and `IHealable`; `MainTower` implements `IDamageable` and `IHealable` | Heroes have HP, take melee damage from monsters (which prioritize Heroes first via `IDamageable`), get healed by `HealerHero` via `IHealable`, walk/kite dynamically, and upgrade via `IUpgradeable`. |
+| **Factory Method Pattern (GoF)** | `abstract class HeroFactory` → `ArcherHeroFactory`, `MageHeroFactory`, `LightningHeroFactory`, `FrostHeroFactory`, `HealerHeroFactory` | Eliminates `switch-case` object creation; each `HeroCardData` holds its concrete `HeroFactory` creator. |
 | **Delegates & Events (Observer)** | `event Action<...>` in `EconomyManager`, `WaveManager`, `GameManager`, `MainTower`; `Action<GameManager>` in `UpgradeCardData` | Fully decouples gameplay state from UI and encapsulates post-wave Relic effects. |
 | **Data Structure: `Queue<T>`** | `WaveManager` (`Queue<EnemySpawnEntry>`) | FIFO wave scheduling for progressive enemy spawning and Wave 10/20/30 Boss entrances. |
 | **Data Structure: `Dictionary<K, Queue<V>>`** | `ObjectPoolManager` | O(1) Object Pooling for enemies, projectiles, lightning beams, AoE rings, and floating damage popups for smooth WebGL performance. |
@@ -37,6 +35,12 @@ classDiagram
         +float MaxHealth
         +bool IsAlive
         +TakeDamage(float amount)
+    }
+
+    class IHealable {
+        <<interface>>
+        +bool NeedsHealing
+        +Heal(float amount)
     }
 
     class IUpgradeable {
@@ -69,6 +73,7 @@ classDiagram
     HeroFactory <|-- MageHeroFactory
     HeroFactory <|-- LightningHeroFactory
     HeroFactory <|-- FrostHeroFactory
+    HeroFactory <|-- HealerHeroFactory
 
     class DefenderBase {
         <<abstract>>
@@ -83,12 +88,16 @@ classDiagram
     DefenderBase --> ITargetingStrategy
     DefenderBase <|-- MainTower
     IDamageable <|.. MainTower
+    IHealable <|.. MainTower
     DefenderBase <|-- HeroBase
     IDamageable <|.. HeroBase
+    IHealable <|.. HeroBase
     HeroBase <|-- ArcherHero
     HeroBase <|-- MageHero
     HeroBase <|-- LightningHero
     HeroBase <|-- FrostHero
+    HeroBase <|-- HealerHero
+    HealerHero ..> IHealable : heals allies
     HeroFactory ..> HeroBase : creates
 
     class EnemyBase {

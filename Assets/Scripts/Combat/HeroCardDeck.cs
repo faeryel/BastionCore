@@ -11,7 +11,8 @@ namespace BastionCore.Combat
         Archer,
         Mage,
         Lightning,
-        Frost
+        Frost,
+        Healer
     }
 
     /// <summary>
@@ -75,7 +76,8 @@ namespace BastionCore.Combat
                 new ArcherHeroFactory(),
                 new MageHeroFactory(),
                 new LightningHeroFactory(),
-                new FrostHeroFactory()
+                new FrostHeroFactory(),
+                new HealerHeroFactory()
             };
 
             for (int i = 0; i < factories.Length; i++)

@@ -9,11 +9,18 @@ namespace BastionCore.Core
     /// </summary>
     public static class BastionPalette
     {
-        // Chiaroscuro Stone & Ink
-        public static readonly Color ArenaDeep       = Hex("#0D0B12");
-        public static readonly Color ArenaFloor      = Hex("#1A1622");
-        public static readonly Color ArenaStoneLight = Hex("#2B2536");
-        public static readonly Color ArenaRing       = Hex("#614B2E");
+        // Chiaroscuro Forest Clearing & Stone
+        public static readonly Color ArenaDeep       = Hex("#101A15");
+        public static readonly Color ForestGrassDark = Hex("#182920");
+        public static readonly Color ForestGrassMid  = Hex("#22382B");
+        public static readonly Color ForestGrassLite = Hex("#2E4A37");
+        public static readonly Color ForestTrunk     = Hex("#3B2920");
+        public static readonly Color ForestCanopy1   = Hex("#162A1F");
+        public static readonly Color ForestCanopy2   = Hex("#244230");
+        public static readonly Color ForestAutumn    = Hex("#8F2D3C");
+        public static readonly Color ArenaFloor      = Hex("#282530");
+        public static readonly Color ArenaStoneLight = Hex("#3E394A");
+        public static readonly Color ArenaRing       = Hex("#735A36");
         public static readonly Color ArenaRingGlow   = Hex("#CFA65B");
         public static readonly Color OutlineDark     = Hex("#07050A");
 
@@ -21,13 +28,14 @@ namespace BastionCore.Core
         public static readonly Color TowerPrimary    = Hex("#D8B064");
         public static readonly Color TowerSecondary  = Hex("#F5EAD6");
         public static readonly Color TowerCore       = Hex("#76C7C0");
-        public static readonly Color TowerStone      = Hex("#474154");
+        public static readonly Color TowerStone      = Hex("#4E485C");
 
-        // Expeditioner Heroes
-        public static readonly Color HeroArcher      = Hex("#76C7C0"); // Lumina Teal
-        public static readonly Color HeroMage        = Hex("#E36D4B"); // Chroma Ember
-        public static readonly Color HeroLightning   = Hex("#B589D6"); // Clairvoyant Violet
-        public static readonly Color HeroFrost       = Hex("#88C0D0"); // Porcelain Frost
+        // Expeditioner Heroes (5 Distinct Class Palettes)
+        public static readonly Color HeroArcher      = Hex("#3EB884"); // Emerald Ranger
+        public static readonly Color HeroMage        = Hex("#E35D3B"); // Crimson Fire Mage
+        public static readonly Color HeroLightning   = Hex("#B57CE6"); // Storm Violet
+        public static readonly Color HeroFrost       = Hex("#68B5E8"); // Glacial Knight Blue
+        public static readonly Color HeroHealer      = Hex("#5BE09B"); // Radiant Cleric Emerald-Gold
 
         // Chiaroscuro Nevron Enemies & Boss
         public static readonly Color EnemyGrunt      = Hex("#BA3248"); // Paintress Crimson

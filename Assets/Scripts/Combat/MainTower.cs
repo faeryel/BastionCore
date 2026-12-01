@@ -44,7 +44,7 @@ namespace BastionCore.Combat
     /// Inherits DefenderBase (auto-attack + IUpgradeable + ITargetingStrategy) and implements IDamageable.
     /// Uses Data Structure Dictionary&lt;TowerStatType, TowerUpgradeStat&gt; for modular stat upgrades.
     /// </summary>
-    public class MainTower : DefenderBase, IDamageable
+    public class MainTower : DefenderBase, IDamageable, IHealable
     {
         private readonly Dictionary<TowerStatType, TowerUpgradeStat> upgradeStats = new Dictionary<TowerStatType, TowerUpgradeStat>();
 
@@ -58,6 +58,7 @@ namespace BastionCore.Combat
         public float CurrentHealth => currentHealth;
         public float MaxHealth => maxHealth;
         public bool IsAlive => currentHealth > 0f;
+        public bool NeedsHealing => IsAlive && currentHealth < maxHealth - 0.5f;
         public override string DisplayName => "BASTION CORE";
         public override Color AccentColor => BastionPalette.TowerPrimary;
 
