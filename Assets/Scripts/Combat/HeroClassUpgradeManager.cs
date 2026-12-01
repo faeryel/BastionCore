@@ -71,7 +71,9 @@ namespace BastionCore.Combat
         public string GetUpgradeSummary()
         {
             if (Level >= MaxLevel) return "CLASS MAX LEVEL";
-            return $"All {DisplayName}s: +24% DMG, +10% SPD, +25% HP";
+            if (HeroType == HeroClassType.Healer)
+                return $"All {DisplayName}s: +12% HEAL, +5% SPD, +8% HP";
+            return $"All {DisplayName}s: +24% DMG, +10% SPD, +9% HP";
         }
     }
 

@@ -40,10 +40,12 @@ namespace BastionCore.Core
         private readonly HeroCardDeck heroCardDeck = new HeroCardDeck();
         private readonly UpgradeCardDeck upgradeCardDeck = new UpgradeCardDeck();
         private readonly HeroClassUpgradeManager classUpgradeManager = new HeroClassUpgradeManager();
+        private readonly TacticalGadgetManager gadgetManager = new TacticalGadgetManager();
         private readonly List<HeroBase> activeHeroes = new List<HeroBase>();
 
         private SpriteRenderer placementGhost;
         private int selectedCardIndex = -1;
+        private GadgetType? armedGadget;
         private int pickedRelicIndex = -1;
         private bool isPerkWaveAvailable;
         private DefenderBase selectedDefender;
@@ -59,7 +61,9 @@ namespace BastionCore.Core
         public IReadOnlyList<UpgradeCardData> CurrentPostWaveCards => upgradeCardDeck.CurrentDraft;
         public IReadOnlyList<HeroBase> ActiveHeroes => activeHeroes;
         public HeroClassUpgradeManager ClassUpgrades => classUpgradeManager;
+        public TacticalGadgetManager Gadgets => gadgetManager;
         public int SelectedCardIndex => selectedCardIndex;
+        public GadgetType? ArmedGadget => armedGadget;
         public int PickedRelicIndex => pickedRelicIndex;
         public bool IsPerkWaveAvailable => isPerkWaveAvailable;
         public bool HasPickedRelic => pickedRelicIndex >= 0;
@@ -72,6 +76,7 @@ namespace BastionCore.Core
         public event Action<DefenderBase> OnSelectedDefenderChanged;
         public event Action<string> OnBannerMessage;
         public event Action<float> OnSpeedChanged;
+        public event Action OnGadgetSelectionChanged;
 
         public void Initialize(
             EconomyManager economy,
@@ -95,6 +100,7 @@ namespace BastionCore.Core
             waveManager.BindHeroRosterProvider(() => activeHeroes);
             classUpgradeManager.Initialize(economyManager);
             classUpgradeManager.OnClassUpgraded += HandleHeroClassUpgraded;
+            gadgetManager.Initialize();
             BuildPlacementGhost();
 
             waveManager.OnWaveCompleted += HandleWaveCompleted;
@@ -117,10 +123,12 @@ namespace BastionCore.Core
         public void EnterTitleState()
         {
             CancelCardSelection();
+            CancelArmedGadget();
             SelectDefender(null);
             waveManager.ResetAllWaves();
             ClearAllHeroes();
             classUpgradeManager.ResetAll();
+            gadgetManager.ResetForNewRun();
             mainTower.ResetTower();
             economyManager.ResetRun(95);
             pickedRelicIndex = -1;
@@ -135,9 +143,11 @@ namespace BastionCore.Core
         public void StartNewRun()
         {
             CancelCardSelection();
+            CancelArmedGadget();
             waveManager.ResetAllWaves();
             ClearAllHeroes();
             classUpgradeManager.ResetAll();
+            gadgetManager.ResetForNewRun();
             mainTower.ResetTower();
             economyManager.ResetRun(95);
             pickedRelicIndex = -1;
@@ -233,6 +243,7 @@ namespace BastionCore.Core
                 return;
             }
 
+            CancelArmedGadget();
             selectedCardIndex = cardIndex;
             ShowPlacementGhost(card);
             OnCardOfferChanged?.Invoke();
@@ -246,6 +257,56 @@ namespace BastionCore.Core
             HidePlacementGhost();
             RefreshSelectedRangeRing();
             OnCardOfferChanged?.Invoke();
+        }
+
+        public void ArmGadget(GadgetType kind)
+        {
+            if (currentState != GameState.WaveCombat) return;
+
+            if (armedGadget.HasValue && armedGadget.Value == kind)
+            {
+                CancelArmedGadget();
+                return;
+            }
+
+            TacticalGadget g = gadgetManager.GetGadget(kind);
+            if (!g.HasCharges)
+            {
+                floatingText?.Show(Vector3.up * 1.15f, $"NO {g.ShortName} — BUY IN SHOP!", BastionPalette.DangerRed, 3.0f, 0.85f);
+                return;
+            }
+
+            CancelCardSelection();
+            armedGadget = kind;
+            OnGadgetSelectionChanged?.Invoke();
+            OnBannerMessage?.Invoke($"ARMED {g.DisplayName.ToUpper()} — CLICK TARGET ZONE ON ARENA (ESC TO CANCEL)");
+        }
+
+        public void CancelArmedGadget()
+        {
+            if (!armedGadget.HasValue) return;
+            armedGadget = null;
+            RefreshSelectedRangeRing();
+            OnGadgetSelectionChanged?.Invoke();
+        }
+
+        public bool TryUseArmedGadgetAt(Vector3 worldPos)
+        {
+            if (!armedGadget.HasValue) return false;
+            GadgetType kind = armedGadget.Value;
+            Vector3 clamped = new Vector3(Mathf.Clamp(worldPos.x, -8.8f, 8.8f), Mathf.Clamp(worldPos.y, -4.4f, 5.2f), 0f);
+            bool ok = gadgetManager.TryUseGadget(kind, clamped, waveManager, poolManager, audioManager, floatingText, cameraFeedback);
+            armedGadget = null;
+            RefreshSelectedRangeRing();
+            OnGadgetSelectionChanged?.Invoke();
+            return ok;
+        }
+
+        public bool TryBuyGadget(GadgetType kind)
+        {
+            bool ok = gadgetManager.TryBuyGadget(kind, economyManager);
+            if (ok) audioManager?.PlayCoin();
+            return ok;
         }
 
         /// <summary>
@@ -416,15 +477,17 @@ namespace BastionCore.Core
             if (currentState != GameState.WaveCombat) return;
 
             CancelCardSelection();
+            CancelArmedGadget();
             SelectDefender(null);
+            waveManager.ClearTauntBeacons();
 
-            // Heal Main Tower slightly and surviving Heroes 40% between waves
-            mainTower.Heal(mainTower.MaxHealth * 0.08f);
+            // Modest camp recovery (+4% Monolith, +20% Heroes) so damage & Gadgets stay meaningful!
+            mainTower.Heal(mainTower.MaxHealth * 0.04f);
             for (int i = 0; i < activeHeroes.Count; i++)
             {
                 if (activeHeroes[i] != null && activeHeroes[i].IsAlive)
                 {
-                    activeHeroes[i].HealPercent(0.40f);
+                    activeHeroes[i].HealPercent(0.20f);
                 }
             }
 
@@ -461,7 +524,7 @@ namespace BastionCore.Core
             HandleWorldPointerInput();
 
             // Keep range indicator synced as walking Heroes move!
-            if (selectedCardIndex < 0 && selectedDefender != null && selectedDefender.gameObject != null)
+            if (selectedCardIndex < 0 && !armedGadget.HasValue && selectedDefender != null && selectedDefender.gameObject != null)
             {
                 arenaRenderer?.ShowRangeIndicator(selectedDefender.transform.position, selectedDefender.AttackRange, selectedDefender.AccentColor);
             }
@@ -490,13 +553,23 @@ namespace BastionCore.Core
 
         private void UpdatePlacementGhostCursor()
         {
-            if (selectedCardIndex < 0 || placementGhost == null || !placementGhost.gameObject.activeSelf) return;
             var mouse = Mouse.current;
             Camera cam = Camera.main;
             if (mouse == null || cam == null) return;
 
             Vector2 screenPos = mouse.position.ReadValue();
             Vector3 world3 = cam.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, -cam.transform.position.z));
+
+            if (armedGadget.HasValue)
+            {
+                Vector3 clamped = new Vector3(Mathf.Clamp(world3.x, -8.8f, 8.8f), Mathf.Clamp(world3.y, -4.4f, 5.2f), 0f);
+                TacticalGadget g = gadgetManager.GetGadget(armedGadget.Value);
+                arenaRenderer?.ShowRangeIndicator(clamped, g.EffectRadius, g.AccentColor);
+                return;
+            }
+
+            if (selectedCardIndex < 0 || placementGhost == null || !placementGhost.gameObject.activeSelf) return;
+
             Vector3 safePos = HeroBase.ClampToArena(world3);
             placementGhost.transform.position = safePos;
 
@@ -511,7 +584,8 @@ namespace BastionCore.Core
 
             if (kb.escapeKey.wasPressedThisFrame)
             {
-                if (selectedCardIndex >= 0) CancelCardSelection();
+                if (armedGadget.HasValue) CancelArmedGadget();
+                else if (selectedCardIndex >= 0) CancelCardSelection();
                 else if (selectedDefender != null && currentState == GameState.WaveCombat) SelectDefender(null);
                 else if (currentState == GameState.WaveCombat || currentState == GameState.UpgradePhase || currentState == GameState.Paused)
                     TogglePause();
@@ -533,6 +607,10 @@ namespace BastionCore.Core
                 if (kb.digit1Key.wasPressedThisFrame) SelectHeroCard(0);
                 else if (kb.digit2Key.wasPressedThisFrame) SelectHeroCard(1);
                 else if (kb.digit3Key.wasPressedThisFrame) SelectHeroCard(2);
+                else if (kb.qKey.wasPressedThisFrame) ArmGadget(GadgetType.Bomb);
+                else if (kb.wKey.wasPressedThisFrame) ArmGadget(GadgetType.Frost);
+                else if (kb.eKey.wasPressedThisFrame) ArmGadget(GadgetType.Stun);
+                else if (kb.tKey.wasPressedThisFrame) ArmGadget(GadgetType.Taunt);
                 else if (kb.rKey.wasPressedThisFrame) RefreshHeroCards(freeDraw: false);
                 else if (kb.fKey.wasPressedThisFrame) ToggleSpeed();
             }
@@ -550,9 +628,15 @@ namespace BastionCore.Core
             Vector3 world3 = cam.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, -cam.transform.position.z));
             Vector2 worldPos = new Vector2(world3.x, world3.y);
 
-            // Right-Click: cancel Hero Card placement OR command selected Hero to WALK to destination!
+            // Right-Click: cancel Gadget / Hero Card placement OR command selected Hero to WALK!
             if (mouse.rightButton.wasPressedThisFrame)
             {
+                if (armedGadget.HasValue)
+                {
+                    CancelArmedGadget();
+                    return;
+                }
+
                 if (selectedCardIndex >= 0)
                 {
                     CancelCardSelection();
@@ -570,6 +654,13 @@ namespace BastionCore.Core
 
             if (!mouse.leftButton.wasPressedThisFrame) return;
             if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
+
+            // 0. If a Tactical Gadget is armed, detonate / deploy it at cursor!
+            if (armedGadget.HasValue)
+            {
+                TryUseArmedGadgetAt(world3);
+                return;
+            }
 
             // 1. If a Hero Card is selected, deploy freely ANYWHERE on the battlefield!
             if (selectedCardIndex >= 0)

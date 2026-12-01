@@ -17,6 +17,7 @@ namespace BastionCore.Enemies
     {
         private readonly Queue<EnemySpawnEntry> spawnQueue = new Queue<EnemySpawnEntry>();
         private readonly List<EnemyBase> activeEnemies = new List<EnemyBase>();
+        private readonly List<TauntBeacon> activeTauntBeacons = new List<TauntBeacon>();
         private Func<IReadOnlyList<HeroBase>> heroRosterProvider;
         private static readonly List<HeroBase> EmptyHeroes = new List<HeroBase>();
 
@@ -52,6 +53,47 @@ namespace BastionCore.Enemies
         public IReadOnlyList<HeroBase> GetActiveHeroes()
         {
             return heroRosterProvider != null ? heroRosterProvider() : EmptyHeroes;
+        }
+
+        public TauntBeacon SpawnTauntBeacon(Vector3 position, float hp, float duration, float radius)
+        {
+            var go = new GameObject("TauntBeacon");
+            go.transform.position = HeroBase.ClampToArena(position);
+            var beacon = go.AddComponent<TauntBeacon>();
+            beacon.Initialize(hp, duration, radius, poolManager, floatingText, b => activeTauntBeacons.Remove(b));
+            activeTauntBeacons.Add(beacon);
+            return beacon;
+        }
+
+        public TauntBeacon FindActiveTauntBeacon(Vector3 enemyPosition)
+        {
+            TauntBeacon best = null;
+            float bestDist = float.MaxValue;
+            for (int i = activeTauntBeacons.Count - 1; i >= 0; i--)
+            {
+                TauntBeacon b = activeTauntBeacons[i];
+                if (b == null || !b.IsAlive)
+                {
+                    activeTauntBeacons.RemoveAt(i);
+                    continue;
+                }
+                float d = Vector2.Distance(enemyPosition, b.transform.position);
+                if (d <= b.TauntRadius && d < bestDist)
+                {
+                    bestDist = d;
+                    best = b;
+                }
+            }
+            return best;
+        }
+
+        public void ClearTauntBeacons()
+        {
+            for (int i = activeTauntBeacons.Count - 1; i >= 0; i--)
+            {
+                if (activeTauntBeacons[i] != null) Destroy(activeTauntBeacons[i].gameObject);
+            }
+            activeTauntBeacons.Clear();
         }
 
         public event Action<int, bool> OnWaveStarted;
@@ -100,6 +142,7 @@ namespace BastionCore.Enemies
         public void ResetAllWaves()
         {
             ClearActiveEnemies();
+            ClearTauntBeacons();
             spawnQueue.Clear();
             currentWave = 0;
             waveInProgress = false;

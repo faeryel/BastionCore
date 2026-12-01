@@ -34,6 +34,7 @@ namespace BastionCore.Enemies
 
         private float slowFactor = 1f;
         private float slowTimer;
+        private float stunTimer;
         private float hitFlashTimer;
         private float attackTimer;
         private float spawnAge;
@@ -44,6 +45,7 @@ namespace BastionCore.Enemies
         public float CurrentHealth => currentHealth;
         public float MaxHealth => maxHealth;
         public bool IsAlive => currentHealth > 0f;
+        public bool IsStunned => stunTimer > 0f;
         public float HitRadius => hitRadius;
         public int CoinReward => coinReward;
 
@@ -65,9 +67,13 @@ namespace BastionCore.Enemies
             ConfigureBaseStats(waveNumber);
             maxHealth = Mathf.Round(maxHealth * healthMultiplier);
             currentHealth = maxHealth;
+            // Scale monster damage nonlinearly in late waves (Wave 20–40+) so Heroes & Monolith face real danger!
+            float lateDmgScale = 1f + Mathf.Pow(Mathf.Max(0, waveNumber - 5) / 12f, 1.45f) * 0.65f;
+            towerDamage = Mathf.Round(towerDamage * lateDmgScale);
             baseMoveSpeed *= speedMultiplier;
             slowFactor = 1f;
             slowTimer = 0f;
+            stunTimer = 0f;
             hitFlashTimer = 0f;
             attackTimer = 0f;
             spawnAge = 0f;
@@ -138,6 +144,14 @@ namespace BastionCore.Enemies
                 if (slowTimer <= 0f) slowFactor = 1f;
             }
 
+            if (stunTimer > 0f)
+            {
+                stunTimer -= dt;
+                bodyRenderer.color = hitFlashTimer > 0f ? BastionPalette.HitFlash : BastionPalette.HeroLightning;
+                if (hitFlashTimer > 0f) hitFlashTimer -= dt;
+                return;
+            }
+
             if (hitFlashTimer > 0f)
             {
                 hitFlashTimer -= dt;
@@ -157,8 +171,11 @@ namespace BastionCore.Enemies
             float bob = 1f + Mathf.Sin(spawnAge * 7f) * 0.035f;
             bodyRenderer.transform.localScale = new Vector3(baseScale.x * bob, baseScale.y / bob, 1f);
 
-            // Priority Target Acquisition: Heroes FIRST, MainTower SECOND!
-            IDamageable priorityTarget = AcquirePriorityTarget(out Vector3 targetPos, out float targetRadius, out bool isHeroTarget);
+            // Priority Target Acquisition:
+            // 1. Active Taunt Beacon within taunt radius (pulls monsters off the Monolith!)
+            // 2. Point-blank blocking Hero in melee collision range (only if Hero physically blocks them)
+            // 3. Main Monolith Tower (default objective — player must use Gadgets & DPS to protect base!)
+            IDamageable priorityTarget = AcquirePriorityTarget(out Vector3 targetPos, out float targetRadius, out bool isNonTowerTarget);
             if (priorityTarget == null || !priorityTarget.IsAlive) return;
 
             float distToTarget = Vector2.Distance(transform.position, targetPos);
@@ -170,7 +187,7 @@ namespace BastionCore.Enemies
             }
             else
             {
-                if (isHeroTarget)
+                if (isNonTowerTarget)
                 {
                     OnAttackHero(priorityTarget, dt);
                 }
@@ -181,44 +198,64 @@ namespace BastionCore.Enemies
             }
         }
 
-        protected float CurrentMoveSpeed => baseMoveSpeed * slowFactor;
+        protected float CurrentMoveSpeed => stunTimer > 0f ? 0f : baseMoveSpeed * slowFactor;
+
+        public void ApplyStun(float duration)
+        {
+            if (!IsAlive || duration <= 0f) return;
+            stunTimer = Mathf.Max(stunTimer, duration);
+            floatingText?.Show(transform.position + Vector3.up * 0.65f, "STUN!", BastionPalette.HeroLightning, 2.6f, 0.65f);
+        }
 
         /// <summary>
         /// OOP Interface Polymorphism:
-        /// Returns the nearest living HeroBase as IDamageable FIRST; falls back to MainTower if no Heroes are alive.
+        /// 1. Active TauntBeacon (IDamageable) overrides aggro so players can pull waves off the Monolith.
+        /// 2. Blocking HeroBase (IDamageable) ONLY if already in point-blank melee contact.
+        /// 3. MainTower (default target).
         /// </summary>
-        protected IDamageable AcquirePriorityTarget(out Vector3 targetPos, out float targetRadius, out bool isHeroTarget)
+        protected IDamageable AcquirePriorityTarget(out Vector3 targetPos, out float targetRadius, out bool isNonTowerTarget)
         {
             if (waveManager != null)
             {
+                TauntBeacon beacon = waveManager.FindActiveTauntBeacon(transform.position);
+                if (beacon != null && beacon.IsAlive)
+                {
+                    targetPos = beacon.transform.position;
+                    targetRadius = beacon.CollisionRadius;
+                    isNonTowerTarget = true;
+                    return beacon;
+                }
+
+                // Only engage a Hero if the Hero is physically blocking in close melee contact
                 var heroes = waveManager.GetActiveHeroes();
-                HeroBase closestHero = null;
+                HeroBase blockingHero = null;
                 float bestSqr = float.MaxValue;
 
                 for (int i = 0; i < heroes.Count; i++)
                 {
                     HeroBase h = heroes[i];
                     if (h == null || !h.IsAlive || !h.gameObject.activeInHierarchy) continue;
+                    float engageRange = h.CollisionRadius + hitRadius + 0.35f;
                     float sqr = ((Vector2)h.transform.position - (Vector2)transform.position).sqrMagnitude;
-                    if (sqr < bestSqr)
+                    if (sqr <= engageRange * engageRange && sqr < bestSqr)
                     {
                         bestSqr = sqr;
-                        closestHero = h;
+                        blockingHero = h;
                     }
                 }
 
-                if (closestHero != null)
+                if (blockingHero != null)
                 {
-                    targetPos = closestHero.transform.position;
-                    targetRadius = closestHero.CollisionRadius;
-                    isHeroTarget = true;
-                    return closestHero;
+                    targetPos = blockingHero.transform.position;
+                    targetRadius = blockingHero.CollisionRadius;
+                    isNonTowerTarget = true;
+                    return blockingHero;
                 }
             }
 
             targetPos = targetTower.transform.position;
             targetRadius = targetTower.CollisionRadius;
-            isHeroTarget = false;
+            isNonTowerTarget = false;
             return targetTower;
         }
 
