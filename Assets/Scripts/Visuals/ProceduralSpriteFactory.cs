@@ -247,8 +247,16 @@ namespace BastionCore.Visuals
         /// </summary>
         public static Sprite GetHeroSprite(string heroKey, Color accent, Color secondary)
         {
-            string key = $"HD48_Hero_{heroKey}";
+            string key = $"RES_Hero_{heroKey}";
             if (Cache.TryGetValue(key, out Sprite cached) && cached != null) return cached;
+
+            string resPath = $"Sprites/hero_{heroKey.ToLowerInvariant()}";
+            Sprite loaded = Resources.Load<Sprite>(resPath);
+            if (loaded != null)
+            {
+                Cache[key] = loaded;
+                return loaded;
+            }
 
             var pc = new PixelCanvas(48, 48);
             Color skinL = new Color(0.98f, 0.87f, 0.76f, 1f);
@@ -420,8 +428,16 @@ namespace BastionCore.Visuals
 
         public static Sprite GetEnemySprite(string enemyKey)
         {
-            string key = $"HD_Enemy_{enemyKey}";
+            string key = $"RES_Enemy_{enemyKey}";
             if (Cache.TryGetValue(key, out Sprite cached) && cached != null) return cached;
+
+            string resPath = $"Sprites/enemy_{enemyKey.ToLowerInvariant()}";
+            Sprite loaded = Resources.Load<Sprite>(resPath);
+            if (loaded != null)
+            {
+                Cache[key] = loaded;
+                return loaded;
+            }
 
             if (enemyKey == "Boss")
             {
@@ -575,8 +591,15 @@ namespace BastionCore.Visuals
 
         public static Sprite GetForestClearingBackdrop(int width = 480, int height = 270)
         {
-            const string key = "HD_ForestClearingBackdrop";
+            const string key = "RES_ForestClearingBackdrop";
             if (Cache.TryGetValue(key, out Sprite cached) && cached != null) return cached;
+
+            Sprite loaded = Resources.Load<Sprite>("Sprites/bg_forest_clearing");
+            if (loaded != null)
+            {
+                Cache[key] = loaded;
+                return loaded;
+            }
 
             Texture2D tex = CreatePointTexture(width, height);
             float cx = width * 0.5f;

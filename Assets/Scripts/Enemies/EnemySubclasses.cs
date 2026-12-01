@@ -9,8 +9,8 @@ namespace BastionCore.Enemies
     public class GruntEnemy : EnemyBase
     {
         public override EnemyType EnemyKind => EnemyType.Grunt;
-        protected override float VisualScale => 1.0f;
-        protected override float HpBarOffsetY => 0.65f;
+        protected override float VisualScale => 0.92f;
+        protected override float HpBarOffsetY => 0.85f;
 
         protected override void ConfigureBaseStats(int waveNumber)
         {
@@ -30,8 +30,8 @@ namespace BastionCore.Enemies
         private float weavePhase;
 
         public override EnemyType EnemyKind => EnemyType.Runner;
-        protected override float VisualScale => 0.95f;
-        protected override float HpBarOffsetY => 0.62f;
+        protected override float VisualScale => 0.90f;
+        protected override float HpBarOffsetY => 0.82f;
 
         protected override void ConfigureBaseStats(int waveNumber)
         {
@@ -62,8 +62,8 @@ namespace BastionCore.Enemies
         private const float ArmorReduction = 0.30f;
 
         public override EnemyType EnemyKind => EnemyType.Tank;
-        protected override float VisualScale => 1.25f;
-        protected override float HpBarOffsetY => 0.80f;
+        protected override float VisualScale => 1.05f;
+        protected override float HpBarOffsetY => 1.15f;
 
         protected override void ConfigureBaseStats(int waveNumber)
         {
@@ -93,8 +93,8 @@ namespace BastionCore.Enemies
         private const float SlamCooldown = 1.15f;
 
         public override EnemyType EnemyKind => EnemyType.Boss;
-        protected override float VisualScale => 1.55f;
-        protected override float HpBarOffsetY => 1.25f;
+        protected override float VisualScale => 0.95f;
+        protected override float HpBarOffsetY => 1.72f;
         public string BossTitle => $"WAVE {bossWave} — PAINTRESS SOVEREIGN";
 
         protected override void ConfigureBaseStats(int waveNumber)

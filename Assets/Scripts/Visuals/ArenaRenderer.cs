@@ -27,41 +27,39 @@ namespace BastionCore.Visuals
 
         public void BuildArena(float heroRingRadius, float spawnRadius)
         {
-            // 1. Full-screen High-Detail Pixel-Art Forest Clearing Backdrop (480x270 @ PPU 24)
+            // 1. Hand-crafted 16:9 Pixel-Art Forest Clearing Backdrop (with godrays, cracked ruins & trees!)
             var bgGo = new GameObject("ForestClearingGround");
             bgGo.transform.SetParent(transform, false);
             var bgSr = bgGo.AddComponent<SpriteRenderer>();
-            bgSr.sprite = ProceduralSpriteFactory.GetForestClearingBackdrop(480, 270);
+            bgSr.sprite = ProceduralSpriteFactory.GetForestClearingBackdrop(640, 360);
             bgSr.sortingOrder = -20;
-            bgGo.transform.localScale = new Vector3(1.55f, 1.55f, 1f);
+            bgGo.transform.localScale = Vector3.one * 1.26f;
 
-            // 2. Ancient mossy stone sanctuary platform around the central Monolith
+            // 2. Subtle ancient sanctuary stone ring under the central Monolith
             var floorGo = new GameObject("BastionStoneSanctuary");
             floorGo.transform.SetParent(transform, false);
             var floorSr = floorGo.AddComponent<SpriteRenderer>();
-            floorSr.sprite = ProceduralSpriteFactory.GetArenaStoneDisc(160);
+            floorSr.sprite = ProceduralSpriteFactory.GetArenaStoneDisc(192);
+            floorSr.color = BastionPalette.WithAlpha(Color.white, 0.72f);
             floorSr.sortingOrder = -12;
-            floorGo.transform.localScale = Vector3.one * 3.8f;
+            floorGo.transform.localScale = Vector3.one * 3.1f;
 
             // Warm Lumina glow under the Monolith
             var glowGo = new GameObject("MonolithAmbientGlow");
             glowGo.transform.SetParent(transform, false);
             var glowSr = glowGo.AddComponent<SpriteRenderer>();
-            glowSr.sprite = ProceduralSpriteFactory.GetSoftPixelGlow("MonolithGlow", 64, BastionPalette.WithAlpha(BastionPalette.TowerCore, 0.25f));
+            glowSr.sprite = ProceduralSpriteFactory.GetSoftPixelGlow("MonolithGlow", 64, BastionPalette.WithAlpha(BastionPalette.TowerCore, 0.28f));
             glowSr.sortingOrder = -11;
-            glowGo.transform.localScale = Vector3.one * 4.4f;
+            glowGo.transform.localScale = Vector3.one * 4.2f;
 
-            // Subtle gilded sanctuary & spawn perimeter rings
-            outerRuneRing = CreateRing("ClearingSanctuaryRing", 6.2f, BastionPalette.WithAlpha(BastionPalette.ArenaRingGlow, 0.34f), 0.980f, 0.994f, -10, 192).transform;
-            CreateRing("ClearingEdgeRing", spawnRadius * 1.68f, BastionPalette.WithAlpha(BastionPalette.EnemyBoss, 0.22f), 0.986f, 0.996f, -10, 224);
+            // Subtle gilded sanctuary & danger perimeter rings
+            outerRuneRing = CreateRing("ClearingSanctuaryRing", 5.8f, BastionPalette.WithAlpha(BastionPalette.ArenaRingGlow, 0.28f), 0.982f, 0.994f, -10, 192).transform;
+            CreateRing("ClearingEdgeRing", spawnRadius * 1.52f, BastionPalette.WithAlpha(BastionPalette.EnemyBoss, 0.18f), 0.988f, 0.996f, -10, 224);
 
-            // 3. Enclosing Pixel-Art Forest Treeline & Mossy Rocks framing the open clearing!
-            BuildForestTreeline();
+            // 3. Drifting crimson-autumn petals & golden lumina motes
+            BuildDriftingPetals(28);
 
-            // 4. Drifting crimson-autumn petals & golden lumina motes
-            BuildDriftingPetals(30);
-
-            // 5. Dynamic pixel range ring for selected defender / placement ghost
+            // 4. Dynamic pixel range ring for selected defender / placement ghost
             var rangeGo = new GameObject("SelectedRangeIndicator");
             rangeGo.transform.SetParent(transform, false);
             rangeIndicator = rangeGo.AddComponent<SpriteRenderer>();

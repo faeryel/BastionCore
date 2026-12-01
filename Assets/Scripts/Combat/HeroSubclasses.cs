@@ -91,7 +91,7 @@ namespace BastionCore.Combat
             // World-space Hero HP Bar above head
             hpBarRoot = new GameObject("HeroHpBar");
             hpBarRoot.transform.SetParent(transform, false);
-            hpBarRoot.transform.localPosition = new Vector3(0f, 0.92f, 0f);
+            hpBarRoot.transform.localPosition = new Vector3(0f, 1.12f, 0f);
 
             var bgGo = new GameObject("Bg");
             bgGo.transform.SetParent(hpBarRoot.transform, false);
@@ -118,7 +118,7 @@ namespace BastionCore.Combat
             // Clean world-space Lv badge beneath Hero
             var badgeGo = new GameObject("LevelBadge");
             badgeGo.transform.SetParent(transform, false);
-            badgeGo.transform.localPosition = new Vector3(0f, -0.82f, 0f);
+            badgeGo.transform.localPosition = new Vector3(0f, -1.06f, 0f);
             levelBadge = badgeGo.AddComponent<TextMeshPro>();
             levelBadge.alignment = TextAlignmentOptions.Center;
             levelBadge.fontSize = 2.5f;
