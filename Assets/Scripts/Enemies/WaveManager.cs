@@ -28,6 +28,7 @@ namespace BastionCore.Enemies
         private CameraFeedback cameraFeedback;
 
         private int currentWave;
+        private int totalEnemiesInCurrentWave;
         private float spawnTimer;
         private bool waveInProgress;
         private float spawnRadius = 8.8f;
@@ -38,6 +39,7 @@ namespace BastionCore.Enemies
         public int RemainingToSpawn => spawnQueue.Count;
         public int ActiveEnemyCount => activeEnemies.Count;
         public int TotalRemainingInWave => spawnQueue.Count + activeEnemies.Count;
+        public int TotalEnemiesInCurrentWave => Mathf.Max(1, totalEnemiesInCurrentWave);
         public IReadOnlyList<EnemyBase> ActiveEnemies => activeEnemies;
         public BossEnemy ActiveBoss => activeBoss;
         public MainTower Tower => mainTower;
@@ -127,6 +129,7 @@ namespace BastionCore.Enemies
             currentWave++;
             bool isBossWave = (currentWave % 10 == 0);
             BuildWaveQueue(currentWave, isBossWave);
+            totalEnemiesInCurrentWave = spawnQueue.Count;
 
             waveInProgress = true;
             spawnTimer = 0.35f;
