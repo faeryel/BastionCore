@@ -676,7 +676,7 @@ namespace BastionCore.UI
                 int col = i % 2;
                 int row = i / 2;
 
-                Button btn = UIHelper.CreateButton(heroShopRect, $"ShopClass_{classType}", "", BastionPalette.PanelCardBg, BastionPalette.TextPrimary, 13f, out TextMeshProUGUI lbl);
+                Button btn = UIHelper.CreateButton(heroShopRect, $"ShopClass_{classType}", "", BastionPalette.PanelCardBg, BastionPalette.TextPrimary, 11.8f, out TextMeshProUGUI lbl);
                 var cg = btn.gameObject.AddComponent<CanvasGroup>();
                 var rt = btn.GetComponent<RectTransform>();
                 rt.anchorMin = new Vector2(col * 0.5f, (totalRows - 1 - row) * rowBand);
@@ -816,7 +816,7 @@ namespace BastionCore.UI
             inspectorPanel = UIHelper.CreatePanel(
                 hudRoot.transform, "DefenderInspector", BastionPalette.WithAlpha(BastionPalette.PanelBg, 0.95f),
                 new Vector2(1f, 0.5f), new Vector2(1f, 0.5f),
-                new Vector2(-346f, -138f), new Vector2(-18f, 178f)).gameObject;
+                new Vector2(-362f, -158f), new Vector2(-18f, 192f)).gameObject;
 
             // Portrait
             var pGo = new GameObject("Portrait", typeof(RectTransform), typeof(Image));
@@ -854,8 +854,8 @@ namespace BastionCore.UI
             inspectorStats = UIHelper.CreateText(inspectorPanel.transform, "Stats", "", 14f, BastionPalette.TextPrimary, TextAlignmentOptions.TopLeft);
             SetAnchored(inspectorStats.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(16f, -124f), new Vector2(-32f, 44f), new Vector2(0f, 0.5f));
 
-            inspectorNextSummary = UIHelper.CreateText(inspectorPanel.transform, "NextSummary", "", 13f, BastionPalette.TextMuted, TextAlignmentOptions.TopLeft);
-            SetAnchored(inspectorNextSummary.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(16f, -172f), new Vector2(-32f, 44f), new Vector2(0f, 0.5f));
+            inspectorNextSummary = UIHelper.CreateText(inspectorPanel.transform, "NextSummary", "", 12.5f, BastionPalette.TextPrimary, TextAlignmentOptions.TopLeft);
+            SetAnchored(inspectorNextSummary.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(16f, -184f), new Vector2(-32f, 74f), new Vector2(0f, 0.5f));
 
             inspectorStrategyBtn = UIHelper.CreateButton(inspectorPanel.transform, "StrategyBtn", "TARGET: CLOSEST", BastionPalette.PanelCardBg, BastionPalette.TowerSecondary, 14f, out inspectorStrategyLabel);
             SetAnchored(inspectorStrategyBtn.GetComponent<RectTransform>(), new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(16f, 82f), new Vector2(-32f, 40f), new Vector2(0f, 0.5f));
@@ -1458,7 +1458,7 @@ namespace BastionCore.UI
                 }
             }
 
-            // 2. Update Main Monolith 4-Stat Shop Buttons
+            // 2. Update Main Monolith 4-Stat Shop Buttons (with exact Before -> After preview!)
             foreach (var kvp in towerStatButtons)
             {
                 TowerStatType st = kvp.Key;
@@ -1467,22 +1467,16 @@ namespace BastionCore.UI
                 bool canBuy = !info.IsMaxed && gameManager.Economy.CanAfford(cost);
                 kvp.Value.interactable = canBuy;
 
-                string statVal = st switch
-                {
-                    TowerStatType.Damage => $"{gameManager.Tower.Damage:0}",
-                    TowerStatType.FireRate => $"{gameManager.Tower.FireRate:0.0}/s",
-                    TowerStatType.Range => $"{gameManager.Tower.AttackRange:0.0}",
-                    _ => $"{gameManager.Tower.MaxHealth:0}"
-                };
+                (string beforeVal, string afterVal) = gameManager.Tower.GetStatBeforeAfter(st);
+                string costTag = canBuy ? $"<color=#E6BD68>{cost}g</color>" : $"<color=#D96459>Need {cost}g</color>";
+                string healExtra = st == TowerStatType.MaxHealth ? " (+65)" : "";
 
                 towerStatLabels[st].text = info.IsMaxed
-                    ? $"{info.Label} (MAX)\n<color=#65B891>{statVal}</color>"
-                    : canBuy
-                        ? $"{info.Label} Lv.{info.StatLevel} [{statVal}]\n<color=#E6BD68>Upgrade: {cost}g</color>"
-                        : $"{info.Label} Lv.{info.StatLevel} [{statVal}]\n<color=#D96459>Need {cost}g</color>";
+                    ? $"{info.Label} (MAX)\n<color=#65B891>{beforeVal}</color>"
+                    : $"{info.Label}  Lv.{info.StatLevel} -> <color=#65B891>{info.StatLevel + 1}</color>\n{beforeVal} -> <color=#65B891>{afterVal}</color>{healExtra}  •  {costTag}";
             }
 
-            // 3. Update All 6 Class-Wide Upgrade Shop Buttons
+            // 3. Update All 7 Class-Wide Upgrade Shop Buttons (with exact Before -> After preview!)
             var allClasses = gameManager.ClassUpgrades.AllClassUpgrades;
             for (int i = 0; i < shopHeroRows.Count; i++)
             {
@@ -1503,14 +1497,15 @@ namespace BastionCore.UI
                 row.Button.interactable = canBuy;
                 row.Group.alpha = (canBuy || isMax) ? 1f : 0.65f;
 
-                string countTag = deployedCount > 0 ? $" <color=#65B891>(x{deployedCount})</color>" : "";
-                string priceLine = isMax
-                    ? "<color=#65B891>MAX LEVEL</color>"
+                string countTag = deployedCount > 0 ? $" <color=#76C7C0>(x{deployedCount})</color>" : "";
+                string lvTag = isMax ? "MAX" : $"Lv.{classUpg.Level}->{classUpg.Level + 1}";
+                string costTag = isMax
+                    ? ""
                     : canBuy
-                        ? $"<color=#E6BD68>Upgrade All: {cost}g</color>"
-                        : $"<color=#D96459>Need {cost}g</color>";
+                        ? $" • <color=#E6BD68>{cost}g</color>"
+                        : $" • <color=#D96459>{cost}g</color>";
 
-                row.Label.text = $"{classUpg.DisplayName} Lv.{classUpg.Level}{countTag}\n{priceLine}";
+                row.Label.text = $"{classUpg.DisplayName} <color=#E6BD68>{lvTag}</color>{countTag}\n{classUpg.GetCompactShopBeforeAfter()}{costTag}";
             }
 
             // 4. Next Wave CTA
@@ -1604,7 +1599,7 @@ namespace BastionCore.UI
                 IUpgradeable classUpg = gameManager.ClassUpgrades.GetClassUpgrade(heroDef.CardData.HeroType);
                 int deployed = gameManager.CountDeployedOfClass(heroDef.CardData.HeroType);
                 bool canBuy = classUpg.CanUpgrade();
-                inspectorNextSummary.text = "Right-click arena to walk Hero.\n" + classUpg.GetUpgradeSummary();
+                inspectorNextSummary.text = heroDef.GetLiveUpgradeBeforeAfter() + "\n<color=#A69CB2>Right-click arena to walk Hero.</color>";
                 inspectorUpgradeBtn.interactable = canBuy;
                 inspectorUpgradeLabel.text = classUpg.Level >= classUpg.MaxLevel
                     ? "CLASS MAX LEVEL"

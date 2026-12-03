@@ -320,6 +320,22 @@ namespace BastionCore.Combat
             return pos;
         }
 
+        public virtual string GetLiveUpgradeBeforeAfter()
+        {
+            if (level >= maxLevel) return "CLASS MAX LEVEL";
+            float nextDmg = Mathf.Round(damage * 1.28f + 3f);
+            float nextSpd = fireRate * 1.10f;
+            float nextRng = attackRange + 0.28f;
+            float nextHp = Mathf.Round(maxHealth * 1.09f + 6f);
+            if (this is PaladinHero) nextHp += 18f;
+            else if (this is FrostHero) nextHp += 12f;
+
+            return
+                $"NEXT LV.{level} -> {level + 1} (ALL {DisplayName.ToUpper()}S):\n" +
+                $"DMG {damage:0}-><color=#65B891>{nextDmg:0}</color>  •  SPD {fireRate:0.00}-><color=#65B891>{nextSpd:0.00}/s</color>\n" +
+                $"HP {maxHealth:0}-><color=#65B891>{nextHp:0}</color>  •  RNG {attackRange:0.0}-><color=#65B891>{nextRng:0.0}m</color>";
+        }
+
         protected override void ApplyUpgradeBonuses()
         {
             base.ApplyUpgradeBonuses();
@@ -675,6 +691,19 @@ namespace BastionCore.Combat
             return true;
         }
 
+        public override string GetLiveUpgradeBeforeAfter()
+        {
+            if (level >= maxLevel) return "CLASS MAX LEVEL";
+            float nextHeal = Mathf.Round(damage * 1.12f + 1.5f);
+            float nextSpd = fireRate * 1.05f;
+            float nextRng = attackRange + 0.12f;
+            float nextHp = Mathf.Round(maxHealth * 1.08f + 4f);
+            return
+                $"NEXT LV.{level} -> {level + 1} (ALL {DisplayName.ToUpper()}S):\n" +
+                $"HEAL {damage:0}-><color=#65B891>{nextHeal:0}</color>  •  SPD {fireRate:0.00}-><color=#65B891>{nextSpd:0.00}/s</color>\n" +
+                $"HP {maxHealth:0}-><color=#65B891>{nextHp:0}</color>  •  RNG {attackRange:0.0}-><color=#65B891>{nextRng:0.0}m</color>";
+        }
+
         protected override void ApplyUpgradeBonuses()
         {
             // Nerfed Healer scaling: modest +12% heal, +5% speed, +8% HP so stacked Healers don't grant immortality!
@@ -758,6 +787,19 @@ namespace BastionCore.Combat
 
             audioManager?.PlayUpgrade();
             return true;
+        }
+
+        public override string GetLiveUpgradeBeforeAfter()
+        {
+            if (level >= maxLevel) return "CLASS MAX LEVEL";
+            float nextRep = Mathf.Round(damage * 1.12f + 1.5f);
+            float nextSpd = fireRate * 1.05f;
+            float nextRng = attackRange + 0.12f;
+            float nextHp = Mathf.Round(maxHealth * 1.08f + 5f);
+            return
+                $"NEXT LV.{level} -> {level + 1} (ALL {DisplayName.ToUpper()}S):\n" +
+                $"REP {damage:0}-><color=#65B891>{nextRep:0}</color>  •  SPD {fireRate:0.00}-><color=#65B891>{nextSpd:0.00}/s</color>\n" +
+                $"HP {maxHealth:0}-><color=#65B891>{nextHp:0}</color>  •  RNG {attackRange:0.0}-><color=#65B891>{nextRng:0.0}m</color>";
         }
 
         protected override void ApplyUpgradeBonuses()

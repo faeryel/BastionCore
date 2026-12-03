@@ -216,6 +216,19 @@ namespace BastionCore.Combat
             return upgradeStats[statType];
         }
 
+        public (string before, string after) GetStatBeforeAfter(TowerStatType statType)
+        {
+            TowerUpgradeStat stat = upgradeStats[statType];
+            int nextLv = stat.StatLevel + 1;
+            return statType switch
+            {
+                TowerStatType.Damage => ($"{damage:0}", $"{Mathf.Round(damage + 6f + nextLv * 1.5f):0}"),
+                TowerStatType.FireRate => ($"{fireRate:0.0}/s", $"{fireRate + 0.25f:0.0}/s"),
+                TowerStatType.Range => ($"{attackRange:0.0}m", $"{attackRange + 0.55f:0.0}m"),
+                _ => ($"{maxHealth:0}", $"{maxHealth + 45f:0}")
+            };
+        }
+
         public bool TryUpgradeStat(TowerStatType statType)
         {
             if (!upgradeStats.TryGetValue(statType, out TowerUpgradeStat stat)) return false;
