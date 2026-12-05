@@ -17,6 +17,45 @@ namespace BastionCore.UI
     {
         private static Sprite cachedPanelFrame;
         private static Sprite cachedButtonFrame;
+        private static Sprite cachedTitleCrest;
+
+        public static Sprite GetTitleCrest()
+        {
+            if (cachedTitleCrest != null) return cachedTitleCrest;
+            cachedTitleCrest = Resources.Load<Sprite>("UI/ui_title_crest");
+            return cachedTitleCrest;
+        }
+
+        public static Sprite GetGadgetIcon(BastionCore.Combat.GadgetType kind)
+        {
+            string path = kind switch
+            {
+                BastionCore.Combat.GadgetType.Bomb => "UI/icon_gadget_bomb",
+                BastionCore.Combat.GadgetType.Frost => "UI/icon_gadget_frost",
+                BastionCore.Combat.GadgetType.Stun => "UI/icon_gadget_stun",
+                BastionCore.Combat.GadgetType.Taunt => "UI/icon_gadget_taunt",
+                _ => null
+            };
+            return string.IsNullOrEmpty(path) ? null : Resources.Load<Sprite>(path);
+        }
+
+        private static Sprite EnsureNineSlice(Sprite raw, float borderPx)
+        {
+            if (raw == null) return null;
+            if (raw.border.sqrMagnitude > 1f) return raw;
+            Texture2D tex = raw.texture;
+            if (tex == null) return raw;
+            tex.filterMode = FilterMode.Bilinear;
+            tex.wrapMode = TextureWrapMode.Clamp;
+            return Sprite.Create(
+                tex,
+                new Rect(0, 0, tex.width, tex.height),
+                new Vector2(0.5f, 0.5f),
+                100f,
+                0,
+                SpriteMeshType.FullRect,
+                new Vector4(borderPx, borderPx, borderPx, borderPx));
+        }
 
         private static Sprite GetSmoothOrnateFrame(bool isButton)
         {
@@ -24,7 +63,7 @@ namespace BastionCore.UI
             {
                 if (cachedButtonFrame != null) return cachedButtonFrame;
                 Sprite custom = Resources.Load<Sprite>("UI/ui_button_frame");
-                if (custom != null) { cachedButtonFrame = custom; return custom; }
+                if (custom != null) { cachedButtonFrame = EnsureNineSlice(custom, 32f); return cachedButtonFrame; }
                 cachedButtonFrame = BuildHadesFrameSprite(96, 2, true);
                 return cachedButtonFrame;
             }
@@ -32,7 +71,7 @@ namespace BastionCore.UI
             {
                 if (cachedPanelFrame != null) return cachedPanelFrame;
                 Sprite custom = Resources.Load<Sprite>("UI/ui_panel_frame");
-                if (custom != null) { cachedPanelFrame = custom; return custom; }
+                if (custom != null) { cachedPanelFrame = EnsureNineSlice(custom, 44f); return cachedPanelFrame; }
                 cachedPanelFrame = BuildHadesFrameSprite(128, 2, false);
                 return cachedPanelFrame;
             }
