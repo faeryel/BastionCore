@@ -1459,7 +1459,7 @@ namespace BastionCore.UI
 
         private void RefreshPostWaveShopUI()
         {
-            if (postWaveShopModal == null || !postWaveShopModal.activeSelf) return;
+            if (postWaveShopModal == null || gameManager.CurrentState != GameState.UpgradePhase) return;
 
             int clearedWave = gameManager.Waves.CurrentWave;
             int nextWave = clearedWave + 1;
@@ -1566,7 +1566,7 @@ namespace BastionCore.UI
                 ui.ActionLabel.text = $"CLAIM PERK [{i + 1}]";
                 ui.ActionLabel.color = BastionPalette.OutlineDark;
                 if (ui.CtaBg != null) ui.CtaBg.color = data.AccentColor;
-                ui.BgImage.color = BastionPalette.PanelBg;
+                ui.BgImage.color = BastionPalette.WithAlpha(BastionPalette.PanelCardBg, 0.97f);
                 ui.Border.effectColor = data.AccentColor;
             }
 
