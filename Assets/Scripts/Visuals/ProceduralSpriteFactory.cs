@@ -183,8 +183,15 @@ namespace BastionCore.Visuals
 
         public static Sprite GetMainTowerSprite()
         {
-            const string key = "HD_MainTower_64";
+            const string key = "RES_MainTower";
             if (Cache.TryGetValue(key, out Sprite cached) && cached != null) return cached;
+
+            Sprite loaded = Resources.Load<Sprite>("Sprites/tower_monolith");
+            if (loaded != null)
+            {
+                Cache[key] = loaded;
+                return loaded;
+            }
 
             var pc = new PixelCanvas(64, 64);
             Color stoneL = Shade(BastionPalette.TowerStone, 1.32f);

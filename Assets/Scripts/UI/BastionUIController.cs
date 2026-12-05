@@ -490,11 +490,23 @@ namespace BastionCore.UI
                 var hkTxt = UIHelper.CreateText(hkBg, "Hk", g.HotkeyLabel, 13f, BastionPalette.GoldAccent, TextAlignmentOptions.Center, FontStyles.Bold);
                 UIHelper.StretchFull(hkTxt.rectTransform);
 
-                var nameTxt = UIHelper.CreateText(slotRt, "Name", g.ShortName, 16f, BastionPalette.TextPrimary, TextAlignmentOptions.Center, FontStyles.Bold);
-                SetAnchored(nameTxt.rectTransform, new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), new Vector2(0f, -2f), new Vector2(-10f, 24f), new Vector2(0.5f, 0.5f));
+                Sprite gIcon = UIHelper.GetGadgetIcon(kind);
+                if (gIcon != null)
+                {
+                    var iconGo = new GameObject("GadgetIcon", typeof(RectTransform), typeof(Image));
+                    iconGo.transform.SetParent(slotRt, false);
+                    var iconImg = iconGo.GetComponent<Image>();
+                    iconImg.sprite = gIcon;
+                    iconImg.preserveAspect = true;
+                    iconImg.raycastTarget = false;
+                    SetAnchored(iconImg.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(6f, -38f), new Vector2(46f, 46f), new Vector2(0.5f, 0.5f));
+                }
 
-                var countTxt = UIHelper.CreateText(slotRt, "Count", "x1", 17f, g.AccentColor, TextAlignmentOptions.Center, FontStyles.Bold);
-                SetAnchored(countTxt.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 20f), new Vector2(-10f, 24f), new Vector2(0.5f, 0.5f));
+                var nameTxt = UIHelper.CreateText(slotRt, "Name", g.ShortName, 14f, BastionPalette.TextPrimary, TextAlignmentOptions.Center, FontStyles.Bold);
+                SetAnchored(nameTxt.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 40f), new Vector2(-10f, 20f), new Vector2(0.5f, 0.5f));
+
+                var countTxt = UIHelper.CreateText(slotRt, "Count", "x1", 16f, g.AccentColor, TextAlignmentOptions.Center, FontStyles.Bold);
+                SetAnchored(countTxt.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 18f), new Vector2(-10f, 22f), new Vector2(0.5f, 0.5f));
 
                 gadgetBeltUIs.Add(new GadgetBeltSlotUI
                 {
@@ -616,9 +628,26 @@ namespace BastionCore.UI
                 rt.offsetMax = new Vector2(-10f, -2f);
 
                 UIHelper.CreatePanel(btn.transform, "Strip", g.AccentColor, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(2f, 4f), new Vector2(7f, -4f), ornateFrame: false);
-                lbl.alignment = TextAlignmentOptions.Left;
-                lbl.rectTransform.offsetMin = new Vector2(16f, 2f);
-                lbl.rectTransform.offsetMax = new Vector2(-10f, -2f);
+                Sprite shopGIcon = UIHelper.GetGadgetIcon(kind);
+                if (shopGIcon != null)
+                {
+                    var iconGo = new GameObject("ShopGadgetIcon", typeof(RectTransform), typeof(Image));
+                    iconGo.transform.SetParent(btn.transform, false);
+                    var iconImg = iconGo.GetComponent<Image>();
+                    iconImg.sprite = shopGIcon;
+                    iconImg.preserveAspect = true;
+                    iconImg.raycastTarget = false;
+                    SetAnchored(iconImg.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(32f, 0f), new Vector2(40f, 40f), new Vector2(0.5f, 0.5f));
+                    lbl.alignment = TextAlignmentOptions.Left;
+                    lbl.rectTransform.offsetMin = new Vector2(60f, 2f);
+                    lbl.rectTransform.offsetMax = new Vector2(-10f, -2f);
+                }
+                else
+                {
+                    lbl.alignment = TextAlignmentOptions.Left;
+                    lbl.rectTransform.offsetMin = new Vector2(16f, 2f);
+                    lbl.rectTransform.offsetMax = new Vector2(-10f, -2f);
+                }
 
                 btn.onClick.AddListener(() =>
                 {
@@ -895,8 +924,22 @@ namespace BastionCore.UI
         {
             titleScreen = UIHelper.CreatePanel(canvas.transform, "TitleScreen", BastionPalette.WithAlpha(BastionPalette.ScrimDark, 0.44f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, ornateFrame: false).gameObject;
 
-            // Hades II / Dark-Fantasy Gilded Minimalist Title Emblem (no chunky box)
-            var topRule = UIHelper.CreatePanel(titleScreen.transform, "TopGoldRule", BastionPalette.WithAlpha(BastionPalette.GoldAccent, 0.72f), new Vector2(0.5f, 0.81f), new Vector2(0.5f, 0.81f), new Vector2(-280f, -1f), new Vector2(280f, 1f), ornateFrame: false);
+            // Hades II / Dark-Fantasy Gilded Minimalist Title Emblem with custom Art Deco Crest
+            Sprite crestSprite = UIHelper.GetTitleCrest();
+            if (crestSprite != null)
+            {
+                var crestGo = new GameObject("TitleCrest", typeof(RectTransform), typeof(Image));
+                crestGo.transform.SetParent(titleScreen.transform, false);
+                var crestImg = crestGo.GetComponent<Image>();
+                crestImg.sprite = crestSprite;
+                crestImg.preserveAspect = true;
+                crestImg.raycastTarget = false;
+                SetAnchored(crestImg.rectTransform, new Vector2(0.5f, 0.845f), new Vector2(0.5f, 0.845f), Vector2.zero, new Vector2(680f, 96f), new Vector2(0.5f, 0.5f));
+            }
+            else
+            {
+                UIHelper.CreatePanel(titleScreen.transform, "TopGoldRule", BastionPalette.WithAlpha(BastionPalette.GoldAccent, 0.72f), new Vector2(0.5f, 0.81f), new Vector2(0.5f, 0.81f), new Vector2(-280f, -1f), new Vector2(280f, 1f), ornateFrame: false);
+            }
             var botRule = UIHelper.CreatePanel(titleScreen.transform, "BotGoldRule", BastionPalette.WithAlpha(BastionPalette.GoldAccent, 0.72f), new Vector2(0.5f, 0.675f), new Vector2(0.5f, 0.675f), new Vector2(-220f, -1f), new Vector2(220f, 1f), ornateFrame: false);
 
             var titleTmp = UIHelper.CreateText(titleScreen.transform, "GameTitle", "BASTION CORE", 94f, BastionPalette.GoldAccent, TextAlignmentOptions.Center, FontStyles.Bold);
