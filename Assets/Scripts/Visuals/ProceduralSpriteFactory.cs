@@ -467,6 +467,14 @@ namespace BastionCore.Visuals
             string key = $"DF_ForestEnemy_{enemyKey}";
             if (Cache.TryGetValue(key, out Sprite cached) && cached != null) return cached;
 
+            string resPath = $"Sprites/enemy_{enemyKey.ToLowerInvariant()}";
+            Sprite loaded = Resources.Load<Sprite>(resPath);
+            if (loaded != null)
+            {
+                Cache[key] = loaded;
+                return loaded;
+            }
+
             if (enemyKey == "Boss")
             {
                 // 80x80 Original Dark Fantasy Boss: Fallen Forest Monarch (Gilded Stag Antlers + Crimson Cloak + Rune Halberd)
