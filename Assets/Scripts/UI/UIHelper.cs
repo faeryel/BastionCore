@@ -7,13 +7,107 @@ using UnityEngine.UI;
 namespace BastionCore.UI
 {
     /// <summary>
-    /// Persona 5-inspired High-Contrast uGUI + TextMeshPro Builder:
-    /// - Strict 3-color system (#D90429 Red, #0B090A Black, #FFFFFF White)
-    /// - Sharp corners (0 radius), thick solid borders, hard offset block shadows (no soft blur!)
-    /// - Optional PersonaSkew (-9 deg) + snappy 140ms PersonaButtonSnap hover micro-interactions
+    /// Hades II / Tactical Card Minimalist uGUI Builder:
+    /// - Smooth high-resolution 128x128 Bilinear 9-slice gilded vector frames (NOT pixel-art UI!)
+    /// - Automatically loads custom generated UI art from Resources/UI/ (ui_panel_frame, ui_button_frame) if present
+    /// - Translucent obsidian panels (88% alpha) with fine 1.5px antique gold borders & diamond corner accents
+    /// - Smooth subtle 1.03x hover lift for fast tactical card readability
     /// </summary>
     public static class UIHelper
     {
+        private static Sprite cachedPanelFrame;
+        private static Sprite cachedButtonFrame;
+
+        private static Sprite GetSmoothOrnateFrame(bool isButton)
+        {
+            if (isButton)
+            {
+                if (cachedButtonFrame != null) return cachedButtonFrame;
+                Sprite custom = Resources.Load<Sprite>("UI/ui_button_frame");
+                if (custom != null) { cachedButtonFrame = custom; return custom; }
+                cachedButtonFrame = BuildHadesFrameSprite(96, 2, true);
+                return cachedButtonFrame;
+            }
+            else
+            {
+                if (cachedPanelFrame != null) return cachedPanelFrame;
+                Sprite custom = Resources.Load<Sprite>("UI/ui_panel_frame");
+                if (custom != null) { cachedPanelFrame = custom; return custom; }
+                cachedPanelFrame = BuildHadesFrameSprite(128, 2, false);
+                return cachedPanelFrame;
+            }
+        }
+
+        /// <summary>
+        /// Generates a smooth, non-pixelated high-res 9-slice gilded dark-fantasy frame with
+        /// crisp gold hairline trim and subtle Hades II diamond corner ornaments.
+        /// </summary>
+        private static Sprite BuildHadesFrameSprite(int size, int borderPx, bool compactCorners)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp
+            };
+
+            Color goldHi = new Color(0.95f, 0.84f, 0.56f, 0.92f);
+            Color goldMid = new Color(0.76f, 0.60f, 0.34f, 0.80f);
+            Color darkRim = new Color(0.03f, 0.02f, 0.05f, 0.92f);
+            Color innerFill = Color.white; // Tinted by Image.color!
+
+            int corner = compactCorners ? 8 : 12;
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    int dx = Mathf.Min(x, size - 1 - x);
+                    int dy = Mathf.Min(y, size - 1 - y);
+                    int manhattan = dx + dy;
+
+                    // Subtle chamfered corner (2px diagonal cut for refined Hades II feel)
+                    if (manhattan < 2)
+                    {
+                        tex.SetPixel(x, y, Color.clear);
+                        continue;
+                    }
+
+                    // Outer dark ink rim (1px)
+                    if (dx == 0 || dy == 0 || manhattan == 2)
+                    {
+                        tex.SetPixel(x, y, darkRim);
+                        continue;
+                    }
+
+                    // Fine gilded gold hairline border
+                    if (dx <= borderPx || dy <= borderPx || manhattan == 3)
+                    {
+                        tex.SetPixel(x, y, (y > size / 2) ? goldHi : goldMid);
+                        continue;
+                    }
+
+                    // Subtle Hades II diamond filigree accent in each corner
+                    if (dx < corner && dy < corner && (dx + dy == corner || (dx == 5 && dy == 5)))
+                    {
+                        tex.SetPixel(x, y, goldHi);
+                        continue;
+                    }
+
+                    tex.SetPixel(x, y, innerFill);
+                }
+            }
+
+            tex.Apply();
+            int slice = corner + 4;
+            return Sprite.Create(
+                tex,
+                new Rect(0, 0, size, size),
+                new Vector2(0.5f, 0.5f),
+                100f,
+                0,
+                SpriteMeshType.FullRect,
+                new Vector4(slice, slice, slice, slice));
+        }
+
         public static RectTransform CreatePanel(
             Transform parent,
             string name,
@@ -35,26 +129,20 @@ namespace BastionCore.UI
             rt.offsetMax = offsetMax;
 
             var img = go.GetComponent<Image>();
-            img.sprite = ProceduralSpriteFactory.GetSolidSquare();
-            img.color = bgColor;
-
             if (ornateFrame)
             {
-                // Thick solid Persona 5 white border + hard offset red/black block shadow
-                AddBorder(go, BastionPalette.PersonaWhite, 2.5f);
-                AddHardShadow(go, BastionPalette.PersonaRed, 6f, -6f);
+                img.sprite = GetSmoothOrnateFrame(isButton: false);
+                img.type = Image.Type.Sliced;
             }
-
-            if (skew)
+            else
             {
-                var sk = go.AddComponent<PersonaSkew>();
-                sk.SkewX = -0.14f;
+                img.sprite = ProceduralSpriteFactory.GetSolidSquare();
             }
-
+            img.color = bgColor;
             return rt;
         }
 
-        public static Outline AddBorder(GameObject go, Color borderColor, float thickness = 2.5f)
+        public static Outline AddBorder(GameObject go, Color borderColor, float thickness = 1.5f)
         {
             var outline = go.AddComponent<Outline>();
             outline.effectColor = borderColor;
@@ -62,7 +150,7 @@ namespace BastionCore.UI
             return outline;
         }
 
-        public static Shadow AddHardShadow(GameObject go, Color shadowColor, float offsetX = 6f, float offsetY = -6f)
+        public static Shadow AddHardShadow(GameObject go, Color shadowColor, float offsetX = 2f, float offsetY = -2f)
         {
             var shadow = go.AddComponent<Shadow>();
             shadow.effectColor = shadowColor;
@@ -113,32 +201,25 @@ namespace BastionCore.UI
             go.transform.SetParent(parent, false);
 
             var img = go.GetComponent<Image>();
-            img.sprite = ProceduralSpriteFactory.GetSolidSquare();
+            img.sprite = GetSmoothOrnateFrame(isButton: true);
+            img.type = Image.Type.Sliced;
             img.color = fillColor;
 
-            // Persona 5 Sharp Skew + Solid Border + Hard Offset Block Shadow + Snappy Hover Micro-interaction
-            var skew = go.AddComponent<PersonaSkew>();
-            skew.SkewX = -0.14f;
-
-            bool isRedFill = fillColor.r > 0.7f && fillColor.g < 0.25f;
-            AddBorder(go, isRedFill ? BastionPalette.PersonaWhite : BastionPalette.PersonaWhite, 2.2f);
-            AddHardShadow(go, isRedFill ? BastionPalette.PersonaBlack : BastionPalette.PersonaRed, 5f, -5f);
-
+            // Smooth Hades II tactile hover lift (zero jarring tilt)
             var snap = go.AddComponent<PersonaButtonSnap>();
-            snap.HoverScale = 1.045f;
-            snap.HoverTiltZ = -1.4f;
+            snap.HoverScale = 1.03f;
+            snap.HoverTiltZ = 0f;
+            snap.SnapSpeed = 18f;
 
             var btn = go.GetComponent<Button>();
             ColorBlock colors = btn.colors;
             colors.normalColor = Color.white;
-            colors.highlightedColor = new Color(1.18f, 1.18f, 1.18f, 1f);
-            colors.pressedColor = new Color(0.80f, 0.80f, 0.80f, 1f);
-            colors.disabledColor = new Color(0.42f, 0.40f, 0.44f, 0.65f);
+            colors.highlightedColor = new Color(1.14f, 1.12f, 1.08f, 1f);
+            colors.pressedColor = new Color(0.84f, 0.82f, 0.80f, 1f);
+            colors.disabledColor = new Color(0.45f, 0.43f, 0.48f, 0.60f);
             btn.colors = colors;
 
-            // Keep button text high-contrast on red/black/white fills
-            Color safeText = isRedFill ? BastionPalette.PersonaWhite : textColor;
-            labelTmp = CreateText(go.transform, "Label", label, fontSize, safeText, TextAlignmentOptions.Center, FontStyles.Bold);
+            labelTmp = CreateText(go.transform, "Label", label, fontSize, textColor, TextAlignmentOptions.Center, FontStyles.Bold);
             StretchFull(labelTmp.rectTransform, 10f, 4f);
             return btn;
         }

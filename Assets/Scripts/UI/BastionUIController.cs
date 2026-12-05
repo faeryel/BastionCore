@@ -391,11 +391,13 @@ namespace BastionCore.UI
             for (int i = 0; i < 3; i++)
             {
                 int idx = i;
-                var cardRoot = UIHelper.CreatePanel(ccRt, $"LiveHeroCard_{i}", BastionPalette.PanelCardBg, new Vector2(i / 3f, 0f), new Vector2((i + 1) / 3f, 1f), new Vector2(5f, 0f), new Vector2(-5f, 0f), ornateFrame: true, skew: true);
+                var cardRoot = UIHelper.CreatePanel(ccRt, $"LiveHeroCard_{i}", BastionPalette.PanelCardBg, new Vector2(i / 3f, 0f), new Vector2((i + 1) / 3f, 1f), new Vector2(5f, 0f), new Vector2(-5f, 0f), ornateFrame: true);
                 var cg = cardRoot.gameObject.AddComponent<CanvasGroup>();
-                Outline border = cardRoot.GetComponent<Outline>();
+                Outline border = UIHelper.AddBorder(cardRoot.gameObject, BastionPalette.PanelBorder, 1.2f);
                 var btn = cardRoot.gameObject.AddComponent<Button>();
-                cardRoot.gameObject.AddComponent<PersonaButtonSnap>();
+                var snap = cardRoot.gameObject.AddComponent<PersonaButtonSnap>();
+                snap.HoverScale = 1.03f;
+                snap.HoverTiltZ = 0f;
                 btn.onClick.AddListener(() => gameManager.SelectHeroCard(idx));
 
                 var strip = UIHelper.CreatePanel(cardRoot, "Strip", BastionPalette.HeroArcher, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(4f, -7f), new Vector2(-4f, -2f), ornateFrame: false).GetComponent<Image>();
@@ -473,11 +475,13 @@ namespace BastionCore.UI
             {
                 TacticalGadget g = allGadgets[i];
                 GadgetType kind = g.Kind;
-                var slotRt = UIHelper.CreatePanel(gcRt, $"GadgetSlot_{kind}", BastionPalette.PanelCardBg, new Vector2(i / 4f, 0f), new Vector2((i + 1) / 4f, 1f), new Vector2(4f, 0f), new Vector2(-4f, 0f), ornateFrame: true, skew: true);
+                var slotRt = UIHelper.CreatePanel(gcRt, $"GadgetSlot_{kind}", BastionPalette.PanelCardBg, new Vector2(i / 4f, 0f), new Vector2((i + 1) / 4f, 1f), new Vector2(4f, 0f), new Vector2(-4f, 0f), ornateFrame: true);
                 var cg = slotRt.gameObject.AddComponent<CanvasGroup>();
-                Outline border = slotRt.GetComponent<Outline>();
+                Outline border = UIHelper.AddBorder(slotRt.gameObject, g.AccentColor, 1.2f);
                 var btn = slotRt.gameObject.AddComponent<Button>();
-                slotRt.gameObject.AddComponent<PersonaButtonSnap>();
+                var snap = slotRt.gameObject.AddComponent<PersonaButtonSnap>();
+                snap.HoverScale = 1.03f;
+                snap.HoverTiltZ = 0f;
                 btn.onClick.AddListener(() => gameManager.ArmGadget(kind));
 
                 var strip = UIHelper.CreatePanel(slotRt, "Strip", g.AccentColor, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(4f, -7f), new Vector2(-4f, -2f), ornateFrame: false).GetComponent<Image>();
@@ -889,42 +893,37 @@ namespace BastionCore.UI
 
         private void BuildTitleScreen()
         {
-            titleScreen = UIHelper.CreatePanel(canvas.transform, "TitleScreen", BastionPalette.WithAlpha(BastionPalette.PersonaBlack, 0.56f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, ornateFrame: false).gameObject;
+            titleScreen = UIHelper.CreatePanel(canvas.transform, "TitleScreen", BastionPalette.WithAlpha(BastionPalette.ScrimDark, 0.44f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, ornateFrame: false).gameObject;
 
-            // Persona 5 Skewed Black & Red Title Banner Ribbon
-            var titleBanner = UIHelper.CreatePanel(
-                titleScreen.transform, "TitleBanner", BastionPalette.PersonaBlack,
-                new Vector2(0.5f, 0.75f), new Vector2(0.5f, 0.75f),
-                new Vector2(-440f, -66f), new Vector2(440f, 66f), ornateFrame: true, skew: true);
-            titleBanner.localRotation = Quaternion.Euler(0f, 0f, -2.2f);
+            // Hades II / Dark-Fantasy Gilded Minimalist Title Emblem (no chunky box)
+            var topRule = UIHelper.CreatePanel(titleScreen.transform, "TopGoldRule", BastionPalette.WithAlpha(BastionPalette.GoldAccent, 0.72f), new Vector2(0.5f, 0.81f), new Vector2(0.5f, 0.81f), new Vector2(-280f, -1f), new Vector2(280f, 1f), ornateFrame: false);
+            var botRule = UIHelper.CreatePanel(titleScreen.transform, "BotGoldRule", BastionPalette.WithAlpha(BastionPalette.GoldAccent, 0.72f), new Vector2(0.5f, 0.675f), new Vector2(0.5f, 0.675f), new Vector2(-220f, -1f), new Vector2(220f, 1f), ornateFrame: false);
 
-            var titleTmp = UIHelper.CreateText(
-                titleBanner, "GameTitle",
-                "<mark=#D90429 padding=\"10,10,2,2\">B</mark>ASTI<color=#D90429>O</color>N  C<mark=#D90429 padding=\"8,8,2,2\">O</mark>RE",
-                88f, BastionPalette.PersonaWhite, TextAlignmentOptions.Center, FontStyles.Bold);
-            UIHelper.StretchFull(titleTmp.rectTransform);
+            var titleTmp = UIHelper.CreateText(titleScreen.transform, "GameTitle", "BASTION CORE", 94f, BastionPalette.GoldAccent, TextAlignmentOptions.Center, FontStyles.Bold);
+            SetAnchored(titleTmp.rectTransform, new Vector2(0.5f, 0.745f), new Vector2(0.5f, 0.745f), Vector2.zero, new Vector2(1150f, 118f), new Vector2(0.5f, 0.5f));
+            UIHelper.AddHardShadow(titleTmp.gameObject, BastionPalette.OutlineDark, 3f, -3f);
 
-            var subtitle = UIHelper.CreateText(titleScreen.transform, "Subtitle", "PHANTOM TACTICAL TOWER DEFENSE  •  7 HERO CLASSES  •  4 GADGETS", 21f, BastionPalette.PersonaWhite, TextAlignmentOptions.Center, FontStyles.Bold);
-            SetAnchored(subtitle.rectTransform, new Vector2(0.5f, 0.64f), new Vector2(0.5f, 0.64f), Vector2.zero, new Vector2(1240f, 38f), new Vector2(0.5f, 0.5f));
+            var subtitle = UIHelper.CreateText(titleScreen.transform, "Subtitle", "TACTICAL FOREST TOWER DEFENSE  •  7 HERO CLASSES  •  4 GADGETS", 20f, BastionPalette.TextPrimary, TextAlignmentOptions.Center, FontStyles.Bold);
+            SetAnchored(subtitle.rectTransform, new Vector2(0.5f, 0.635f), new Vector2(0.5f, 0.635f), Vector2.zero, new Vector2(1240f, 34f), new Vector2(0.5f, 0.5f));
 
-            titleBestWaveText = UIHelper.CreateText(titleScreen.transform, "BestWave", "", 19f, BastionPalette.PersonaRed, TextAlignmentOptions.Center, FontStyles.Bold);
-            SetAnchored(titleBestWaveText.rectTransform, new Vector2(0.5f, 0.59f), new Vector2(0.5f, 0.59f), Vector2.zero, new Vector2(760f, 30f), new Vector2(0.5f, 0.5f));
+            titleBestWaveText = UIHelper.CreateText(titleScreen.transform, "BestWave", "", 18f, BastionPalette.GoldAccent, TextAlignmentOptions.Center, FontStyles.Bold);
+            SetAnchored(titleBestWaveText.rectTransform, new Vector2(0.5f, 0.585f), new Vector2(0.5f, 0.585f), Vector2.zero, new Vector2(760f, 28f), new Vector2(0.5f, 0.5f));
 
-            // Primary CTA (Persona 5 Skewed Crimson Button + Hard Block Shadow)
-            var playBtn = UIHelper.CreateButton(titleScreen.transform, "PlayButton", "BEGIN EXPEDITION", BastionPalette.PersonaRed, BastionPalette.PersonaWhite, 30f, out _);
-            SetAnchored(playBtn.GetComponent<RectTransform>(), new Vector2(0.5f, 0.36f), new Vector2(0.5f, 0.36f), Vector2.zero, new Vector2(410f, 76f), new Vector2(0.5f, 0.5f));
+            // Primary CTA (Antique Gold Gilded Button)
+            var playBtn = UIHelper.CreateButton(titleScreen.transform, "PlayButton", "BEGIN EXPEDITION", BastionPalette.GoldAccent, BastionPalette.OutlineDark, 28f, out _);
+            SetAnchored(playBtn.GetComponent<RectTransform>(), new Vector2(0.5f, 0.35f), new Vector2(0.5f, 0.35f), Vector2.zero, new Vector2(390f, 70f), new Vector2(0.5f, 0.5f));
             playBtn.onClick.AddListener(() =>
             {
                 TriggerFade();
                 gameManager.StartNewRun();
             });
 
-            // Secondary Onboarding CTA (High-Contrast Black/White Skewed Button)
-            var guideBtn = UIHelper.CreateButton(titleScreen.transform, "HowToPlayBtn", "HOW TO PLAY  [H]", BastionPalette.PersonaBlack, BastionPalette.PersonaWhite, 20f, out _);
-            SetAnchored(guideBtn.GetComponent<RectTransform>(), new Vector2(0.5f, 0.25f), new Vector2(0.5f, 0.25f), Vector2.zero, new Vector2(290f, 48f), new Vector2(0.5f, 0.5f));
+            // Secondary Onboarding CTA (Translucent Obsidian Button)
+            var guideBtn = UIHelper.CreateButton(titleScreen.transform, "HowToPlayBtn", "HOW TO PLAY  [H]", BastionPalette.PanelBg, BastionPalette.TextPrimary, 19f, out _);
+            SetAnchored(guideBtn.GetComponent<RectTransform>(), new Vector2(0.5f, 0.245f), new Vector2(0.5f, 0.245f), Vector2.zero, new Vector2(280f, 46f), new Vector2(0.5f, 0.5f));
             guideBtn.onClick.AddListener(ToggleHelpModal);
 
-            titlePromptText = UIHelper.CreateText(titleScreen.transform, "Prompt", "PRESS SPACE OR CLICK TO LAUNCH WAVE 1  •  [1-3] HEROES  [Q/W/E/T] GADGETS  [R-CLICK] MOVE", 15f, BastionPalette.PersonaWhite, TextAlignmentOptions.Center, FontStyles.Bold);
+            titlePromptText = UIHelper.CreateText(titleScreen.transform, "Prompt", "PRESS SPACE OR CLICK TO LAUNCH WAVE 1  •  [1-3] HEROES  [Q/W/E/T] GADGETS  [R-CLICK] MOVE", 15f, BastionPalette.TextMuted, TextAlignmentOptions.Center, FontStyles.Bold);
             SetAnchored(titlePromptText.rectTransform, new Vector2(0.5f, 0.16f), new Vector2(0.5f, 0.16f), Vector2.zero, new Vector2(1140f, 28f), new Vector2(0.5f, 0.5f));
         }
 
@@ -1522,8 +1521,8 @@ namespace BastionCore.UI
             // 4. Next Wave CTA
             bool nextIsBoss = (nextWave % 10 == 0);
             nextWaveLabel.text = nextIsBoss ? $"FACE WAVE {nextWave} BOSS" : $"BEGIN WAVE {nextWave}";
-            nextWaveBtn.GetComponent<Image>().color = BastionPalette.PersonaRed;
-            nextWaveLabel.color = BastionPalette.PersonaWhite;
+            nextWaveBtn.GetComponent<Image>().color = nextIsBoss ? BastionPalette.PersonaRed : BastionPalette.GoldAccent;
+            nextWaveLabel.color = nextIsBoss ? BastionPalette.TextPrimary : BastionPalette.OutlineDark;
         }
 
         private void RefreshSquadRosterUI()

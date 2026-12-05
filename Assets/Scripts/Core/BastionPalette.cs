@@ -46,24 +46,24 @@ namespace BastionCore.Core
         public static readonly Color EnemyBoss       = Hex("#9E1B32"); // Sovereign Wine-Red
         public static readonly Color BossCrown       = Hex("#F5D37E"); // Radiant Gilded Halo
 
-        // Persona 5 High-Contrast 3-Color UI System (#D90429 Red, #0B090A Black, #FFFFFF White)
-        public static readonly Color PersonaRed      = Hex("#D90429");
-        public static readonly Color PersonaBlack    = Hex("#0B090A");
-        public static readonly Color PersonaWhite    = Hex("#FFFFFF");
+        // Hades II / Tactical Card Minimalist Dark-Fantasy UI System
+        public static readonly Color PersonaRed      = Hex("#C9364A"); // Deep Wine-Crimson Boss/Danger Accent
+        public static readonly Color PersonaBlack    = Hex("#0D0B14"); // Deep Translucent Obsidian
+        public static readonly Color PersonaWhite    = Hex("#F4ECE0"); // Warm Parchment Ivory
 
-        public static readonly Color GoldAccent      = Hex("#D90429"); // Persona 5 Crimson Red Primary Accent
-        public static readonly Color GoldDark        = Hex("#FFFFFF"); // Crisp White High-Contrast Trim
-        public static readonly Color PanelBg         = Hex("#0B090A", 0.96f); // Obsidian Black Panel
-        public static readonly Color PanelCardBg     = Hex("#141216", 0.98f); // Deep Ink Card
-        public static readonly Color PanelBorder     = Hex("#FFFFFF"); // Sharp White Solid Border
-        public static readonly Color ScrimDark       = Hex("#0B090A", 0.86f);
+        public static readonly Color GoldAccent      = Hex("#E6BD68"); // Antique Gilded Gold
+        public static readonly Color GoldDark        = Hex("#8C6B35"); // Weathered Bronze Trim
+        public static readonly Color PanelBg         = Hex("#0D0B14", 0.88f); // Translucent Obsidian (lets Forest shine through!)
+        public static readonly Color PanelCardBg     = Hex("#161321", 0.92f); // Sleek Dark Tactical Card
+        public static readonly Color PanelBorder     = Hex("#B89352", 0.85f); // Fine Gilded Gold Hairline Border
+        public static readonly Color ScrimDark       = Hex("#08070D", 0.78f);
 
-        public static readonly Color TextPrimary     = Hex("#FFFFFF"); // Pure White (WCAG AAA)
-        public static readonly Color TextMuted       = Hex("#D6D2D8"); // High-Contrast Light Ash
-        public static readonly Color DangerRed       = Hex("#D90429");
-        public static readonly Color SuccessGreen    = Hex("#38D39F"); // Crisp WCAG-safe HP Bar & Upgrade Gain Green
+        public static readonly Color TextPrimary     = Hex("#F4ECE0"); // Warm Ivory (WCAG AAA)
+        public static readonly Color TextMuted       = Hex("#A69CB2"); // Soft Muted Lavender-Grey
+        public static readonly Color DangerRed       = Hex("#DF4C5A");
+        public static readonly Color SuccessGreen    = Hex("#38D39F"); // Crisp Emerald HP Bar & Upgrade Gain
         public static readonly Color SlowTint        = Hex("#9DD9E8");
-        public static readonly Color HitFlash        = Hex("#FFFFFF");
+        public static readonly Color HitFlash        = Hex("#FFF4DC");
 
         public static Color WithAlpha(Color color, float alpha)
         {
