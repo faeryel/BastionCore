@@ -46,20 +46,24 @@ namespace BastionCore.Core
         public static readonly Color EnemyBoss       = Hex("#9E1B32"); // Sovereign Wine-Red
         public static readonly Color BossCrown       = Hex("#F5D37E"); // Radiant Gilded Halo
 
-        // Ornate Belle Epoque UI
-        public static readonly Color GoldAccent      = Hex("#E6BD68");
-        public static readonly Color GoldDark        = Hex("#8C6B35");
-        public static readonly Color PanelBg         = Hex("#120F18", 0.94f);
-        public static readonly Color PanelCardBg     = Hex("#1B1724", 0.97f);
-        public static readonly Color PanelBorder     = Hex("#9A7842");
-        public static readonly Color ScrimDark       = Hex("#07050A", 0.82f);
+        // Persona 5 High-Contrast 3-Color UI System (#D90429 Red, #0B090A Black, #FFFFFF White)
+        public static readonly Color PersonaRed      = Hex("#D90429");
+        public static readonly Color PersonaBlack    = Hex("#0B090A");
+        public static readonly Color PersonaWhite    = Hex("#FFFFFF");
 
-        public static readonly Color TextPrimary     = Hex("#F4ECE0");
-        public static readonly Color TextMuted       = Hex("#A69CB2");
-        public static readonly Color DangerRed       = Hex("#DF4452");
-        public static readonly Color SuccessGreen    = Hex("#65B891");
+        public static readonly Color GoldAccent      = Hex("#D90429"); // Persona 5 Crimson Red Primary Accent
+        public static readonly Color GoldDark        = Hex("#FFFFFF"); // Crisp White High-Contrast Trim
+        public static readonly Color PanelBg         = Hex("#0B090A", 0.96f); // Obsidian Black Panel
+        public static readonly Color PanelCardBg     = Hex("#141216", 0.98f); // Deep Ink Card
+        public static readonly Color PanelBorder     = Hex("#FFFFFF"); // Sharp White Solid Border
+        public static readonly Color ScrimDark       = Hex("#0B090A", 0.86f);
+
+        public static readonly Color TextPrimary     = Hex("#FFFFFF"); // Pure White (WCAG AAA)
+        public static readonly Color TextMuted       = Hex("#D6D2D8"); // High-Contrast Light Ash
+        public static readonly Color DangerRed       = Hex("#D90429");
+        public static readonly Color SuccessGreen    = Hex("#38D39F"); // Crisp WCAG-safe HP Bar & Upgrade Gain Green
         public static readonly Color SlowTint        = Hex("#9DD9E8");
-        public static readonly Color HitFlash        = Hex("#FFF4DC");
+        public static readonly Color HitFlash        = Hex("#FFFFFF");
 
         public static Color WithAlpha(Color color, float alpha)
         {
