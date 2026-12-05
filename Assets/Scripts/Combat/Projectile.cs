@@ -34,6 +34,9 @@ namespace BastionCore.Combat
         private float splashRadius;
         private float slowFactor;
         private float slowDuration;
+        private float burnDps;
+        private float burnDuration;
+        private float shatterMult;
         private float lifetime;
         private ProjectileKind kind;
 
@@ -53,7 +56,10 @@ namespace BastionCore.Combat
             ProjectileKind projKind,
             float aoeRadius = 0f,
             float slowAmt = 1f,
-            float slowDur = 0f)
+            float slowDur = 0f,
+            float chromaBurnDps = 0f,
+            float chromaBurnDur = 0f,
+            float frostShatterMult = 1f)
         {
             poolManager = pool;
             waveManager = waves;
@@ -66,6 +72,9 @@ namespace BastionCore.Combat
             splashRadius = aoeRadius;
             slowFactor = slowAmt;
             slowDuration = slowDur;
+            burnDps = chromaBurnDps;
+            burnDuration = chromaBurnDur;
+            shatterMult = frostShatterMult;
             lifetime = 3.5f;
 
             ApplyVisualStyle(projKind);
@@ -148,8 +157,10 @@ namespace BastionCore.Combat
                 }
                 for (int i = 0; i < hits.Count; i++)
                 {
-                    hits[i].TakeDamage(damage);
+                    float finalDmg = (shatterMult > 1.01f && hits[i].IsSlowed) ? damage * shatterMult : damage;
+                    hits[i].TakeDamage(finalDmg);
                     if (slowDuration > 0f) hits[i].ApplySlow(slowFactor, slowDuration);
+                    if (burnDuration > 0f && hits[i].IsAlive) hits[i].ApplyBurn(burnDps, burnDuration);
                 }
 
                 SpawnSplashRing(impactPos, splashRadius);
@@ -157,10 +168,15 @@ namespace BastionCore.Combat
             }
             else if (target != null && target.IsAlive && target.gameObject.activeInHierarchy)
             {
-                target.TakeDamage(damage);
+                float finalDmg = (shatterMult > 1.01f && target.IsSlowed) ? damage * shatterMult : damage;
+                target.TakeDamage(finalDmg);
                 if (slowDuration > 0f)
                 {
                     target.ApplySlow(slowFactor, slowDuration);
+                }
+                if (burnDuration > 0f && target.IsAlive)
+                {
+                    target.ApplyBurn(burnDps, burnDuration);
                 }
             }
         }
