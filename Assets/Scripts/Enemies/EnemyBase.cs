@@ -35,6 +35,9 @@ namespace BastionCore.Enemies
         private float slowFactor = 1f;
         private float slowTimer;
         private float stunTimer;
+        private float burnTimer;
+        private float burnDps;
+        private float burnTickAccum;
         private float hitFlashTimer;
         private float attackTimer;
         private float spawnAge;
@@ -45,6 +48,8 @@ namespace BastionCore.Enemies
         public float CurrentHealth => currentHealth;
         public float MaxHealth => maxHealth;
         public bool IsAlive => currentHealth > 0f;
+        public bool IsSlowed => slowTimer > 0f;
+        public bool IsBurning => burnTimer > 0f;
         public bool IsStunned => stunTimer > 0f;
         public float HitRadius => hitRadius;
         public int CoinReward => coinReward;
@@ -142,6 +147,25 @@ namespace BastionCore.Enemies
             {
                 slowTimer -= dt;
                 if (slowTimer <= 0f) slowFactor = 1f;
+            }
+
+            if (burnTimer > 0f)
+            {
+                burnTimer -= dt;
+                burnTickAccum += dt;
+                if (burnTickAccum >= 0.5f)
+                {
+                    burnTickAccum -= 0.5f;
+                    float tickDmg = burnDps * 0.5f;
+                    currentHealth = Mathf.Max(0f, currentHealth - tickDmg);
+                    UpdateHealthBar();
+                    floatingText?.Show(transform.position + Vector3.up * 0.25f, $"BURN {Mathf.RoundToInt(tickDmg)}", BastionPalette.HeroMage, 2.3f, 0.45f);
+                    if (!IsAlive)
+                    {
+                        OnDefeated();
+                        return;
+                    }
+                }
             }
 
             if (stunTimer > 0f)
@@ -303,6 +327,12 @@ namespace BastionCore.Enemies
         {
             slowFactor = Mathf.Min(slowFactor, Mathf.Clamp(factor, 0.25f, 1f));
             slowTimer = Mathf.Max(slowTimer, duration);
+        }
+
+        public void ApplyBurn(float dps, float duration)
+        {
+            burnDps = Mathf.Max(burnDps, dps);
+            burnTimer = Mathf.Max(burnTimer, duration);
         }
 
         protected virtual void OnDefeated()

@@ -70,6 +70,8 @@ namespace BastionCore.UI
         private TextMeshProUGUI shopHeaderTitle;
         private TextMeshProUGUI shopCoinsText;
         private GameObject perkDraftPopupModal;
+        private CanvasGroup perkPopupCanvasGroup;
+        private Coroutine perkPopupAnimCoroutine;
         private TextMeshProUGUI perkPopupHeaderText;
         private TextMeshProUGUI perkPopupSubtitleText;
         private GameObject nextPerkNoticeBar;
@@ -77,6 +79,16 @@ namespace BastionCore.UI
         private readonly List<Image> perkMilestoneDots = new List<Image>();
         private readonly List<TextMeshProUGUI> perkMilestoneDotLabels = new List<TextMeshProUGUI>();
         private readonly List<RelicCardUI> relicCardUIs = new List<RelicCardUI>();
+        private Button shopTabMonolithBtn;
+        private Button shopTabHeroesBtn;
+        private Image shopTabMonolithBg;
+        private Image shopTabHeroesBg;
+        private int activeShopTab; // 0 = Monolith & Gadgets, 1 = Hero Classes
+        private TextMeshProUGUI bgmBtnLabel;
+        private GameObject prepCountdownPanel;
+        private TextMeshProUGUI prepCountdownText;
+        private Button inspectorSellBtn;
+        private TextMeshProUGUI inspectorSellLabel;
         private readonly List<ShopGadgetCardUI> shopGadgetCards = new List<ShopGadgetCardUI>();
         private readonly Dictionary<TowerStatType, Button> towerStatButtons = new Dictionary<TowerStatType, Button>();
         private readonly Dictionary<TowerStatType, TextMeshProUGUI> towerStatLabels = new Dictionary<TowerStatType, TextMeshProUGUI>();
@@ -282,12 +294,22 @@ namespace BastionCore.UI
             squadCapText = UIHelper.CreateText(squadBg, "SquadLabel", "HEROES: 0 / 10", 15f, BastionPalette.HeroArcher, TextAlignmentOptions.Center, FontStyles.Bold);
             UIHelper.StretchFull(squadCapText.rectTransform);
 
-            // --- ZONE 3 (RIGHT): Gold + Slain + [F] Speed + [?] Help + [P] Pause ---
+            // --- ZONE 3 (RIGHT): Gold + Slain + [BGM] + [F] Speed + [?] Help + [P] Pause ---
             coinsText = UIHelper.CreateText(topBar, "CoinsText", "95g", 26f, BastionPalette.PersonaWhite, TextAlignmentOptions.Right, FontStyles.Bold);
-            SetAnchored(coinsText.rectTransform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-318f, 11f), new Vector2(170f, 30f), new Vector2(1f, 0.5f));
+            SetAnchored(coinsText.rectTransform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-416f, 11f), new Vector2(160f, 30f), new Vector2(1f, 0.5f));
 
             killsText = UIHelper.CreateText(topBar, "KillsText", "SLAIN: 0", 14f, BastionPalette.TextMuted, TextAlignmentOptions.Right, FontStyles.Bold);
-            SetAnchored(killsText.rectTransform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-318f, -15f), new Vector2(170f, 20f), new Vector2(1f, 0.5f));
+            SetAnchored(killsText.rectTransform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-416f, -15f), new Vector2(160f, 20f), new Vector2(1f, 0.5f));
+
+            var bgmBtn = UIHelper.CreateButton(topBar, "BgmBtn", "BGM: ON", BastionPalette.PanelCardBg, BastionPalette.SuccessGreen, 14f, out bgmBtnLabel);
+            SetAnchored(bgmBtn.GetComponent<RectTransform>(), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-304f, 0f), new Vector2(96f, 44f), new Vector2(1f, 0.5f));
+            bgmBtn.onClick.AddListener(() =>
+            {
+                gameManager.Audio?.ToggleBgm();
+                bool on = gameManager.Audio == null || gameManager.Audio.IsBgmEnabled;
+                bgmBtnLabel.text = on ? "BGM: ON" : "BGM: OFF";
+                bgmBtnLabel.color = on ? BastionPalette.SuccessGreen : BastionPalette.TextMuted;
+            });
 
             var speedBtn = UIHelper.CreateButton(topBar, "SpeedBtn", "1x [F]", BastionPalette.PanelCardBg, BastionPalette.GoldAccent, 16f, out speedBtnLabel);
             SetAnchored(speedBtn.GetComponent<RectTransform>(), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-194f, 0f), new Vector2(102f, 44f), new Vector2(1f, 0.5f));
@@ -300,6 +322,20 @@ namespace BastionCore.UI
             var pauseBtn = UIHelper.CreateButton(topBar, "PauseBtn", "PAUSE", BastionPalette.PanelCardBg, BastionPalette.TextPrimary, 16f, out _);
             SetAnchored(pauseBtn.GetComponent<RectTransform>(), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-16f, 0f), new Vector2(106f, 44f), new Vector2(1f, 0.5f));
             pauseBtn.onClick.AddListener(() => gameManager.TogglePause());
+
+            // 4-Second Wave Prep Countdown Overlay Banner (allows deploying initial Heroes before Wave 1 spawns!)
+            var prepRt = UIHelper.CreatePanel(
+                hudRoot.transform, "WavePrepCountdown", BastionPalette.WithAlpha(BastionPalette.PanelBg, 0.94f),
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(-360f, -166f), new Vector2(360f, -94f));
+            prepCountdownPanel = prepRt.gameObject;
+            prepCountdownText = UIHelper.CreateText(prepRt, "PrepText", "WAVE 1 INCOMING IN 4s  •  DEPLOY YOUR HEROES!", 20f, BastionPalette.GoldAccent, TextAlignmentOptions.Left, FontStyles.Bold);
+            SetAnchored(prepCountdownText.rectTransform, new Vector2(0f, 0.5f), new Vector2(0.75f, 0.5f), new Vector2(22f, 0f), new Vector2(0f, 42f), new Vector2(0f, 0.5f));
+
+            var skipPrepBtn = UIHelper.CreateButton(prepRt, "StartNowBtn", "START [SPACE]", BastionPalette.GoldAccent, BastionPalette.OutlineDark, 14f, out _);
+            SetAnchored(skipPrepBtn.GetComponent<RectTransform>(), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-16f, 0f), new Vector2(150f, 42f), new Vector2(1f, 0.5f));
+            skipPrepBtn.onClick.AddListener(() => gameManager.SkipWavePrepCountdown());
+            prepCountdownPanel.SetActive(false);
 
             // GI161 OOP / Data Structures Telemetry Pill (H8 Minimalist: hidden by default, toggle via [F1] or Pause Menu)
             var dsPanel = UIHelper.CreatePanel(
@@ -569,8 +605,27 @@ namespace BastionCore.UI
                 perkMilestoneDotLabels.Add(dotLbl);
             }
 
-            // SECTION 1C: TACTICAL GADGETS SHOP (BUYABLE EVERY WAVE!)
-            gadgetShopRect = UIHelper.CreatePanel(shopModalRect, "GadgetsShop", BastionPalette.WithAlpha(BastionPalette.ArenaFloor, 0.88f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(24f, -276f), new Vector2(-24f, -168f));
+            // Clean 2-Tab Bar to reduce visual overload: [ MONOLITH & GADGETS ] | [ HERO CLASSES (7) ]
+            shopTabMonolithBtn = UIHelper.CreateButton(shopModalRect, "TabMonolithBtn", "MONOLITH & GADGETS", BastionPalette.GoldAccent, BastionPalette.OutlineDark, 16f, out _);
+            shopTabMonolithBg = shopTabMonolithBtn.GetComponent<Image>();
+            var t0Rt = shopTabMonolithBtn.GetComponent<RectTransform>();
+            t0Rt.anchorMin = new Vector2(0f, 1f);
+            t0Rt.anchorMax = new Vector2(0.5f, 1f);
+            t0Rt.offsetMin = new Vector2(24f, -214f);
+            t0Rt.offsetMax = new Vector2(-8f, -170f);
+            shopTabMonolithBtn.onClick.AddListener(() => SetShopTab(0));
+
+            shopTabHeroesBtn = UIHelper.CreateButton(shopModalRect, "TabHeroesBtn", "HERO CLASSES (7)", BastionPalette.PanelCardBg, BastionPalette.TextPrimary, 16f, out _);
+            shopTabHeroesBg = shopTabHeroesBtn.GetComponent<Image>();
+            var t1Rt = shopTabHeroesBtn.GetComponent<RectTransform>();
+            t1Rt.anchorMin = new Vector2(0.5f, 1f);
+            t1Rt.anchorMax = new Vector2(1f, 1f);
+            t1Rt.offsetMin = new Vector2(8f, -214f);
+            t1Rt.offsetMax = new Vector2(-24f, -170f);
+            shopTabHeroesBtn.onClick.AddListener(() => SetShopTab(1));
+
+            // TAB 0A: TACTICAL GADGETS SHOP (Spacious full-width)
+            gadgetShopRect = UIHelper.CreatePanel(shopModalRect, "GadgetsShop", BastionPalette.WithAlpha(BastionPalette.ArenaFloor, 0.88f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(24f, -340f), new Vector2(-24f, -226f));
             var gShopHeader = UIHelper.CreateText(gadgetShopRect, "Header", "TACTICAL GADGETS SHOP  (BUY EVERY WAVE — USE [Q][W][E][T] TO PROTECT THE MONOLITH)", 14.5f, BastionPalette.PersonaWhite, TextAlignmentOptions.Left, FontStyles.Bold);
             SetAnchored(gShopHeader.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(16f, -18f), new Vector2(-32f, 22f), new Vector2(0f, 0.5f));
 
@@ -626,8 +681,8 @@ namespace BastionCore.UI
                 });
             }
 
-            // SECTION 2 (Bottom Left): MAIN MONOLITH UPGRADE SHOP
-            towerShopRect = UIHelper.CreatePanel(shopModalRect, "MonolithShop", BastionPalette.WithAlpha(BastionPalette.ArenaFloor, 0.88f), new Vector2(0f, 0f), new Vector2(0.49f, 1f), new Vector2(24f, 92f), new Vector2(-8f, -342f));
+            // TAB 0B: MAIN MONOLITH UPGRADE SHOP (Spacious full-width 2x2 grid)
+            towerShopRect = UIHelper.CreatePanel(shopModalRect, "MonolithShop", BastionPalette.WithAlpha(BastionPalette.ArenaFloor, 0.88f), new Vector2(0f, 0f), new Vector2(1f, 1f), new Vector2(24f, 92f), new Vector2(-24f, -354f));
             var tHeader = UIHelper.CreateText(towerShopRect, "Header", "MONOLITH UPGRADES  (GOLD)", 16f, BastionPalette.TowerPrimary, TextAlignmentOptions.Left, FontStyles.Bold);
             SetAnchored(tHeader.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(16f, -20f), new Vector2(-32f, 24f), new Vector2(0f, 0.5f));
 
@@ -657,8 +712,8 @@ namespace BastionCore.UI
                 towerStatLabels[st] = lbl;
             }
 
-            // SECTION 3 (Bottom Right): CLASS-WIDE HERO UPGRADES (7 Classes — 2x4 Grid)
-            heroShopRect = UIHelper.CreatePanel(shopModalRect, "HeroesShop", BastionPalette.WithAlpha(BastionPalette.ArenaFloor, 0.88f), new Vector2(0.51f, 0f), new Vector2(1f, 1f), new Vector2(8f, 92f), new Vector2(-24f, -342f));
+            // TAB 1: CLASS-WIDE HERO UPGRADES (Spacious full-width 2x4 grid — ZERO clutter!)
+            heroShopRect = UIHelper.CreatePanel(shopModalRect, "HeroesShop", BastionPalette.WithAlpha(BastionPalette.ArenaFloor, 0.88f), new Vector2(0f, 0f), new Vector2(1f, 1f), new Vector2(24f, 92f), new Vector2(-24f, -226f));
             var hHeader = UIHelper.CreateText(heroShopRect, "Header", "CLASS UPGRADES  (UPGRADES EVERY UNIT OF CLASS)", 15f, BastionPalette.HeroArcher, TextAlignmentOptions.Left, FontStyles.Bold);
             SetAnchored(hHeader.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(16f, -18f), new Vector2(-32f, 22f), new Vector2(0f, 0.5f));
 
@@ -723,6 +778,29 @@ namespace BastionCore.UI
             });
 
             postWaveShopModal.SetActive(false);
+            SetShopTab(0);
+        }
+
+        private void SetShopTab(int tab)
+        {
+            activeShopTab = tab;
+            bool isMonolith = tab == 0;
+            if (gadgetShopRect != null) gadgetShopRect.gameObject.SetActive(isMonolith);
+            if (towerShopRect != null) towerShopRect.gameObject.SetActive(isMonolith);
+            if (heroShopRect != null) heroShopRect.gameObject.SetActive(!isMonolith);
+
+            if (shopTabMonolithBg != null)
+            {
+                shopTabMonolithBg.color = isMonolith ? BastionPalette.GoldAccent : BastionPalette.PanelCardBg;
+                var txt = shopTabMonolithBtn.GetComponentInChildren<TextMeshProUGUI>();
+                if (txt != null) txt.color = isMonolith ? BastionPalette.OutlineDark : BastionPalette.TextMuted;
+            }
+            if (shopTabHeroesBg != null)
+            {
+                shopTabHeroesBg.color = !isMonolith ? BastionPalette.GoldAccent : BastionPalette.PanelCardBg;
+                var txt = shopTabHeroesBtn.GetComponentInChildren<TextMeshProUGUI>();
+                if (txt != null) txt.color = !isMonolith ? BastionPalette.OutlineDark : BastionPalette.TextMuted;
+            }
         }
 
         /// <summary>
@@ -735,6 +813,7 @@ namespace BastionCore.UI
             perkDraftPopupModal = UIHelper.CreatePanel(
                 hudRoot.transform, "PerkDraftPopupScrim", BastionPalette.WithAlpha(BastionPalette.ScrimDark, 0.88f),
                 Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, ornateFrame: false).gameObject;
+            perkPopupCanvasGroup = perkDraftPopupModal.AddComponent<CanvasGroup>();
 
             // Optional Gilded Art Deco Crest crowning the popup
             Sprite crestSprite = UIHelper.GetTitleCrest();
@@ -835,6 +914,53 @@ namespace BastionCore.UI
             perkDraftPopupModal.SetActive(false);
         }
 
+        private void TriggerPerkPopupAnimation()
+        {
+            if (!gameObject.activeInHierarchy || perkDraftPopupModal == null) return;
+            if (perkPopupAnimCoroutine != null) StopCoroutine(perkPopupAnimCoroutine);
+            perkPopupAnimCoroutine = StartCoroutine(AnimatePerkPopupRoutine());
+        }
+
+        private System.Collections.IEnumerator AnimatePerkPopupRoutine()
+        {
+            if (perkPopupCanvasGroup != null) perkPopupCanvasGroup.alpha = 0f;
+            for (int i = 0; i < relicCardUIs.Count; i++)
+            {
+                if (relicCardUIs[i].Root != null)
+                    relicCardUIs[i].Root.transform.localScale = Vector3.one * 0.72f;
+            }
+
+            float elapsed = 0f;
+            const float totalDuration = 0.44f;
+            while (elapsed < totalDuration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                if (perkPopupCanvasGroup != null)
+                    perkPopupCanvasGroup.alpha = Mathf.Clamp01(elapsed / 0.16f);
+
+                for (int i = 0; i < relicCardUIs.Count; i++)
+                {
+                    if (relicCardUIs[i].Root == null) continue;
+                    float delay = i * 0.08f;
+                    float t = Mathf.Clamp01((elapsed - delay) / 0.24f);
+                    // Snappy spring overshoot curve (0.72 -> 1.05 -> 1.00)
+                    float ease = t < 0.7f
+                        ? Mathf.Lerp(0.72f, 1.05f, t / 0.7f)
+                        : Mathf.Lerp(1.05f, 1.00f, (t - 0.7f) / 0.3f);
+                    relicCardUIs[i].Root.transform.localScale = Vector3.one * ease;
+                }
+                yield return null;
+            }
+
+            if (perkPopupCanvasGroup != null) perkPopupCanvasGroup.alpha = 1f;
+            for (int i = 0; i < relicCardUIs.Count; i++)
+            {
+                if (relicCardUIs[i].Root != null)
+                    relicCardUIs[i].Root.transform.localScale = Vector3.one;
+            }
+            perkPopupAnimCoroutine = null;
+        }
+
         /// <summary>
         /// Left-side Squad Roster Panel (visible during WaveCombat):
         /// Displays all currently deployed Heroes with portraits, Class Level, and live HP bars.
@@ -921,7 +1047,7 @@ namespace BastionCore.UI
             inspectorPanel = UIHelper.CreatePanel(
                 hudRoot.transform, "DefenderInspector", BastionPalette.WithAlpha(BastionPalette.PanelBg, 0.95f),
                 new Vector2(1f, 0.5f), new Vector2(1f, 0.5f),
-                new Vector2(-362f, -158f), new Vector2(-18f, 192f)).gameObject;
+                new Vector2(-362f, -188f), new Vector2(-18f, 212f)).gameObject;
 
             // Portrait
             var pGo = new GameObject("Portrait", typeof(RectTransform), typeof(Image));
@@ -962,8 +1088,8 @@ namespace BastionCore.UI
             inspectorNextSummary = UIHelper.CreateText(inspectorPanel.transform, "NextSummary", "", 12.5f, BastionPalette.TextPrimary, TextAlignmentOptions.TopLeft);
             SetAnchored(inspectorNextSummary.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(16f, -184f), new Vector2(-32f, 74f), new Vector2(0f, 0.5f));
 
-            inspectorStrategyBtn = UIHelper.CreateButton(inspectorPanel.transform, "StrategyBtn", "TARGET: CLOSEST", BastionPalette.PanelCardBg, BastionPalette.TowerSecondary, 14f, out inspectorStrategyLabel);
-            SetAnchored(inspectorStrategyBtn.GetComponent<RectTransform>(), new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(16f, 82f), new Vector2(-32f, 40f), new Vector2(0f, 0.5f));
+            inspectorStrategyBtn = UIHelper.CreateButton(inspectorPanel.transform, "StrategyBtn", "TARGET: CLOSEST", BastionPalette.PanelCardBg, BastionPalette.TowerSecondary, 13.5f, out inspectorStrategyLabel);
+            SetAnchored(inspectorStrategyBtn.GetComponent<RectTransform>(), new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(16f, 122f), new Vector2(-32f, 36f), new Vector2(0f, 0.5f));
             inspectorStrategyBtn.onClick.AddListener(() =>
             {
                 if (gameManager.SelectedDefender != null)
@@ -973,8 +1099,8 @@ namespace BastionCore.UI
                 }
             });
 
-            inspectorUpgradeBtn = UIHelper.CreateButton(inspectorPanel.transform, "UpgradeHeroBtn", "UPGRADE ALL", BastionPalette.GoldAccent, BastionPalette.OutlineDark, 15f, out inspectorUpgradeLabel);
-            SetAnchored(inspectorUpgradeBtn.GetComponent<RectTransform>(), new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(16f, 30f), new Vector2(-32f, 44f), new Vector2(0f, 0.5f));
+            inspectorUpgradeBtn = UIHelper.CreateButton(inspectorPanel.transform, "UpgradeHeroBtn", "UPGRADE ALL", BastionPalette.GoldAccent, BastionPalette.OutlineDark, 14f, out inspectorUpgradeLabel);
+            SetAnchored(inspectorUpgradeBtn.GetComponent<RectTransform>(), new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(16f, 76f), new Vector2(-32f, 40f), new Vector2(0f, 0.5f));
             inspectorUpgradeBtn.onClick.AddListener(() =>
             {
                 if (gameManager.SelectedDefender is HeroBase selectedHero)
@@ -984,6 +1110,16 @@ namespace BastionCore.UI
                     {
                         RefreshAllUI();
                     }
+                }
+            });
+
+            inspectorSellBtn = UIHelper.CreateButton(inspectorPanel.transform, "SellHeroBtn", "SELL HERO (+35g)", BastionPalette.WithAlpha(BastionPalette.DangerRed, 0.85f), BastionPalette.TextPrimary, 13.5f, out inspectorSellLabel);
+            SetAnchored(inspectorSellBtn.GetComponent<RectTransform>(), new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(16f, 28f), new Vector2(-32f, 36f), new Vector2(0f, 0.5f));
+            inspectorSellBtn.onClick.AddListener(() =>
+            {
+                if (gameManager.SelectedDefender is HeroBase selectedHero)
+                {
+                    gameManager.SellHero(selectedHero);
                 }
             });
 
@@ -1204,6 +1340,7 @@ namespace BastionCore.UI
             gameManager.OnBannerMessage += ShowBanner;
             gameManager.OnSpeedChanged += spd => { if (speedBtnLabel != null) speedBtnLabel.text = $"{spd:0}x [F]"; };
             gameManager.OnGadgetSelectionChanged += RefreshHeroCardsUI;
+            gameManager.OnWavePrepChanged += HandleWavePrepChanged;
             gameManager.Gadgets.OnGadgetsChanged += RefreshAllUI;
 
             gameManager.Economy.OnCoinsChanged += _ => RefreshEconomyAndButtons();
@@ -1232,8 +1369,14 @@ namespace BastionCore.UI
             if (squadRosterPanel != null) squadRosterPanel.SetActive(state == GameState.WaveCombat);
 
             bool showPerkPopup = state == GameState.UpgradePhase && gameManager.IsPerkWaveAvailable && !gameManager.HasPickedRelic;
-            if (perkDraftPopupModal != null) perkDraftPopupModal.SetActive(showPerkPopup);
+            bool wasPopupOpen = perkDraftPopupModal != null && perkDraftPopupModal.activeSelf;
+            if (perkDraftPopupModal != null)
+            {
+                perkDraftPopupModal.SetActive(showPerkPopup);
+                if (showPerkPopup && !wasPopupOpen) TriggerPerkPopupAnimation();
+            }
             postWaveShopModal.SetActive(state == GameState.UpgradePhase && !showPerkPopup);
+            if (prepCountdownPanel != null && state != GameState.WaveCombat) prepCountdownPanel.SetActive(false);
 
             if (state == GameState.Title)
             {
@@ -1469,21 +1612,23 @@ namespace BastionCore.UI
             bool perkAvailable = gameManager.IsPerkWaveAvailable;
             bool picked = gameManager.HasPickedRelic;
             bool showPerkPopup = gameManager.CurrentState == GameState.UpgradePhase && perkAvailable && !picked;
+            bool wasPopupOpen = perkDraftPopupModal != null && perkDraftPopupModal.activeSelf;
 
-            if (perkDraftPopupModal != null) perkDraftPopupModal.SetActive(showPerkPopup);
+            if (perkDraftPopupModal != null)
+            {
+                perkDraftPopupModal.SetActive(showPerkPopup);
+                if (showPerkPopup && !wasPopupOpen) TriggerPerkPopupAnimation();
+            }
             if (gameManager.CurrentState == GameState.UpgradePhase)
             {
                 postWaveShopModal.SetActive(!showPerkPopup);
             }
 
-            // Always keep Expedition Shop cleanly sized & consistent (Perk Draft has its own dedicated popup!)
+            // Always keep Expedition Shop cleanly sized & tabbed (ZERO clutter!)
             nextPerkNoticeBar.SetActive(true);
-            shopModalRect.offsetMin = new Vector2(-720f, -365f);
-            shopModalRect.offsetMax = new Vector2(720f, 360f);
-            gadgetShopRect.offsetMin = new Vector2(24f, -278f);
-            gadgetShopRect.offsetMax = new Vector2(-24f, -170f);
-            towerShopRect.offsetMax = new Vector2(-8f, -290f);
-            heroShopRect.offsetMax = new Vector2(-24f, -290f);
+            shopModalRect.offsetMin = new Vector2(-640f, -355f);
+            shopModalRect.offsetMax = new Vector2(640f, 355f);
+            SetShopTab(activeShopTab);
 
             // Update Tactical Gadgets Shop (always purchasable every wave!)
             for (int i = 0; i < shopGadgetCards.Count; i++)
@@ -1681,6 +1826,18 @@ namespace BastionCore.UI
             row.HpText.text = $"{Mathf.CeilToInt(hero.CurrentHealth)}/{Mathf.CeilToInt(hero.MaxHealth)}";
         }
 
+        private void HandleWavePrepChanged(float remaining)
+        {
+            if (prepCountdownPanel == null || prepCountdownText == null) return;
+            bool show = gameManager.CurrentState == GameState.WaveCombat && remaining > 0.01f;
+            prepCountdownPanel.SetActive(show);
+            if (show)
+            {
+                int sec = Mathf.CeilToInt(remaining);
+                prepCountdownText.text = $"WAVE 1 INCOMING IN {sec}s  •  DEPLOY YOUR HEROES!";
+            }
+        }
+
         private void RefreshInspector()
         {
             DefenderBase def = gameManager.SelectedDefender;
@@ -1696,6 +1853,7 @@ namespace BastionCore.UI
 
             bool isHero = def is HeroBase;
             inspectorUpgradeBtn.gameObject.SetActive(isHero);
+            if (inspectorSellBtn != null) inspectorSellBtn.gameObject.SetActive(isHero);
 
             if (def is HeroBase heroDef)
             {
@@ -1711,13 +1869,20 @@ namespace BastionCore.UI
                 IUpgradeable classUpg = gameManager.ClassUpgrades.GetClassUpgrade(heroDef.CardData.HeroType);
                 int deployed = gameManager.CountDeployedOfClass(heroDef.CardData.HeroType);
                 bool canBuy = classUpg.CanUpgrade();
-                inspectorNextSummary.text = heroDef.GetLiveUpgradeBeforeAfter() + "\n<color=#A69CB2>Right-click arena to walk Hero.</color>";
+                string comboLine = !string.IsNullOrEmpty(heroDef.ActiveSynergySummary)
+                    ? $"\n<color=#FF9F5A>COMBO: {heroDef.ActiveSynergySummary}</color>"
+                    : "\n<color=#A69CB2>Combo: Stand near Chroma/Frost/Cleric</color>";
+                inspectorNextSummary.text = heroDef.GetLiveUpgradeBeforeAfter() + comboLine;
                 inspectorUpgradeBtn.interactable = canBuy;
                 inspectorUpgradeLabel.text = classUpg.Level >= classUpg.MaxLevel
                     ? "CLASS MAX LEVEL"
                     : canBuy
                         ? $"UPGRADE ALL ({deployed}x) • {classUpg.GetUpgradeCost()}g"
                         : $"NEED {classUpg.GetUpgradeCost()}g (ALL {deployed}x)";
+                if (inspectorSellLabel != null)
+                {
+                    inspectorSellLabel.text = $"SELL HERO (+{heroDef.GetSellRefund()}g)";
+                }
             }
             else
             {

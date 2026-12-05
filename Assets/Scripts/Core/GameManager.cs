@@ -48,9 +48,13 @@ namespace BastionCore.Core
         private GadgetType? armedGadget;
         private int pickedRelicIndex = -1;
         private bool isPerkWaveAvailable;
+        private float wavePrepCountdown;
+        private int lastCountdownSec;
         private DefenderBase selectedDefender;
 
         public GameState CurrentState => currentState;
+        public bool IsWavePrepActive => wavePrepCountdown > 0f;
+        public float WavePrepRemaining => wavePrepCountdown;
         public float CombatTimeScale => combatTimeScale;
         public MainTower Tower => mainTower;
         public WaveManager Waves => waveManager;
@@ -77,6 +81,7 @@ namespace BastionCore.Core
         public event Action<string> OnBannerMessage;
         public event Action<float> OnSpeedChanged;
         public event Action OnGadgetSelectionChanged;
+        public event Action<float> OnWavePrepChanged;
 
         public void Initialize(
             EconomyManager economy,
@@ -159,7 +164,22 @@ namespace BastionCore.Core
 
             RefreshHeroCards(freeDraw: true);
             SelectDefender(null);
+            audioManager?.EnsureBgmPlaying();
             SetState(GameState.WaveCombat);
+
+            // 4-second preparation countdown so players can inspect cards & deploy initial Heroes!
+            wavePrepCountdown = 4.0f;
+            lastCountdownSec = 4;
+            OnWavePrepChanged?.Invoke(wavePrepCountdown);
+            OnBannerMessage?.Invoke("PREPARE FOR WAVE 1 — DEPLOY HEROES NOW!  [SPACE TO START IMMEDIATELY]");
+        }
+
+        public void SkipWavePrepCountdown()
+        {
+            if (wavePrepCountdown <= 0f) return;
+            wavePrepCountdown = 0f;
+            OnWavePrepChanged?.Invoke(0f);
+            audioManager?.PlayCountdownTick(finalGo: true);
             waveManager.StartNextWave();
         }
 
@@ -355,7 +375,39 @@ namespace BastionCore.Core
             {
                 SelectDefender(null);
             }
+            // Loud unmistakable feedback when a Hero dies!
+            audioManager?.PlayHeroDeath();
+            cameraFeedback?.Shake(0.22f, 0.32f);
+            OnBannerMessage?.Invoke($"HERO FALLEN: {hero.DisplayName.ToUpper()}!  ({activeHeroes.Count}/{MaxActiveHeroes} HEROES LEFT)");
             OnActiveHeroesChanged?.Invoke();
+        }
+
+        /// <summary>
+        /// Sells/dismisses a deployed Hero for 70% of its deployment Gold so players can swap team comps.
+        /// </summary>
+        public bool SellHero(HeroBase hero)
+        {
+            if (hero == null || !activeHeroes.Contains(hero)) return false;
+
+            int refund = hero.GetSellRefund();
+            Vector3 pos = hero.transform.position;
+            string name = hero.DisplayName;
+
+            activeHeroes.Remove(hero);
+            if (selectedDefender == hero)
+            {
+                SelectDefender(null);
+            }
+
+            hero.OnHeroDefeated -= HandleHeroDefeated;
+            Destroy(hero.gameObject);
+
+            economyManager.AddCoins(refund);
+            audioManager?.PlaySellHero();
+            floatingText?.Show(pos + Vector3.up * 0.55f, $"+{refund}g SOLD!", BastionPalette.GoldAccent, 3.2f, 0.95f);
+            OnBannerMessage?.Invoke($"SOLD {name.ToUpper()} FOR +{refund}g");
+            OnActiveHeroesChanged?.Invoke();
+            return true;
         }
 
         /// <summary>
@@ -519,6 +571,24 @@ namespace BastionCore.Core
 
         private void Update()
         {
+            if (currentState == GameState.WaveCombat && wavePrepCountdown > 0f)
+            {
+                wavePrepCountdown -= Time.unscaledDeltaTime;
+                int sec = Mathf.CeilToInt(wavePrepCountdown);
+                if (sec < lastCountdownSec && sec > 0)
+                {
+                    lastCountdownSec = sec;
+                    audioManager?.PlayCountdownTick(finalGo: false);
+                }
+                OnWavePrepChanged?.Invoke(Mathf.Max(0f, wavePrepCountdown));
+                if (wavePrepCountdown <= 0f)
+                {
+                    wavePrepCountdown = 0f;
+                    audioManager?.PlayCountdownTick(finalGo: true);
+                    waveManager.StartNextWave();
+                }
+            }
+
             HandleKeyboardShortcuts();
             UpdatePlacementGhostCursor();
             HandleWorldPointerInput();
@@ -613,6 +683,11 @@ namespace BastionCore.Core
 
             if (currentState == GameState.WaveCombat)
             {
+                if (wavePrepCountdown > 0f && kb.spaceKey.wasPressedThisFrame)
+                {
+                    SkipWavePrepCountdown();
+                    return;
+                }
                 if (kb.digit1Key.wasPressedThisFrame) SelectHeroCard(0);
                 else if (kb.digit2Key.wasPressedThisFrame) SelectHeroCard(1);
                 else if (kb.digit3Key.wasPressedThisFrame) SelectHeroCard(2);

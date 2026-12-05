@@ -32,7 +32,10 @@ namespace BastionCore.Combat
         private float idlePhase;
         private float hitFlashTimer;
         private Vector3 lastPosition;
+        private LineRenderer synergyTether;
+        private float synergyCheckTimer;
 
+        public const float SynergyRadius = 2.65f;
         public HeroCardData CardData => cardData;
         public override string DisplayName => cardData != null ? cardData.CardTitle : GetType().Name;
         public override Color AccentColor => cardData != null ? cardData.ThemeColor : BastionPalette.TowerPrimary;
@@ -41,6 +44,12 @@ namespace BastionCore.Combat
         public bool IsAlive => currentHealth > 0f;
         public bool NeedsHealing => IsAlive && currentHealth < maxHealth - 0.5f;
         public float CollisionRadius => collisionRadius;
+        public bool HasChromaBurnSynergy { get; private set; }
+        public bool HasFrostShatterSynergy { get; private set; }
+        public bool HasBulwarkSynergy { get; private set; }
+        public string ActiveSynergySummary { get; private set; } = "";
+
+        public int GetSellRefund() => cardData != null ? Mathf.Max(15, Mathf.RoundToInt(cardData.CoinCost * 0.70f)) : 30;
 
         public event Action<HeroBase> OnHeroDefeated;
         public event Action<HeroBase> OnHeroHealthChanged;
@@ -126,6 +135,18 @@ namespace BastionCore.Combat
             levelBadge.color = BastionPalette.GoldAccent;
             levelBadge.sortingOrder = 30;
             levelBadge.rectTransform.sizeDelta = new Vector2(2.0f, 0.5f);
+
+            // Subtle glowing Synergy Combo Tether line (visible when paired with a nearby ally!)
+            var tetherGo = new GameObject("SynergyTether");
+            tetherGo.transform.SetParent(transform, false);
+            synergyTether = tetherGo.AddComponent<LineRenderer>();
+            synergyTether.useWorldSpace = true;
+            synergyTether.positionCount = 2;
+            synergyTether.startWidth = 0.055f;
+            synergyTether.endWidth = 0.055f;
+            synergyTether.sortingOrder = 9;
+            synergyTether.material = new Material(Shader.Find("Sprites/Default"));
+            synergyTether.enabled = false;
         }
 
         /// <summary>
@@ -169,6 +190,7 @@ namespace BastionCore.Combat
         public virtual void TakeDamage(float amount)
         {
             if (!IsAlive || amount <= 0f) return;
+            if (HasBulwarkSynergy) amount = Mathf.Max(1f, amount * 0.85f);
 
             currentHealth = Mathf.Max(0f, currentHealth - amount);
             hitFlashTimer = 0.12f;
@@ -200,6 +222,7 @@ namespace BastionCore.Combat
             }
 
             UpdateMovement(dt);
+            UpdateSynergyCombos(dt);
 
             float moved = Vector3.Distance(transform.position, lastPosition);
             bool isWalking = moved > 0.002f;
@@ -361,6 +384,107 @@ namespace BastionCore.Combat
             hpBarRoot.SetActive(ratio > 0f);
             hpBarFill.localScale = new Vector3(ratio, 1f, 1f);
         }
+
+        /// <summary>
+        /// Proximity Hero Synergy Combo System:
+        /// - Chroma Infusion (Chroma Painter + nearby Attacker): +20% DMG & attacks inflict BURN DoT!
+        /// - Frost Shatter (Frost Knight + Ranger/Clairvoyant/Chroma): +25% bonus DMG vs Slowed foes!
+        /// - Bastion Bulwark (Bastion Vanguard + Cleric/Artisan): +15% bonus Armor!
+        /// </summary>
+        protected void UpdateSynergyCombos(float dt)
+        {
+            synergyCheckTimer -= dt;
+            if (synergyCheckTimer > 0f) return;
+            synergyCheckTimer = 0.20f;
+
+            HasChromaBurnSynergy = false;
+            HasFrostShatterSynergy = false;
+            HasBulwarkSynergy = false;
+            ActiveSynergySummary = "";
+
+            if (waveManager == null || cardData == null)
+            {
+                if (synergyTether != null) synergyTether.enabled = false;
+                return;
+            }
+
+            var allies = waveManager.GetActiveHeroes();
+            HeroBase tetherPartner = null;
+            Color tetherColor = BastionPalette.GoldAccent;
+            HeroClassType myType = cardData.HeroType;
+            bool iAmAttacker = myType != HeroClassType.Healer && myType != HeroClassType.Engineer;
+
+            for (int i = 0; i < allies.Count; i++)
+            {
+                HeroBase ally = allies[i];
+                if (ally == null || ally == this || !ally.IsAlive || ally.CardData == null) continue;
+                if (Vector2.Distance(transform.position, ally.transform.position) > SynergyRadius) continue;
+
+                HeroClassType allyType = ally.CardData.HeroType;
+
+                // 1. Chroma Infusion: Chroma Painter paired with any Attacker
+                if ((myType == HeroClassType.Mage && allyType != HeroClassType.Healer && allyType != HeroClassType.Engineer && allyType != HeroClassType.Mage)
+                    || (iAmAttacker && myType != HeroClassType.Mage && allyType == HeroClassType.Mage))
+                {
+                    HasChromaBurnSynergy = true;
+                    tetherPartner = ally;
+                    tetherColor = BastionPalette.HeroMage;
+                }
+
+                // 2. Frost Shatter: Frost Knight paired with Ranger / Clairvoyant / Chroma Painter
+                if ((myType == HeroClassType.Frost && (allyType == HeroClassType.Archer || allyType == HeroClassType.Lightning || allyType == HeroClassType.Mage))
+                    || ((myType == HeroClassType.Archer || myType == HeroClassType.Lightning || myType == HeroClassType.Mage) && allyType == HeroClassType.Frost))
+                {
+                    HasFrostShatterSynergy = true;
+                    if (tetherPartner == null) { tetherPartner = ally; tetherColor = BastionPalette.HeroFrost; }
+                }
+
+                // 3. Bastion Bulwark: Vanguard paired with Cleric or Artisan
+                if (myType == HeroClassType.Paladin && (allyType == HeroClassType.Healer || allyType == HeroClassType.Engineer))
+                {
+                    HasBulwarkSynergy = true;
+                    if (tetherPartner == null) { tetherPartner = ally; tetherColor = BastionPalette.SuccessGreen; }
+                }
+            }
+
+            if (HasChromaBurnSynergy) ActiveSynergySummary = "CHROMA BURN (+20% DMG + Burn)";
+            else if (HasFrostShatterSynergy) ActiveSynergySummary = "FROST SHATTER (+25% vs Slow)";
+            else if (HasBulwarkSynergy) ActiveSynergySummary = "BASTION BULWARK (+15% Armor)";
+
+            if (synergyTether != null)
+            {
+                if (tetherPartner != null)
+                {
+                    synergyTether.enabled = true;
+                    synergyTether.SetPosition(0, transform.position);
+                    synergyTether.SetPosition(1, tetherPartner.transform.position);
+                    Color c = BastionPalette.WithAlpha(tetherColor, 0.52f);
+                    synergyTether.startColor = c;
+                    synergyTether.endColor = c;
+                }
+                else
+                {
+                    synergyTether.enabled = false;
+                }
+            }
+        }
+
+        protected float GetSynergyDamage(float baseDmg) => HasChromaBurnSynergy ? baseDmg * 1.20f : baseDmg;
+        protected float GetSynergyBurnDps() => HasChromaBurnSynergy ? Mathf.Max(8f, damage * 0.45f) : 0f;
+        protected float GetSynergyBurnDuration() => HasChromaBurnSynergy ? 2.5f : 0f;
+        protected float GetSynergyShatterMult() => HasFrostShatterSynergy ? 1.25f : 1f;
+
+        protected void ApplyDirectSynergyHit(EnemyBase enemy, float baseDmg)
+        {
+            if (enemy == null || !enemy.IsAlive) return;
+            float dmg = GetSynergyDamage(baseDmg);
+            if (HasFrostShatterSynergy && enemy.IsSlowed) dmg *= 1.25f;
+            enemy.TakeDamage(Mathf.Round(dmg));
+            if (HasChromaBurnSynergy && enemy.IsAlive)
+            {
+                enemy.ApplyBurn(GetSynergyBurnDps(), GetSynergyBurnDuration());
+            }
+        }
     }
 
     public class ArcherHero : HeroBase
@@ -380,7 +504,8 @@ namespace BastionCore.Combat
             GameObject proj = poolManager.Spawn(Projectile.PoolKey, spawnPos, Quaternion.identity);
             proj.GetComponent<Projectile>().Launch(
                 poolManager, waveManager, audioManager, target,
-                damage, 15.5f, ProjectileKind.ArcherArrow);
+                GetSynergyDamage(damage), 15.5f, ProjectileKind.ArcherArrow,
+                0f, 1f, 0f, GetSynergyBurnDps(), GetSynergyBurnDuration(), GetSynergyShatterMult());
             audioManager?.PlayArcherShot();
         }
     }
@@ -404,7 +529,8 @@ namespace BastionCore.Combat
             GameObject proj = poolManager.Spawn(Projectile.PoolKey, spawnPos, Quaternion.identity);
             proj.GetComponent<Projectile>().Launch(
                 poolManager, waveManager, audioManager, target,
-                damage, 8.8f, ProjectileKind.MageOrb, splashRadius);
+                GetSynergyDamage(damage), 8.8f, ProjectileKind.MageOrb, splashRadius,
+                1f, 0f, GetSynergyBurnDps(), GetSynergyBurnDuration(), GetSynergyShatterMult());
         }
 
         protected override void ApplyUpgradeBonuses()
@@ -450,7 +576,7 @@ namespace BastionCore.Combat
             {
                 if (chained[i] != null && chained[i].IsAlive)
                 {
-                    chained[i].TakeDamage(Mathf.Round(damage * mult));
+                    ApplyDirectSynergyHit(chained[i], damage * mult);
                 }
                 mult *= 0.80f;
             }
@@ -534,8 +660,8 @@ namespace BastionCore.Combat
 
             for (int i = 0; i < hits.Count; i++)
             {
-                hits[i].TakeDamage(damage);
-                hits[i].ApplySlow(slowFactor, slowDuration);
+                ApplyDirectSynergyHit(hits[i], damage);
+                if (hits[i].IsAlive) hits[i].ApplySlow(slowFactor, slowDuration);
             }
 
             if (poolManager != null && poolManager.HasPool(MeleeSlashEffect.PoolKey))
@@ -605,7 +731,7 @@ namespace BastionCore.Combat
             for (int i = 0; i < hits.Count; i++)
             {
                 EnemyBase hit = hits[i];
-                hit.TakeDamage(damage);
+                ApplyDirectSynergyHit(hit, damage);
                 // Knock non-boss monsters back slightly to protect backline
                 if (!(hit is BossEnemy) && hit.IsAlive)
                 {
