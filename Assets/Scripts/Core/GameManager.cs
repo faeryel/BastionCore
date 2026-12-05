@@ -603,6 +603,14 @@ namespace BastionCore.Core
                 return;
             }
 
+            if (currentState == GameState.UpgradePhase && isPerkWaveAvailable && !HasPickedRelic)
+            {
+                if (kb.digit1Key.wasPressedThisFrame) PickPostWaveCard(0);
+                else if (kb.digit2Key.wasPressedThisFrame) PickPostWaveCard(1);
+                else if (kb.digit3Key.wasPressedThisFrame) PickPostWaveCard(2);
+                return;
+            }
+
             if (currentState == GameState.WaveCombat)
             {
                 if (kb.digit1Key.wasPressedThisFrame) SelectHeroCard(0);

@@ -69,12 +69,13 @@ namespace BastionCore.UI
         private RectTransform heroShopRect;
         private TextMeshProUGUI shopHeaderTitle;
         private TextMeshProUGUI shopCoinsText;
-        private GameObject relicAreaRoot;
+        private GameObject perkDraftPopupModal;
+        private TextMeshProUGUI perkPopupHeaderText;
+        private TextMeshProUGUI perkPopupSubtitleText;
         private GameObject nextPerkNoticeBar;
         private TextMeshProUGUI nextPerkNoticeText;
         private readonly List<Image> perkMilestoneDots = new List<Image>();
         private readonly List<TextMeshProUGUI> perkMilestoneDotLabels = new List<TextMeshProUGUI>();
-        private TextMeshProUGUI relicPromptText;
         private readonly List<RelicCardUI> relicCardUIs = new List<RelicCardUI>();
         private readonly List<ShopGadgetCardUI> shopGadgetCards = new List<ShopGadgetCardUI>();
         private readonly Dictionary<TowerStatType, Button> towerStatButtons = new Dictionary<TowerStatType, Button>();
@@ -140,6 +141,8 @@ namespace BastionCore.UI
             public GameObject Root;
             public Image BgImage;
             public Image AccentBar;
+            public Image EmblemDiamond;
+            public Image CtaBg;
             public TextMeshProUGUI Category;
             public TextMeshProUGUI Title;
             public TextMeshProUGUI Desc;
@@ -203,6 +206,7 @@ namespace BastionCore.UI
             BuildBanner();
             BuildCombatHeroBar();
             BuildPostWaveShopModal();
+            BuildPerkDraftPopupModal();
             BuildSquadRosterPanel();
             BuildInspectorPanel();
             BuildTitleScreen();
@@ -547,51 +551,7 @@ namespace BastionCore.UI
             shopCoinsText = UIHelper.CreateText(shopModalRect, "ShopCoins", "GOLD: 150g", 26f, BastionPalette.PersonaWhite, TextAlignmentOptions.Right, FontStyles.Bold);
             SetAnchored(shopCoinsText.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-28f, -34f), new Vector2(280f, 36f), new Vector2(1f, 0.5f));
 
-            // SECTION 1A: 3 RANDOM PERK CARDS (ONLY EVERY 5 WAVES: Wave 5, 10, 15...)
-            var relicArea = UIHelper.CreatePanel(shopModalRect, "RelicDraftArea", BastionPalette.WithAlpha(BastionPalette.ArenaFloor, 0.88f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(24f, -328f), new Vector2(-24f, -66f));
-            relicAreaRoot = relicArea.gameObject;
-
-            relicPromptText = UIHelper.CreateText(relicArea, "RelicPrompt", "WAVE 5 MILESTONE  —  CHOOSE 1 OF 3 RANDOM EXPEDITION PERKS (FREE)", 17f, BastionPalette.TowerSecondary, TextAlignmentOptions.Left, FontStyles.Bold);
-            SetAnchored(relicPromptText.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(16f, -20f), new Vector2(-32f, 26f), new Vector2(0f, 0.5f));
-
-            for (int i = 0; i < 3; i++)
-            {
-                int idx = i;
-                var cardRt = UIHelper.CreatePanel(relicArea, $"RelicCard_{i}", BastionPalette.PanelCardBg, new Vector2(i / 3f, 0f), new Vector2((i + 1) / 3f, 0.84f), new Vector2(12f, 14f), new Vector2(-12f, -4f));
-                Outline border = UIHelper.AddBorder(cardRt.gameObject, BastionPalette.GoldDark, 2f);
-                var btn = cardRt.gameObject.AddComponent<Button>();
-                btn.onClick.AddListener(() => gameManager.PickPostWaveCard(idx));
-
-                var accentBar = UIHelper.CreatePanel(cardRt, "Accent", BastionPalette.GoldAccent, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(4f, -10f), new Vector2(-4f, -3f), ornateFrame: false).GetComponent<Image>();
-
-                var cat = UIHelper.CreateText(cardRt, "Category", "TOWER RELIC", 13f, BastionPalette.GoldAccent, TextAlignmentOptions.Center, FontStyles.Bold);
-                SetAnchored(cat.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -28f), new Vector2(-24f, 20f), new Vector2(0.5f, 0.5f));
-
-                var title = UIHelper.CreateText(cardRt, "Title", "Gilded Caliber", 22f, BastionPalette.TextPrimary, TextAlignmentOptions.Center, FontStyles.Bold);
-                SetAnchored(title.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -58f), new Vector2(-24f, 30f), new Vector2(0.5f, 0.5f));
-
-                var desc = UIHelper.CreateText(cardRt, "Desc", "Main Monolith gains +22% DMG.", 15f, BastionPalette.TextMuted, TextAlignmentOptions.Center);
-                desc.textWrappingMode = TextWrappingModes.Normal;
-                SetAnchored(desc.rectTransform, new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), new Vector2(0f, -6f), new Vector2(-34f, 68f), new Vector2(0.5f, 0.5f));
-
-                var actionLbl = UIHelper.CreateText(cardRt, "Action", "[ CLICK TO CLAIM ]", 15f, BastionPalette.SuccessGreen, TextAlignmentOptions.Center, FontStyles.Bold);
-                SetAnchored(actionLbl.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 20f), new Vector2(-24f, 24f), new Vector2(0.5f, 0.5f));
-
-                relicCardUIs.Add(new RelicCardUI
-                {
-                    Root = cardRt.gameObject,
-                    BgImage = cardRt.GetComponent<Image>(),
-                    AccentBar = accentBar,
-                    Category = cat,
-                    Title = title,
-                    Desc = desc,
-                    ActionLabel = actionLbl,
-                    Button = btn,
-                    Border = border
-                });
-            }
-
-            // SECTION 1B: Compact 5-Wave Perk Milestone Bar (shown on Waves 1–4, 6–9... with ZERO dead space!)
+            // Compact 5-Wave Perk Milestone Bar (always visible at top of Expedition Camp & Shop)
             var noticeRt = UIHelper.CreatePanel(shopModalRect, "NextPerkNoticeBar", BastionPalette.WithAlpha(BastionPalette.ArenaFloor, 0.88f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(24f, -158f), new Vector2(-24f, -66f));
             nextPerkNoticeBar = noticeRt.gameObject;
 
@@ -763,6 +723,116 @@ namespace BastionCore.UI
             });
 
             postWaveShopModal.SetActive(false);
+        }
+
+        /// <summary>
+        /// Dedicated Every-5-Waves Perk Draft Popup Modal (Hades II / Slay the Spire Tarot Card Style):
+        /// Pops up automatically after Wave 5, 10, 15... with 3 large vertical Relic Cards.
+        /// Claiming 1 card (by click or [1][2][3]) immediately closes the popup and opens the Post-Wave Shop!
+        /// </summary>
+        private void BuildPerkDraftPopupModal()
+        {
+            perkDraftPopupModal = UIHelper.CreatePanel(
+                hudRoot.transform, "PerkDraftPopupScrim", BastionPalette.WithAlpha(BastionPalette.ScrimDark, 0.88f),
+                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, ornateFrame: false).gameObject;
+
+            // Optional Gilded Art Deco Crest crowning the popup
+            Sprite crestSprite = UIHelper.GetTitleCrest();
+            if (crestSprite != null)
+            {
+                var crestGo = new GameObject("PerkPopupCrest", typeof(RectTransform), typeof(Image));
+                crestGo.transform.SetParent(perkDraftPopupModal.transform, false);
+                var crestImg = crestGo.GetComponent<Image>();
+                crestImg.sprite = crestSprite;
+                crestImg.preserveAspect = true;
+                crestImg.raycastTarget = false;
+                SetAnchored(crestImg.rectTransform, new Vector2(0.5f, 0.875f), new Vector2(0.5f, 0.875f), Vector2.zero, new Vector2(560f, 82f), new Vector2(0.5f, 0.5f));
+            }
+
+            perkPopupHeaderText = UIHelper.CreateText(
+                perkDraftPopupModal.transform, "PerkPopupHeader",
+                "WAVE 5 MILESTONE  —  CHOOSE AN EXPEDITION PERK",
+                36f, BastionPalette.GoldAccent, TextAlignmentOptions.Center, FontStyles.Bold);
+            SetAnchored(perkPopupHeaderText.rectTransform, new Vector2(0.5f, 0.80f), new Vector2(0.5f, 0.80f), Vector2.zero, new Vector2(1200f, 52f), new Vector2(0.5f, 0.5f));
+            UIHelper.AddHardShadow(perkPopupHeaderText.gameObject, BastionPalette.OutlineDark, 2f, -2f);
+
+            perkPopupSubtitleText = UIHelper.CreateText(
+                perkDraftPopupModal.transform, "PerkPopupSubtitle",
+                "SELECT 1 OF 3 RANDOM RELIC CARDS (FREE)  •  CLICK A CARD OR PRESS [1] [2] [3]",
+                17f, BastionPalette.TextMuted, TextAlignmentOptions.Center, FontStyles.Bold);
+            SetAnchored(perkPopupSubtitleText.rectTransform, new Vector2(0.5f, 0.745f), new Vector2(0.5f, 0.745f), Vector2.zero, new Vector2(1050f, 28f), new Vector2(0.5f, 0.5f));
+
+            // 3 Large Vertical Art Deco Relic Cards side-by-side
+            float[] cardXOffsets = { -380f, 0f, 380f };
+            for (int i = 0; i < 3; i++)
+            {
+                int idx = i;
+                var cardRt = UIHelper.CreatePanel(
+                    perkDraftPopupModal.transform, $"PerkPopupCard_{i}", BastionPalette.PanelBg,
+                    new Vector2(0.5f, 0.43f), new Vector2(0.5f, 0.43f),
+                    new Vector2(cardXOffsets[i] - 170f, -220f), new Vector2(cardXOffsets[i] + 170f, 220f), ornateFrame: true);
+
+                Outline border = UIHelper.AddBorder(cardRt.gameObject, BastionPalette.GoldAccent, 1.8f);
+                var btn = cardRt.gameObject.AddComponent<Button>();
+                var snap = cardRt.gameObject.AddComponent<PersonaButtonSnap>();
+                snap.HoverScale = 1.045f;
+                snap.HoverTiltZ = 0f;
+                btn.onClick.AddListener(() => gameManager.PickPostWaveCard(idx));
+
+                // Top glowing accent bar
+                var accentBar = UIHelper.CreatePanel(cardRt, "AccentBar", BastionPalette.GoldAccent, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(8f, -14f), new Vector2(-8f, -6f), ornateFrame: false).GetComponent<Image>();
+
+                // Hotkey badge [1] [2] [3]
+                var hkBg = UIHelper.CreatePanel(cardRt, "HotkeyBadge", BastionPalette.OutlineDark, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(18f, -54f), new Vector2(54f, -22f), ornateFrame: false);
+                UIHelper.AddBorder(hkBg.gameObject, BastionPalette.GoldDark, 1.2f);
+                var hkTxt = UIHelper.CreateText(hkBg, "Hk", $"{i + 1}", 16f, BastionPalette.GoldAccent, TextAlignmentOptions.Center, FontStyles.Bold);
+                UIHelper.StretchFull(hkTxt.rectTransform);
+
+                // Category tag
+                var cat = UIHelper.CreateText(cardRt, "Category", "TOWER RELIC", 14.5f, BastionPalette.GoldAccent, TextAlignmentOptions.Center, FontStyles.Bold);
+                SetAnchored(cat.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -40f), new Vector2(-40f, 24f), new Vector2(0.5f, 0.5f));
+
+                // Decorative Art Deco Arcane Diamond Emblem
+                var emblemOuter = UIHelper.CreatePanel(cardRt, "EmblemOuter", BastionPalette.WithAlpha(BastionPalette.ArenaFloor, 0.95f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(-34f, -146f), new Vector2(34f, -78f), ornateFrame: false);
+                emblemOuter.localRotation = Quaternion.Euler(0f, 0f, 45f);
+                UIHelper.AddBorder(emblemOuter.gameObject, BastionPalette.GoldAccent, 2f);
+
+                var emblemInner = UIHelper.CreatePanel(emblemOuter, "EmblemInner", BastionPalette.GoldAccent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-18f, -18f), new Vector2(18f, 18f), ornateFrame: false).GetComponent<Image>();
+
+                // Card Title
+                var title = UIHelper.CreateText(cardRt, "Title", "Gilded Caliber", 26f, BastionPalette.TextPrimary, TextAlignmentOptions.Center, FontStyles.Bold);
+                SetAnchored(title.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -196f), new Vector2(-32f, 36f), new Vector2(0.5f, 0.5f));
+
+                // Subtle gold divider rule
+                UIHelper.CreatePanel(cardRt, "Divider", BastionPalette.WithAlpha(BastionPalette.GoldAccent, 0.55f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(-95f, -222f), new Vector2(95f, -220f), ornateFrame: false);
+
+                // Description
+                var desc = UIHelper.CreateText(cardRt, "Desc", "Main Monolith gains +22% DMG.", 17.5f, BastionPalette.TextPrimary, TextAlignmentOptions.Center);
+                desc.textWrappingMode = TextWrappingModes.Normal;
+                SetAnchored(desc.rectTransform, new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), new Vector2(0f, -58f), new Vector2(-44f, 112f), new Vector2(0.5f, 0.5f));
+
+                // Bottom Gilded Claim CTA Bar
+                var ctaBgRt = UIHelper.CreatePanel(cardRt, "ClaimCtaBg", BastionPalette.GoldAccent, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(22f, 20f), new Vector2(-22f, 66f), ornateFrame: true);
+                var actionLbl = UIHelper.CreateText(ctaBgRt, "Action", "CLAIM PERK", 17f, BastionPalette.OutlineDark, TextAlignmentOptions.Center, FontStyles.Bold);
+                UIHelper.StretchFull(actionLbl.rectTransform);
+
+                relicCardUIs.Add(new RelicCardUI
+                {
+                    Root = cardRt.gameObject,
+                    BgImage = cardRt.GetComponent<Image>(),
+                    AccentBar = accentBar,
+                    EmblemDiamond = emblemInner,
+                    CtaBg = ctaBgRt.GetComponent<Image>(),
+                    Category = cat,
+                    Title = title,
+                    Desc = desc,
+                    ActionLabel = actionLbl,
+                    Button = btn,
+                    Border = border
+                });
+            }
+
+            perkDraftPopupModal.SetActive(false);
         }
 
         /// <summary>
@@ -1160,7 +1230,10 @@ namespace BastionCore.UI
             combatHeroBar.SetActive(state == GameState.WaveCombat);
             if (combatGadgetBar != null) combatGadgetBar.SetActive(state == GameState.WaveCombat);
             if (squadRosterPanel != null) squadRosterPanel.SetActive(state == GameState.WaveCombat);
-            postWaveShopModal.SetActive(state == GameState.UpgradePhase);
+
+            bool showPerkPopup = state == GameState.UpgradePhase && gameManager.IsPerkWaveAvailable && !gameManager.HasPickedRelic;
+            if (perkDraftPopupModal != null) perkDraftPopupModal.SetActive(showPerkPopup);
+            postWaveShopModal.SetActive(state == GameState.UpgradePhase && !showPerkPopup);
 
             if (state == GameState.Title)
             {
@@ -1394,28 +1467,23 @@ namespace BastionCore.UI
             shopCoinsText.text = $"GOLD: {gameManager.Economy.Coins}g";
 
             bool perkAvailable = gameManager.IsPerkWaveAvailable;
-            relicAreaRoot.SetActive(perkAvailable);
-            nextPerkNoticeBar.SetActive(!perkAvailable);
+            bool picked = gameManager.HasPickedRelic;
+            bool showPerkPopup = gameManager.CurrentState == GameState.UpgradePhase && perkAvailable && !picked;
 
-            // Dynamic Layout: accommodates Perk Draft (every 5 waves) + Gadgets Shop (every wave) + Monolith/Class Shops with ZERO dead space!
-            if (perkAvailable)
+            if (perkDraftPopupModal != null) perkDraftPopupModal.SetActive(showPerkPopup);
+            if (gameManager.CurrentState == GameState.UpgradePhase)
             {
-                shopModalRect.offsetMin = new Vector2(-720f, -450f);
-                shopModalRect.offsetMax = new Vector2(720f, 445f);
-                gadgetShopRect.offsetMin = new Vector2(24f, -448f);
-                gadgetShopRect.offsetMax = new Vector2(-24f, -340f);
-                towerShopRect.offsetMax = new Vector2(-8f, -460f);
-                heroShopRect.offsetMax = new Vector2(-24f, -460f);
+                postWaveShopModal.SetActive(!showPerkPopup);
             }
-            else
-            {
-                shopModalRect.offsetMin = new Vector2(-720f, -365f);
-                shopModalRect.offsetMax = new Vector2(720f, 360f);
-                gadgetShopRect.offsetMin = new Vector2(24f, -278f);
-                gadgetShopRect.offsetMax = new Vector2(-24f, -170f);
-                towerShopRect.offsetMax = new Vector2(-8f, -290f);
-                heroShopRect.offsetMax = new Vector2(-24f, -290f);
-            }
+
+            // Always keep Expedition Shop cleanly sized & consistent (Perk Draft has its own dedicated popup!)
+            nextPerkNoticeBar.SetActive(true);
+            shopModalRect.offsetMin = new Vector2(-720f, -365f);
+            shopModalRect.offsetMax = new Vector2(720f, 360f);
+            gadgetShopRect.offsetMin = new Vector2(24f, -278f);
+            gadgetShopRect.offsetMax = new Vector2(-24f, -170f);
+            towerShopRect.offsetMax = new Vector2(-8f, -290f);
+            heroShopRect.offsetMax = new Vector2(-24f, -290f);
 
             // Update Tactical Gadgets Shop (always purchasable every wave!)
             for (int i = 0; i < shopGadgetCards.Count; i++)
@@ -1440,38 +1508,46 @@ namespace BastionCore.UI
             int wavesUntilPerk = nextPerkWave - clearedWave;
             int stepInCycle = clearedWave % GameManager.PerkWaveInterval;
 
-            if (!perkAvailable)
+            if (perkAvailable && picked)
+            {
+                string claimedTitle = (gameManager.PickedRelicIndex >= 0 && gameManager.PickedRelicIndex < gameManager.CurrentPostWaveCards.Count)
+                    ? gameManager.CurrentPostWaveCards[gameManager.PickedRelicIndex].Title.ToUpper()
+                    : "EXPEDITION PERK";
+                nextPerkNoticeText.text =
+                    $"<color=#38D39F>WAVE {clearedWave} PERK CLAIMED: {claimedTitle}!</color>\n" +
+                    $"<size=14><color=#B6B0A4>NEXT PERK POPUP AT WAVE {nextPerkWave}  •  STOCK GADGETS & UPGRADE MONOLITH / CLASSES BELOW</color></size>";
+            }
+            else
             {
                 nextPerkNoticeText.text =
-                    $"NEXT RANDOM PERK DRAFT IN {wavesUntilPerk} WAVE{(wavesUntilPerk == 1 ? "" : "S")} (WAVE {nextPerkWave})\n" +
+                    $"NEXT RANDOM PERK POPUP IN {wavesUntilPerk} WAVE{(wavesUntilPerk == 1 ? "" : "S")} (WAVE {nextPerkWave})\n" +
                     $"<size=14><color=#B6B0A4>SURVIVING HEROES HEALED +20%  •  STOCK GADGETS & UPGRADE MONOLITH / CLASSES BELOW</color></size>";
+            }
 
-                for (int d = 0; d < perkMilestoneDots.Count; d++)
+            for (int d = 0; d < perkMilestoneDots.Count; d++)
+            {
+                bool filled = perkAvailable ? true : (d < stepInCycle);
+                perkMilestoneDots[d].color = filled
+                    ? BastionPalette.GoldAccent
+                    : (d == perkMilestoneDots.Count - 1 ? BastionPalette.WithAlpha(BastionPalette.TowerPrimary, 0.35f) : BastionPalette.PanelCardBg);
+                if (d < perkMilestoneDotLabels.Count)
                 {
-                    bool filled = d < stepInCycle;
-                    perkMilestoneDots[d].color = filled
-                        ? BastionPalette.GoldAccent
-                        : (d == perkMilestoneDots.Count - 1 ? BastionPalette.WithAlpha(BastionPalette.TowerPrimary, 0.35f) : BastionPalette.PanelCardBg);
-                    if (d < perkMilestoneDotLabels.Count)
-                    {
-                        perkMilestoneDotLabels[d].text = d == perkMilestoneDots.Count - 1 ? $"W{nextPerkWave}" : $"{d + 1}";
-                        perkMilestoneDotLabels[d].color = filled ? BastionPalette.OutlineDark : BastionPalette.TextPrimary;
-                    }
+                    perkMilestoneDotLabels[d].text = d == perkMilestoneDots.Count - 1 ? $"W{(perkAvailable ? clearedWave : nextPerkWave)}" : $"{d + 1}";
+                    perkMilestoneDotLabels[d].color = filled ? BastionPalette.OutlineDark : BastionPalette.TextPrimary;
                 }
             }
 
-            bool picked = gameManager.HasPickedRelic;
-            relicPromptText.text = picked
-                ? "PERK CLAIMED! SPEND GOLD BELOW OR BEGIN THE NEXT WAVE"
-                : $"WAVE {clearedWave} MILESTONE  —  CHOOSE 1 OF 3 RANDOM EXPEDITION PERKS (FREE)";
-            relicPromptText.color = picked ? BastionPalette.SuccessGreen : BastionPalette.GoldAccent;
+            // Update Dedicated 3-Card Perk Draft Popup (shown automatically every 5 waves!)
+            if (perkPopupHeaderText != null)
+            {
+                perkPopupHeaderText.text = $"WAVE {clearedWave} MILESTONE  —  CHOOSE AN EXPEDITION PERK";
+            }
 
-            // 1. Update 3 Random Perk Cards (when Wave % 5 == 0)
             var draft = gameManager.CurrentPostWaveCards;
             for (int i = 0; i < relicCardUIs.Count; i++)
             {
                 RelicCardUI ui = relicCardUIs[i];
-                if (!perkAvailable || i >= draft.Count)
+                if (!showPerkPopup || i >= draft.Count)
                 {
                     ui.Root.SetActive(false);
                     continue;
@@ -1479,36 +1555,19 @@ namespace BastionCore.UI
 
                 ui.Root.SetActive(true);
                 UpgradeCardData data = draft[i];
-                bool isThisPicked = gameManager.PickedRelicIndex == i;
 
                 ui.AccentBar.color = data.AccentColor;
+                if (ui.EmblemDiamond != null) ui.EmblemDiamond.color = data.AccentColor;
                 ui.Category.text = data.CategoryTag;
                 ui.Category.color = data.AccentColor;
                 ui.Title.text = data.Title;
                 ui.Desc.text = data.Description;
-                ui.Button.interactable = !picked;
-
-                if (isThisPicked)
-                {
-                    ui.ActionLabel.text = "PERK CLAIMED";
-                    ui.ActionLabel.color = BastionPalette.SuccessGreen;
-                    ui.BgImage.color = BastionPalette.ArenaStoneLight;
-                    ui.Border.effectColor = BastionPalette.SuccessGreen;
-                }
-                else if (picked)
-                {
-                    ui.ActionLabel.text = "—";
-                    ui.ActionLabel.color = BastionPalette.TextMuted;
-                    ui.BgImage.color = BastionPalette.WithAlpha(BastionPalette.ArenaFloor, 0.7f);
-                    ui.Border.effectColor = BastionPalette.OutlineDark;
-                }
-                else
-                {
-                    ui.ActionLabel.text = "[ CLICK TO CHOOSE ]";
-                    ui.ActionLabel.color = BastionPalette.GoldAccent;
-                    ui.BgImage.color = BastionPalette.PanelCardBg;
-                    ui.Border.effectColor = data.AccentColor;
-                }
+                ui.Button.interactable = true;
+                ui.ActionLabel.text = $"CLAIM PERK [{i + 1}]";
+                ui.ActionLabel.color = BastionPalette.OutlineDark;
+                if (ui.CtaBg != null) ui.CtaBg.color = data.AccentColor;
+                ui.BgImage.color = BastionPalette.PanelBg;
+                ui.Border.effectColor = data.AccentColor;
             }
 
             // 2. Update Main Monolith 4-Stat Shop Buttons (with exact Before -> After preview!)
