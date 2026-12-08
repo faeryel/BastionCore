@@ -5,9 +5,7 @@ using UnityEngine;
 
 namespace BastionCore.Strategies
 {
-    /// <summary>
-    /// Strategy Pattern Concrete Class: Selects the closest living enemy within attack range.
-    /// </summary>
+    // Strategy Pattern Concrete Class: Selects the closest living enemy within attack range.
     public sealed class ClosestTargetStrategy : ITargetingStrategy
     {
         public string StrategyName => "Closest";
@@ -34,9 +32,7 @@ namespace BastionCore.Strategies
         }
     }
 
-    /// <summary>
-    /// Strategy Pattern Concrete Class: Prioritizes the enemy with the highest current HP (ideal for Boss/Tank).
-    /// </summary>
+    // Strategy Pattern Concrete Class: Prioritizes the enemy with the highest current HP (ideal for Boss/Tank).
     public sealed class StrongestTargetStrategy : ITargetingStrategy
     {
         public string StrategyName => "Strongest";
@@ -64,9 +60,7 @@ namespace BastionCore.Strategies
         }
     }
 
-    /// <summary>
-    /// Strategy Pattern Concrete Class: Prioritizes the enemy with the lowest current HP to finish kills quickly.
-    /// </summary>
+    // Strategy Pattern Concrete Class: Prioritizes the enemy with the lowest current HP to finish kills quickly.
     public sealed class LowestHpTargetStrategy : ITargetingStrategy
     {
         public string StrategyName => "Lowest HP";

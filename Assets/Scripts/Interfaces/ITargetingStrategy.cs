@@ -4,10 +4,7 @@ using UnityEngine;
 
 namespace BastionCore.Interfaces
 {
-    /// <summary>
-    /// OOP Strategy Pattern Interface: Allows defenders (MainTower and Heroes)
-    /// to dynamically swap targeting algorithms at runtime.
-    /// </summary>
+    // OOP Strategy Pattern Interface: Allows defenders (MainTower and Heroes) to dynamically swap targeting algorithms at runtime.
     public interface ITargetingStrategy
     {
         string StrategyName { get; }

@@ -4,11 +4,7 @@ using UnityEngine;
 
 namespace BastionCore.Core
 {
-    /// <summary>
-    /// Data Structure Implementation: Dictionary&lt;string, Queue&lt;GameObject&gt;&gt;
-    /// Generic Object Pool that recycles enemies, projectiles, and visual effects
-    /// in O(1) time to prevent Garbage Collection stutter in WebGL builds.
-    /// </summary>
+    // Data Structure Implementation:
     public class ObjectPoolManager : MonoBehaviour
     {
         private readonly Dictionary<string, Queue<GameObject>> pools = new Dictionary<string, Queue<GameObject>>();
@@ -23,9 +19,7 @@ namespace BastionCore.Core
             poolRoot.SetParent(transform, false);
         }
 
-        /// <summary>
-        /// Registers a factory method for a pool key and pre-warms instances into its Queue.
-        /// </summary>
+        // Registers a factory method for a pool key and pre-warms instances into its Queue.
         public void RegisterPool(string key, Func<GameObject> factory, int prewarmCount = 0)
         {
             if (!pools.ContainsKey(key))
@@ -47,9 +41,7 @@ namespace BastionCore.Core
 
         public bool HasPool(string key) => pools.ContainsKey(key);
 
-        /// <summary>
-        /// Dequeues an inactive instance in O(1), or creates one if the Queue is empty.
-        /// </summary>
+        // Dequeues an inactive instance in O(1), or creates one if the Queue is empty.
         public GameObject Spawn(string key, Vector3 position, Quaternion rotation)
         {
             if (!pools.TryGetValue(key, out Queue<GameObject> queue))
@@ -75,9 +67,7 @@ namespace BastionCore.Core
             return obj;
         }
 
-        /// <summary>
-        /// Returns an instance back to its pool Queue in O(1) time.
-        /// </summary>
+        // Returns an instance back to its pool Queue in O(1) time.
         public void Despawn(string key, GameObject instance)
         {
             if (instance == null) return;

@@ -1,8 +1,6 @@
 namespace BastionCore.Core
 {
-    /// <summary>
-    /// Single state machine enum governing the entire game flow and UI shell.
-    /// </summary>
+    // Single state machine enum governing the entire game flow and UI shell.
     public enum GameState
     {
         Title,

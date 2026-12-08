@@ -5,10 +5,7 @@ using UnityEngine;
 
 namespace BastionCore.Visuals
 {
-    /// <summary>
-    /// Pooled floating combat text manager for damage numbers, coin gains, and upgrade notifications.
-    /// Uses ObjectPoolManager (Dictionary of Queues) for zero-GC runtime feedback.
-    /// </summary>
+    // Pooled floating combat text manager for damage numbers, coin gains, and upgrade notifications.
     public class FloatingTextManager : MonoBehaviour
     {
         private const string PoolKey = "FloatingText";

@@ -11,17 +11,7 @@ using UnityEngine.UI;
 
 namespace BastionCore.UI
 {
-    /// <summary>
-    /// GI241 HCI & UX/UI Redesign for Bastion Core:
-    /// - Gestalt 3-Zone Top HUD: Wave + Progress Bar + Milestone | Monolith HP + Squad Cap | Gold + Controls ([F] Speed, [?] Guide, [P] Pause)
-    /// - Aesthetic & Minimalist Design (H8): GI161 OOP Telemetry pill toggles cleanly via [F1] (off by default to keep the clearing clear).
-    /// - Bottom Hero Deck: Hotkey Badges ([1][2][3], [R]), Class Level tags, Accessibility-safe Role Pills & explicit affordability states,
-    ///   elevated selection feedback, and dedicated Placement Mode Cancel Bar ([ESC]) for User Control & Freedom (H3).
-    /// - Dynamic Post-Wave Shop Modal: Zero dead space — collapses cleanly on non-5th waves with a 5-dot Perk Milestone tracker,
-    ///   and expands cleanly on Wave 5/10/15... for the 3-Card Random Expedition Perk Draft.
-    /// - Right Inspector Panel: Portrait, live HP bar, [X] Close button, friendly role info, and explicit "UPGRADE ALL (xN)" CTA.
-    /// - Built-in [?] How To Play Onboarding Modal accessible from Title Screen, HUD, and Pause Menu (H10).
-    /// </summary>
+    // GI241 HCI & UX/UI Redesign for Bastion Core: - Gestalt 3-Zone Top HUD:
     public class BastionUIController : MonoBehaviour
     {
         private GameManager gameManager;
@@ -96,7 +86,7 @@ namespace BastionCore.UI
         private Button nextWaveBtn;
         private TextMeshProUGUI nextWaveLabel;
 
-        // Left Squad Roster Panel (during WaveCombat: shows every deployed Hero + live HP + click to select!)
+        // Left Squad Roster Panel (during WaveCombat: shows every deployed Hero + live HP + click to select.)
         private GameObject squadRosterPanel;
         private RectTransform squadRosterRect;
         private TextMeshProUGUI squadRosterHeader;
@@ -323,7 +313,7 @@ namespace BastionCore.UI
             SetAnchored(pauseBtn.GetComponent<RectTransform>(), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-16f, 0f), new Vector2(106f, 44f), new Vector2(1f, 0.5f));
             pauseBtn.onClick.AddListener(() => gameManager.TogglePause());
 
-            // 4-Second Wave Prep Countdown Overlay Banner (allows deploying initial Heroes before Wave 1 spawns!)
+            // 4-Second Wave Prep Countdown Overlay Banner (allows deploying initial Heroes before Wave 1 spawns.)
             var prepRt = UIHelper.CreatePanel(
                 hudRoot.transform, "WavePrepCountdown", BastionPalette.WithAlpha(BastionPalette.PanelBg, 0.94f),
                 new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
@@ -381,12 +371,7 @@ namespace BastionCore.UI
             bannerPanel.SetActive(false);
         }
 
-        /// <summary>
-        /// Bottom Hero Card Dock active DURING WaveCombat:
-        /// - Hotkey Badges ([1][2][3], [R]) for Recognition > Recall (H6) & Efficiency (H7)
-        /// - Explicit Placement Mode header + CANCEL [ESC] button (H3 User Control & Freedom)
-        /// - Role Pills + Class Level + Affordability dim/NEED Xg label (Week 6 Accessibility + H5 Error Prevention)
-        /// </summary>
+        // Bottom Hero Card Dock active DURING WaveCombat:
         private void BuildCombatHeroBar()
         {
             // Left Bottom Panel: Hero Card Deck (-780 to +210)
@@ -564,11 +549,7 @@ namespace BastionCore.UI
             }
         }
 
-        /// <summary>
-        /// Dynamic Post-Wave Expedition Camp & Shop Modal:
-        /// Eliminates dead whitespace by adapting modal height between normal waves (5-dot Perk Milestone Bar)
-        /// and every-5th-wave Perk Drafts (3 random Expedition Perks).
-        /// </summary>
+        // Dynamic Post-Wave Expedition Camp & Shop Modal:
         private void BuildPostWaveShopModal()
         {
             postWaveShopModal = UIHelper.CreatePanel(
@@ -712,7 +693,7 @@ namespace BastionCore.UI
                 towerStatLabels[st] = lbl;
             }
 
-            // TAB 1: CLASS-WIDE HERO UPGRADES (Spacious full-width 2x4 grid — ZERO clutter!)
+            // TAB 1: CLASS-WIDE HERO UPGRADES (Spacious full-width 2x4 grid — no clutter.)
             heroShopRect = UIHelper.CreatePanel(shopModalRect, "HeroesShop", BastionPalette.WithAlpha(BastionPalette.ArenaFloor, 0.88f), new Vector2(0f, 0f), new Vector2(1f, 1f), new Vector2(24f, 92f), new Vector2(-24f, -226f));
             var hHeader = UIHelper.CreateText(heroShopRect, "Header", "CLASS UPGRADES  (UPGRADES EVERY UNIT OF CLASS)", 15f, BastionPalette.HeroArcher, TextAlignmentOptions.Left, FontStyles.Bold);
             SetAnchored(hHeader.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(16f, -18f), new Vector2(-32f, 22f), new Vector2(0f, 0.5f));
@@ -803,11 +784,7 @@ namespace BastionCore.UI
             }
         }
 
-        /// <summary>
-        /// Dedicated Every-5-Waves Perk Draft Popup Modal (Hades II / Slay the Spire Tarot Card Style):
-        /// Pops up automatically after Wave 5, 10, 15... with 3 large vertical Relic Cards.
-        /// Claiming 1 card (by click or [1][2][3]) immediately closes the popup and opens the Post-Wave Shop!
-        /// </summary>
+        // Dedicated Every-5-Waves Perk Draft Popup Modal (UI / Slay the Spire Tarot Card Style): Pops up automatically after Wave 5, 10, 15..
         private void BuildPerkDraftPopupModal()
         {
             perkDraftPopupModal = UIHelper.CreatePanel(
@@ -961,11 +938,7 @@ namespace BastionCore.UI
             perkPopupAnimCoroutine = null;
         }
 
-        /// <summary>
-        /// Left-side Squad Roster Panel (visible during WaveCombat):
-        /// Displays all currently deployed Heroes with portraits, Class Level, and live HP bars.
-        /// Clicking any row immediately selects that Hero for inspection or Right-Click movement!
-        /// </summary>
+        // Left-side Squad Roster Panel (visible during WaveCombat): Displays all currently deployed Heroes with portraits, Class Level, and live HP bars.
         private void BuildSquadRosterPanel()
         {
             squadRosterRect = UIHelper.CreatePanel(
@@ -1130,7 +1103,7 @@ namespace BastionCore.UI
         {
             titleScreen = UIHelper.CreatePanel(canvas.transform, "TitleScreen", BastionPalette.WithAlpha(BastionPalette.ScrimDark, 0.44f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, ornateFrame: false).gameObject;
 
-            // Hades II / Dark-Fantasy Gilded Minimalist Title Emblem with custom Art Deco Crest
+            // UI / Dark-Fantasy Gilded Minimalist Title Emblem with custom Art Deco Crest
             Sprite crestSprite = UIHelper.GetTitleCrest();
             if (crestSprite != null)
             {
@@ -1253,9 +1226,7 @@ namespace BastionCore.UI
             gameOverScreen.SetActive(false);
         }
 
-        /// <summary>
-        /// Built-in Quick Guide Modal (H10: Help & Documentation + Week 5 User-Centred Design Onboarding).
-        /// </summary>
+        // Built-in Quick Guide Modal (H10: Help & Documentation + Week 5 User-Centred Design Onboarding).
         private void BuildHelpModal()
         {
             helpModal = UIHelper.CreatePanel(canvas.transform, "HelpModalScrim", BastionPalette.WithAlpha(BastionPalette.ScrimDark, 0.85f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, ornateFrame: false).gameObject;
@@ -1572,7 +1543,7 @@ namespace BastionCore.UI
                 slot.BgImage.color = selected ? BastionPalette.ArenaStoneLight : BastionPalette.PanelCardBg;
                 slot.Border.effectColor = selected ? BastionPalette.GoldAccent : (affordable ? card.ThemeColor : BastionPalette.PanelBorder);
 
-                // Elevate selected card cleanly for unmistakable tactile affordance (Interaction Design Week 4)
+                // Elevate selected card cleanly for clear tactile affordance (Interaction Design Week 4)
                 float liftY = selected ? 10f : 0f;
                 slot.Rect.offsetMin = new Vector2(5f, liftY);
                 slot.Rect.offsetMax = new Vector2(-5f, liftY);
@@ -1624,13 +1595,13 @@ namespace BastionCore.UI
                 postWaveShopModal.SetActive(!showPerkPopup);
             }
 
-            // Always keep Expedition Shop cleanly sized & tabbed (ZERO clutter!)
+            // Always keep Expedition Shop cleanly sized & tabbed (no clutter.)
             nextPerkNoticeBar.SetActive(true);
             shopModalRect.offsetMin = new Vector2(-640f, -355f);
             shopModalRect.offsetMax = new Vector2(640f, 355f);
             SetShopTab(activeShopTab);
 
-            // Update Tactical Gadgets Shop (always purchasable every wave!)
+            // Update Tactical Gadgets Shop (always purchasable every wave.)
             for (int i = 0; i < shopGadgetCards.Count; i++)
             {
                 ShopGadgetCardUI card = shopGadgetCards[i];
@@ -1682,7 +1653,7 @@ namespace BastionCore.UI
                 }
             }
 
-            // Update Dedicated 3-Card Perk Draft Popup (shown automatically every 5 waves!)
+            // Update Dedicated 3-Card Perk Draft Popup (shown automatically every 5 waves.)
             if (perkPopupHeaderText != null)
             {
                 perkPopupHeaderText.text = $"WAVE {clearedWave} MILESTONE  —  CHOOSE AN EXPEDITION PERK";
@@ -1715,7 +1686,7 @@ namespace BastionCore.UI
                 ui.Border.effectColor = data.AccentColor;
             }
 
-            // 2. Update Main Monolith 4-Stat Shop Buttons (with exact Before -> After preview!)
+            // 2. Update Main Monolith 4-Stat Shop Buttons (with exact Before -> After preview.)
             foreach (var kvp in towerStatButtons)
             {
                 TowerStatType st = kvp.Key;
@@ -1733,7 +1704,7 @@ namespace BastionCore.UI
                     : $"{info.Label}  Lv.{info.StatLevel} -> <color=#65B891>{info.StatLevel + 1}</color>\n{beforeVal} -> <color=#65B891>{afterVal}</color>{healExtra}  •  {costTag}";
             }
 
-            // 3. Update All 7 Class-Wide Upgrade Shop Buttons (with exact Before -> After preview!)
+            // 3. Update All 7 Class-Wide Upgrade Shop Buttons (with exact Before -> After preview.)
             var allClasses = gameManager.ClassUpgrades.AllClassUpgrades;
             for (int i = 0; i < shopHeroRows.Count; i++)
             {
@@ -1788,7 +1759,7 @@ namespace BastionCore.UI
                 squadRosterEmptyHint.gameObject.SetActive(count == 0);
             }
 
-            // Dynamic compact height anchored from top-left (-134px) so it never overlaps Top Bar or Bottom Deck!
+            // Dynamic compact height anchored from top-left (-134px) so it never overlaps Top Bar or Bottom Deck.
             float panelHeight = count == 0 ? 94f : 48f + count * 52f;
             squadRosterRect.offsetMin = new Vector2(18f, -134f - panelHeight);
             squadRosterRect.offsetMax = new Vector2(262f, -134f);

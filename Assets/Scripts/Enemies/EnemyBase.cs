@@ -6,12 +6,7 @@ using UnityEngine;
 
 namespace BastionCore.Enemies
 {
-    /// <summary>
-    /// OOP Abstraction, Encapsulation & Polymorphism:
-    /// Abstract base class for all monsters implementing IDamageable.
-    /// Prioritizes targeting & attacking living HeroBase units FIRST via IDamageable,
-    /// then targets MainTower once no Heroes remain.
-    /// </summary>
+    // OOP Abstraction, Encapsulation & Polymorphism: Abstract base class for all monsters implementing IDamageable.
     public abstract class EnemyBase : MonoBehaviour, IDamageable
     {
         protected float currentHealth;
@@ -72,7 +67,7 @@ namespace BastionCore.Enemies
             ConfigureBaseStats(waveNumber);
             maxHealth = Mathf.Round(maxHealth * healthMultiplier);
             currentHealth = maxHealth;
-            // Scale monster damage nonlinearly in late waves (Wave 20–40+) so Heroes & Monolith face real danger!
+            // Scale monster damage nonlinearly in late waves (Wave 20–40+) so Heroes & Monolith face real danger.
             float lateDmgScale = 1f + Mathf.Pow(Mathf.Max(0, waveNumber - 5) / 12f, 1.45f) * 0.65f;
             towerDamage = Mathf.Round(towerDamage * lateDmgScale);
             baseMoveSpeed *= speedMultiplier;
@@ -196,9 +191,9 @@ namespace BastionCore.Enemies
             bodyRenderer.transform.localScale = new Vector3(baseScale.x * bob, baseScale.y / bob, 1f);
 
             // Priority Target Acquisition:
-            // 1. Active Taunt Beacon within taunt radius (pulls monsters off the Monolith!)
+            // 1. Active Taunt Beacon within taunt radius (pulls monsters off the Monolith.)
             // 2. Point-blank blocking Hero in melee collision range (only if Hero physically blocks them)
-            // 3. Main Monolith Tower (default objective — player must use Gadgets & DPS to protect base!)
+            // 3. Main Monolith Tower (default objective — player must use Gadgets & DPS to protect base.)
             IDamageable priorityTarget = AcquirePriorityTarget(out Vector3 targetPos, out float targetRadius, out bool isNonTowerTarget);
             if (priorityTarget == null || !priorityTarget.IsAlive) return;
 
@@ -231,12 +226,7 @@ namespace BastionCore.Enemies
             floatingText?.Show(transform.position + Vector3.up * 0.65f, "STUN!", BastionPalette.HeroLightning, 2.6f, 0.65f);
         }
 
-        /// <summary>
-        /// OOP Interface Polymorphism:
-        /// 1. Active TauntBeacon (IDamageable) overrides aggro so players can pull waves off the Monolith.
-        /// 2. Blocking HeroBase (IDamageable) ONLY if already in point-blank melee contact.
-        /// 3. MainTower (default target).
-        /// </summary>
+        // OOP Interface Polymorphism: 1.
         protected IDamageable AcquirePriorityTarget(out Vector3 targetPos, out float targetRadius, out bool isNonTowerTarget)
         {
             if (waveManager != null)
@@ -290,9 +280,7 @@ namespace BastionCore.Enemies
             bodyRenderer.flipX = dir.x < 0f;
         }
 
-        /// <summary>
-        /// Polymorphic melee strike against a living Hero via IDamageable.
-        /// </summary>
+        // Polymorphic melee strike against a living Hero via IDamageable.
         protected virtual void OnAttackHero(IDamageable hero, float dt)
         {
             if (attackTimer > 0f) return;

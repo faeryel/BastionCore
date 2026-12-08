@@ -8,10 +8,7 @@ using UnityEngine.InputSystem.UI;
 
 namespace BastionCore.UI
 {
-    /// <summary>
-    /// Single clean composition root placed in Assets/Scenes/BastionCore.unity.
-    /// Wires all Managers, Object Pools, Arena, MainTower, HeroSlots, EventSystem, and UI at startup.
-    /// </summary>
+    // Single clean composition root placed in Assets/Scenes/BastionCore.unity.
     public class GameBootstrapper : MonoBehaviour
     {
         public GameManager GameManagerInstance { get; private set; }

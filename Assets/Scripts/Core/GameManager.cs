@@ -9,14 +9,7 @@ using UnityEngine.InputSystem;
 
 namespace BastionCore.Core
 {
-    /// <summary>
-    /// Central Game Loop Controller & State Machine:
-    /// - Starts Wave 1 immediately upon beginning an expedition.
-    /// - During WaveCombat: players deploy random Hero Cards ANYWHERE on the battlefield (free placement
-    ///   with live ghost preview), command Heroes to walk via Right-Click, while monsters prioritize Heroes first!
-    /// - After each Wave: enters Post-Wave Shop (Monolith & Hero upgrades).
-    /// - Every 5th Wave (Wave 5, 10, 15, ...): opens the 3-Card Random Expedition Perk Draft!
-    /// </summary>
+    // Central Game Loop Controller & State Machine: - Starts Wave 1 immediately upon beginning an expedition.
     public class GameManager : MonoBehaviour
     {
         public const int RerollCost = 15;
@@ -167,7 +160,7 @@ namespace BastionCore.Core
             audioManager?.EnsureBgmPlaying();
             SetState(GameState.WaveCombat);
 
-            // 4-second preparation countdown so players can inspect cards & deploy initial Heroes!
+            // 4-second preparation countdown so players can inspect cards & deploy initial Heroes.
             wavePrepCountdown = 4.0f;
             lastCountdownSec = 4;
             OnWavePrepChanged?.Invoke(wavePrepCountdown);
@@ -329,9 +322,7 @@ namespace BastionCore.Core
             return ok;
         }
 
-        /// <summary>
-        /// Free Hero Placement ANYWHERE in the battlefield! Uses GoF HeroFactory (zero switch-case).
-        /// </summary>
+        // Free Hero Placement ANYWHERE in the battlefield. Uses GoF HeroFactory (zero switch-case).
         public bool TryDeploySelectedHeroAt(Vector3 worldPosition)
         {
             if (selectedCardIndex < 0 || selectedCardIndex >= heroCardDeck.CurrentOffer.Count) return false;
@@ -345,7 +336,7 @@ namespace BastionCore.Core
                 card, safePos,
                 waveManager, poolManager, economyManager, audioManager, floatingText);
 
-            // Automatically apply the permanent Class Level to every newly deployed Hero!
+            // Automatically apply the permanent Class Level to every newly deployed Hero.
             int classLvl = classUpgradeManager.GetClassLevel(card.HeroType);
             if (classLvl > 1) hero.SyncToClassLevel(classLvl, showPopup: false);
 
@@ -375,16 +366,14 @@ namespace BastionCore.Core
             {
                 SelectDefender(null);
             }
-            // Loud unmistakable feedback when a Hero dies!
+            // Loud clear feedback when a Hero dies.
             audioManager?.PlayHeroDeath();
             cameraFeedback?.Shake(0.22f, 0.32f);
             OnBannerMessage?.Invoke($"HERO FALLEN: {hero.DisplayName.ToUpper()}!  ({activeHeroes.Count}/{MaxActiveHeroes} HEROES LEFT)");
             OnActiveHeroesChanged?.Invoke();
         }
 
-        /// <summary>
-        /// Sells/dismisses a deployed Hero for 70% of its deployment Gold so players can swap team comps.
-        /// </summary>
+        // Sells/dismisses a deployed Hero for 70% of its deployment Gold so players can swap team comps.
         public bool SellHero(HeroBase hero)
         {
             if (hero == null || !activeHeroes.Contains(hero)) return false;
@@ -410,9 +399,7 @@ namespace BastionCore.Core
             return true;
         }
 
-        /// <summary>
-        /// Claims 1 of the 3 random Expedition Perks (available every 5 waves: Wave 5, 10, 15, ...).
-        /// </summary>
+        // Claims 1 of the 3 random Expedition Perks (available every 5 waves: Wave 5, 10, 15,..).
         public bool PickPostWaveCard(int index)
         {
             if (currentState != GameState.UpgradePhase || !isPerkWaveAvailable || HasPickedRelic) return false;
@@ -533,7 +520,7 @@ namespace BastionCore.Core
             SelectDefender(null);
             waveManager.ClearTauntBeacons();
 
-            // Modest camp recovery (+4% Monolith, +20% Heroes) so damage & Gadgets stay meaningful!
+            // Modest camp recovery (+4% Monolith, +20% Heroes) so damage & Gadgets stay meaningful.
             mainTower.Heal(mainTower.MaxHealth * 0.04f);
             for (int i = 0; i < activeHeroes.Count; i++)
             {
@@ -546,7 +533,7 @@ namespace BastionCore.Core
             Time.timeScale = 1f;
             pickedRelicIndex = -1;
 
-            // Perks are randomly drafted ONLY every 5 waves (Wave 5, 10, 15, ...)
+            // Perks are randomly drafted ONLY every 5 waves (Wave 5, 10, 15,..)
             isPerkWaveAvailable = (wave > 0 && wave % PerkWaveInterval == 0);
             if (isPerkWaveAvailable)
             {
@@ -593,7 +580,7 @@ namespace BastionCore.Core
             UpdatePlacementGhostCursor();
             HandleWorldPointerInput();
 
-            // Keep range indicator synced as walking Heroes move!
+            // Keep range indicator synced as walking Heroes move.
             if (selectedCardIndex < 0 && !armedGadget.HasValue && selectedDefender != null && selectedDefender.gameObject != null)
             {
                 arenaRenderer?.ShowRangeIndicator(selectedDefender.transform.position, selectedDefender.AttackRange, selectedDefender.AccentColor);
@@ -712,7 +699,7 @@ namespace BastionCore.Core
             Vector3 world3 = cam.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, -cam.transform.position.z));
             Vector2 worldPos = new Vector2(world3.x, world3.y);
 
-            // Right-Click: cancel Gadget / Hero Card placement OR command selected Hero to WALK!
+            // Right-Click: cancel Gadget / Hero Card placement OR command selected Hero to WALK.
             if (mouse.rightButton.wasPressedThisFrame)
             {
                 if (armedGadget.HasValue)
@@ -739,14 +726,14 @@ namespace BastionCore.Core
             if (!mouse.leftButton.wasPressedThisFrame) return;
             if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
 
-            // 0. If a Tactical Gadget is armed, detonate / deploy it at cursor!
+            // 0. If a Tactical Gadget is armed, detonate / deploy it at cursor.
             if (armedGadget.HasValue)
             {
                 TryUseArmedGadgetAt(world3);
                 return;
             }
 
-            // 1. If a Hero Card is selected, deploy freely ANYWHERE on the battlefield!
+            // 1. If a Hero Card is selected, deploy freely ANYWHERE on the battlefield.
             if (selectedCardIndex >= 0)
             {
                 TryDeploySelectedHeroAt(world3);

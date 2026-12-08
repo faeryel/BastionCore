@@ -4,10 +4,7 @@ using UnityEngine;
 
 namespace BastionCore.Combat
 {
-    /// <summary>
-    /// Tactical placement pedestal orbiting the Main Tower.
-    /// Highlights during Hero placement mode and holds at most one HeroBase instance.
-    /// </summary>
+    // Tactical placement pedestal orbiting the Main Tower. Highlights during Hero placement mode and holds at most one HeroBase instance.
     public class HeroSlot : MonoBehaviour
     {
         public int SlotIndex { get; private set; }

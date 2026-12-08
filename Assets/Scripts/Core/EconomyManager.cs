@@ -3,11 +3,7 @@ using UnityEngine;
 
 namespace BastionCore.Core
 {
-    /// <summary>
-    /// OOP Encapsulation & Observer Pattern:
-    /// Encapsulates player coins, total kills, and high score persistence.
-    /// Notifies UI listeners through C# events without coupling to UI classes.
-    /// </summary>
+    // OOP Encapsulation & Observer Pattern: Encapsulates player coins, total kills, and high score persistence.
     public class EconomyManager : MonoBehaviour
     {
         private const string BestWavePrefKey = "BastionCore_BestWave";

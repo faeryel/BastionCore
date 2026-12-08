@@ -1,9 +1,6 @@
 namespace BastionCore.Interfaces
 {
-    /// <summary>
-    /// OOP Interface: Unified combat damage contract implemented by both MainTower and EnemyBase.
-    /// Enables projectiles, explosions, and enemies to deal damage polymorphically.
-    /// </summary>
+    // OOP Interface: Unified combat damage contract implemented by both MainTower and EnemyBase.
     public interface IDamageable
     {
         float CurrentHealth { get; }

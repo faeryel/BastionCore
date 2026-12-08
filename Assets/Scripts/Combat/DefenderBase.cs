@@ -8,12 +8,7 @@ using UnityEngine;
 
 namespace BastionCore.Combat
 {
-    /// <summary>
-    /// OOP Abstraction, Inheritance & Strategy Pattern:
-    /// Abstract base class for both MainTower and all HeroBase subclasses.
-    /// Implements IUpgradeable and delegates target selection to ITargetingStrategy.
-    /// Subclasses override PerformAttack(EnemyBase target) to define polymorphic combat attacks.
-    /// </summary>
+    // OOP Abstraction, Inheritance & Strategy Pattern: Abstract base class for both MainTower and all HeroBase subclasses.
     public abstract class DefenderBase : MonoBehaviour, IUpgradeable
     {
         protected float damage = 12f;
@@ -112,9 +107,7 @@ namespace BastionCore.Combat
             turretPivot.rotation = Quaternion.Euler(0f, 0f, angle);
         }
 
-        /// <summary>
-        /// Abstract polymorphic combat method overridden by MainTower and each Hero subclass.
-        /// </summary>
+        // Abstract polymorphic combat method overridden by MainTower and each Hero subclass.
         protected abstract void PerformAttack(EnemyBase target);
 
         public void CycleTargetingStrategy()

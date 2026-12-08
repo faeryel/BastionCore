@@ -6,13 +6,7 @@ using UnityEngine.UI;
 
 namespace BastionCore.UI
 {
-    /// <summary>
-    /// Hades II / Tactical Card Minimalist uGUI Builder:
-    /// - Smooth high-resolution 128x128 Bilinear 9-slice gilded vector frames (NOT pixel-art UI!)
-    /// - Automatically loads custom generated UI art from Resources/UI/ (ui_panel_frame, ui_button_frame) if present
-    /// - Translucent obsidian panels (88% alpha) with fine 1.5px antique gold borders & diamond corner accents
-    /// - Smooth subtle 1.03x hover lift for fast tactical card readability
-    /// </summary>
+    // UI / Tactical Card Minimalist uGUI Builder:
     public static class UIHelper
     {
         private static Sprite cachedPanelFrame;
@@ -77,10 +71,7 @@ namespace BastionCore.UI
             }
         }
 
-        /// <summary>
-        /// Generates a smooth, non-pixelated high-res 9-slice gilded dark-fantasy frame with
-        /// crisp gold hairline trim and subtle Hades II diamond corner ornaments.
-        /// </summary>
+        // Generates a smooth, non-pixelated high-res 9-slice gilded dark-fantasy frame with gold hairline trim and subtle UI diamond corner ornaments.
         private static Sprite BuildHadesFrameSprite(int size, int borderPx, bool compactCorners)
         {
             var tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
@@ -103,7 +94,7 @@ namespace BastionCore.UI
                     int dy = Mathf.Min(y, size - 1 - y);
                     int manhattan = dx + dy;
 
-                    // Subtle chamfered corner (2px diagonal cut for refined Hades II feel)
+                    // Subtle chamfered corner (2px diagonal cut for refined UI feel)
                     if (manhattan < 2)
                     {
                         tex.SetPixel(x, y, Color.clear);
@@ -124,7 +115,7 @@ namespace BastionCore.UI
                         continue;
                     }
 
-                    // Subtle Hades II diamond filigree accent in each corner
+                    // Subtle UI diamond filigree accent in each corner
                     if (dx < corner && dy < corner && (dx + dy == corner || (dx == 5 && dy == 5)))
                     {
                         tex.SetPixel(x, y, goldHi);
@@ -244,7 +235,7 @@ namespace BastionCore.UI
             img.type = Image.Type.Sliced;
             img.color = fillColor;
 
-            // Smooth Hades II tactile hover lift (zero jarring tilt)
+            // Smooth UI tactile hover lift (zero jarring tilt)
             var snap = go.AddComponent<PersonaButtonSnap>();
             snap.HoverScale = 1.03f;
             snap.HoverTiltZ = 0f;

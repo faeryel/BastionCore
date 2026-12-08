@@ -8,9 +8,7 @@ namespace BastionCore.Enemies
         Boss
     }
 
-    /// <summary>
-    /// Value struct stored inside WaveManager's Queue&lt;EnemySpawnEntry&gt; for FIFO wave spawning.
-    /// </summary>
+    // Value struct stored inside WaveManager's Queue<EnemySpawnEntry> for FIFO wave spawning.
     public readonly struct EnemySpawnEntry
     {
         public readonly EnemyType Type;

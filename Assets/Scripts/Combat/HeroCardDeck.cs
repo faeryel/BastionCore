@@ -17,10 +17,7 @@ namespace BastionCore.Combat
         Engineer
     }
 
-    /// <summary>
-    /// Immutable Hero Card specification drawn during combat from HeroCardDeck.
-    /// Carries its own GoF HeroFactory creator (no switch-case needed when deploying!).
-    /// </summary>
+    // Immutable Hero Card specification drawn during combat from HeroCardDeck.
     public sealed class HeroCardData
     {
         public HeroClassType HeroType { get; }
@@ -59,10 +56,7 @@ namespace BastionCore.Combat
         }
     }
 
-    /// <summary>
-    /// Data Structure Implementation: List&lt;HeroCardData&gt; + Fisher-Yates Shuffle
-    /// Draws 3 random Hero Cards available for live deployment during waves.
-    /// </summary>
+    // Data Structure Implementation: List<HeroCardData> + Fisher-Yates Shuffle Draws 3 random Hero Cards available for live deployment during waves.
     public class HeroCardDeck
     {
         private readonly List<HeroCardData> masterPool = new List<HeroCardData>();

@@ -4,16 +4,12 @@ using UnityEngine;
 
 namespace BastionCore.Visuals
 {
-    /// <summary>
-    /// High-Detail 32-bit Pixel-Art Canvas & Sprite Generator (PPU = 32, FilterMode.Point, zero mipmaps).
-    /// Renders crisp 48x48 Heroes, 64x64 Monolith & Boss, 40x40 Monsters, 48x56 multi-layered Forest Trees,
-    /// and a 640x360 Clair Obscur Forest Clearing backdrop with 4-tone chiaroscuro shading & 1px pixel ink outlines.
-    /// </summary>
+    // High-Detail 32-bit Pixel-Art Canvas & Sprite Generator (PPU = 32, FilterMode.Point, zero mipmaps).
     public static class ProceduralSpriteFactory
     {
         private static readonly Dictionary<string, Sprite> Cache = new Dictionary<string, Sprite>();
 
-        // Lightweight integer-pixel drawing canvas for crisp multi-shaded pixel art
+        // Lightweight integer-pixel drawing canvas for multi-shaded pixel art
         private sealed class PixelCanvas
         {
             public readonly int W;
@@ -248,10 +244,7 @@ namespace BastionCore.Visuals
             return pc.Build(key, 32);
         }
 
-        /// <summary>
-        /// High-Detail 48x48 Pixel-Art RPG Heroes with 4-tone shading, distinct armor/robes,
-        /// expressive headgear, and huge unmistakable class weapons!
-        /// </summary>
+        // High-Detail 48x48 Pixel-Art RPG Heroes with 4-tone shading, distinct armor/robes, expressive headgear, and huge clear class weapons.
         public static Sprite GetHeroSprite(string heroKey, Color accent, Color secondary)
         {
             string key = $"RES_Hero_{heroKey}";
@@ -287,7 +280,7 @@ namespace BastionCore.Visuals
             switch (heroKey)
             {
                 case "Paladin": // MELEE SHIELD & GREATSWORD VANGUARD TANK
-                    // Massive gilded cape flowing behind
+                    // big gilded cape flowing behind
                     pc.Triangle(cx - 10, 40, cx + 10, 40, cx, 18, BastionPalette.EnemyBoss, Shade(BastionPalette.EnemyBoss, 0.7f), BastionPalette.ArenaDeep);
                     // Armored greaves & boots
                     pc.ShadedRect(cx - 6, 33, 5, 9, steelL, steelM, steelD);
@@ -307,12 +300,12 @@ namespace BastionCore.Visuals
                     pc.Rect(cx - 4, 14, 8, 2, BastionPalette.OutlineDark); // T-visor slit
                     pc.Rect(cx - 1, 14, 2, 5, BastionPalette.OutlineDark);
                     pc.Rect(cx - 6, 10, 12, 2, goldM); // Helm brow band
-                    // HUGE TOWER SHIELD on left
+                    // big TOWER SHIELD on left
                     pc.ShadedRect(2, 17, 11, 19, goldL, goldM, goldD);
                     pc.ShadedRect(4, 19, 7, 15, steelL, steelM, steelD);
                     pc.Rect(7, 21, 2, 11, goldL);
                     pc.Rect(5, 25, 6, 2, goldL);
-                    // HUGE BROAD GREATSWORD raised on right!
+                    // big BROAD GREATSWORD raised on right.
                     pc.ShadedRect(34, 6, 5, 24, Color.white, steelL, steelM);
                     pc.Triangle(36, 2, 33, 7, 39, 7, Color.white, steelL, steelM);
                     pc.Rect(31, 29, 11, 3, goldM); // Crossguard
@@ -342,7 +335,7 @@ namespace BastionCore.Visuals
                     pc.Line(38, 24, 36, 33, goldM, 2);
                     pc.Line(36, 33, 29, 40, woodL, 2);
                     pc.Line(29, 10, 29, 38, BastionPalette.TowerSecondary, 1); // Bowstring
-                    // Drawn glowing arrow!
+                    // Drawn glowing arrow.
                     pc.Line(22, 24, 43, 24, BastionPalette.TowerCore, 2);
                     pc.Triangle(46, 24, 41, 21, 41, 27, Color.white, BastionPalette.TowerCore, BastionPalette.TowerCore);
                     break;
@@ -354,11 +347,11 @@ namespace BastionCore.Visuals
                     pc.Ellipse(cx, 16, 4.6f, 4.6f, skinL, skinM, skinD);
                     pc.Rect(cx - 2, 16, 1, 2, BastionPalette.OutlineDark);
                     pc.Rect(cx + 2, 16, 1, 2, BastionPalette.OutlineDark);
-                    // ICONIC TALL POINTED WIZARD HAT (sweeping brim + tall curved tip!)
+                    // ICONIC TALL POINTED WIZARD HAT (sweeping brim + tall curved tip.)
                     pc.ShadedRect(cx - 12, 12, 24, 3, accL, accM, accD);
                     pc.Triangle(cx - 3, 2, cx - 8, 13, cx + 8, 13, accL, accM, accD);
                     pc.Rect(cx - 7, 11, 14, 2, goldM); // Gold hatband
-                    // TALL WOOD STAFF topped with HUGE BLAZING FIREBALL!
+                    // TALL WOOD STAFF topped with big FIREBALL.
                     pc.ShadedRect(35, 16, 3, 26, woodL, woodM, woodD);
                     pc.Line(cx + 6, 26, 35, 26, accM, 3); // Arm holding staff
                     pc.Ellipse(37, 11, 6.8f, 6.8f, new Color(1f, 0.36f, 0.10f), accM, accD, dither: true);
@@ -377,7 +370,7 @@ namespace BastionCore.Visuals
                     pc.Rect(cx + 3, 6, 2, 4, goldL);
                     pc.Rect(cx - 2, 14, 2, 2, BastionPalette.HeroLightning);
                     pc.Rect(cx + 2, 14, 2, 2, BastionPalette.HeroLightning);
-                    // HUGE ZIG-ZAG GOLDEN-WHITE LIGHTNING BOLT SCEPTER on right!
+                    // big ZIG-ZAG GOLDEN-WHITE LIGHTNING BOLT SCEPTER on right.
                     pc.Line(39, 4, 31, 15, BastionPalette.GoldAccent, 4);
                     pc.Line(31, 15, 41, 17, Color.white, 4);
                     pc.Line(41, 17, 32, 30, BastionPalette.GoldAccent, 4);
@@ -397,7 +390,7 @@ namespace BastionCore.Visuals
                     pc.Ellipse(cx, 15, 4.3f, 4.4f, skinL, skinM, skinD);
                     pc.Rect(cx - 2, 14, 1, 2, BastionPalette.OutlineDark);
                     pc.Rect(cx + 2, 14, 1, 2, BastionPalette.OutlineDark);
-                    // TALL GOLD STAFF topped with HUGE BRIGHT EMERALD '+' HEALER CROSS!
+                    // TALL GOLD STAFF topped with big BRIGHT EMERALD '+' HEALER CROSS.
                     pc.ShadedRect(35, 17, 3, 25, goldL, goldM, goldD);
                     pc.Line(cx + 6, 26, 35, 26, BastionPalette.TowerSecondary, 3);
                     pc.ShadedRect(34, 4, 5, 15, accL, accM, accD);  // Vertical cross bar
@@ -420,7 +413,7 @@ namespace BastionCore.Visuals
                     pc.Rect(cx - 2, 27, 4, 4, goldL); // Brass belt buckle
                     // Copper pauldron on left shoulder
                     pc.Ellipse(cx - 6, 22, 4.2f, 3.6f, accL, accM, accD);
-                    // Hooded cap + iconic brass smithing goggles with glowing cyan lenses!
+                    // Hooded cap + iconic brass smithing goggles with glowing cyan lenses.
                     pc.Ellipse(cx, 13, 6.8f, 6.2f, apronL, apronM, apronD);
                     pc.Ellipse(cx, 15, 4.4f, 4.2f, skinL, skinM, skinD);
                     pc.Rect(cx - 6, 11, 12, 3, accM); // Goggle strap
@@ -430,10 +423,10 @@ namespace BastionCore.Visuals
                     pc.Rect(cx + 2, 11, 2, 2, BastionPalette.TowerCore); // Glowing cyan lens
                     // Left hand holding warm glowing amber repair spark/lantern
                     pc.Ellipse(8, 26, 3.8f, 3.8f, Color.white, accL, accM);
-                    // HUGE UNMISTAKABLE STEEL MECHANIC WRENCH on right!
+                    // big clear STEEL MECHANIC WRENCH on right.
                     pc.Line(cx + 5, 29, 36, 12, steelM, 4);
                     pc.Line(cx + 5, 28, 35, 11, steelL, 2);
-                    // U-shaped wrench jaws at top-right!
+                    // U-shaped wrench jaws at top-right.
                     pc.Ellipse(38, 10, 5.5f, 5.5f, steelL, steelM, steelD);
                     pc.Rect(38, 5, 6, 5, Color.clear); // Cutout for wrench jaw notch
                     pc.Set(41, 7, Color.clear);
@@ -457,7 +450,7 @@ namespace BastionCore.Visuals
                     pc.Ellipse(7, 26, 5.5f, 7.5f, Color.white, accL, accD);
                     pc.Rect(6, 22, 2, 8, Color.white);
                     pc.Rect(4, 25, 6, 2, Color.white);
-                    // HUGE CRYSTALLINE FROST HALBERD / SPEAR on right!
+                    // big CRYSTALLINE FROST HALBERD / SPEAR on right.
                     pc.ShadedRect(35, 15, 3, 27, steelL, steelM, steelD);
                     pc.Triangle(36, 2, 31, 16, 41, 16, Color.white, accL, accM); // Spear tip
                     pc.Triangle(45, 14, 37, 10, 37, 22, Color.white, accL, accD); // Halberd axe blade!
@@ -502,7 +495,7 @@ namespace BastionCore.Visuals
                 pc.Triangle(36, 26, 8, 70, 62, 70, redL, redM, redD);
                 pc.Triangle(20, 42, 6, 68, 28, 66, redM, redD, BastionPalette.ArenaDeep);
 
-                // Towering Gilded Stag Antler Crown (unmistakable Dark Fantasy Forest Monarch!)
+                // Towering Gilded Stag Antler Crown (clear Dark Fantasy Forest Monarch.)
                 pc.Line(29, 20, 17, 7, goldM, 3);
                 pc.Line(17, 7, 13, 14, goldL, 2);
                 pc.Line(22, 13, 22, 4, goldL, 2);
@@ -517,7 +510,7 @@ namespace BastionCore.Visuals
                 pc.Ellipse(21, 34, 7.5f, 6.5f, goldL, goldM, goldD);
                 pc.Ellipse(51, 34, 7.5f, 6.5f, goldL, goldM, goldD);
 
-                // Blazing golden-crimson solar heart inside chest armor
+                // golden-crimson solar heart inside chest armor
                 pc.Ellipse(36, 42, 6.5f, 7.5f, Color.white, goldL, redL, dither: true);
                 pc.Rect(34, 38, 4, 8, Color.white);
 
@@ -529,7 +522,7 @@ namespace BastionCore.Visuals
                 pc.Rect(32, 23, 1, 1, goldL);
                 pc.Rect(39, 23, 1, 1, goldL);
 
-                // Giant Gilded Battle Halberd held on right!
+                // Giant Gilded Battle Halberd held on right.
                 pc.ShadedRect(62, 10, 4, 62, goldL, goldM, goldD);
                 pc.Triangle(64, 3, 58, 16, 70, 16, Color.white, goldL, goldM);
                 pc.Triangle(78, 22, 65, 13, 65, 34, redL, goldL, goldD);
@@ -542,7 +535,7 @@ namespace BastionCore.Visuals
 
             if (enemyKey == "Tank")
             {
-                // 60x60 Original Dark Fantasy Tank: Corrupted Ancient Moss Treant / Forest Ent!
+                // 60x60 Original Dark Fantasy Tank: Corrupted Ancient Moss Treant / Forest Ent.
                 var pc = new PixelCanvas(60, 60);
                 Color barkL = new Color(0.42f, 0.30f, 0.21f, 1f);
                 Color barkM = new Color(0.28f, 0.19f, 0.13f, 1f);
@@ -552,7 +545,7 @@ namespace BastionCore.Visuals
                 Color mossD = BastionPalette.ForestGrassDark;
                 Color ember = new Color(1.0f, 0.62f, 0.18f, 1f);
 
-                // Massive gnarled tree trunk torso & root legs
+                // big gnarled tree trunk torso & root legs
                 pc.ShadedRect(17, 16, 26, 26, barkL, barkM, barkD);
                 pc.ShadedRect(16, 40, 10, 13, barkM, barkD, BastionPalette.OutlineDark);
                 pc.ShadedRect(34, 40, 10, 13, barkM, barkD, BastionPalette.OutlineDark);
@@ -568,7 +561,7 @@ namespace BastionCore.Visuals
                 pc.Line(18, 12, 11, 3, barkL, 3);
                 pc.Line(42, 12, 49, 3, barkL, 3);
 
-                // Hollow tree face with blazing amber eyes & carved chest rune
+                // Hollow tree face with amber eyes & carved chest rune
                 pc.Ellipse(30, 23, 8f, 5f, barkD, BastionPalette.OutlineDark, BastionPalette.OutlineDark);
                 pc.Rect(24, 21, 4, 3, ember);
                 pc.Rect(33, 21, 4, 3, ember);
@@ -584,7 +577,7 @@ namespace BastionCore.Visuals
 
             if (enemyKey == "Runner")
             {
-                // 52x40 Original Dark Fantasy Runner: Dire Shadow Forest Wolf sprinting right!
+                // 52x40 Original Dark Fantasy Runner: Dire Shadow Forest Wolf sprinting right.
                 var pc = new PixelCanvas(52, 40);
                 Color furL = new Color(0.36f, 0.35f, 0.42f, 1f);
                 Color furM = new Color(0.20f, 0.19f, 0.25f, 1f);
@@ -618,7 +611,7 @@ namespace BastionCore.Visuals
                 return pc.Build(key, 38);
             }
 
-            // Default Grunt: 48x48 Original Dark Fantasy Forest Goblin / Shadow Imp with jagged cleaver!
+            // Default Grunt: 48x48 Original Dark Fantasy Forest Goblin / Shadow Imp with jagged cleaver.
             var g = new PixelCanvas(48, 48);
             Color gobL = new Color(0.46f, 0.58f, 0.34f, 1f);
             Color gobM = new Color(0.30f, 0.42f, 0.22f, 1f);
@@ -635,7 +628,7 @@ namespace BastionCore.Visuals
             g.Triangle(23, 20, 11, 36, 34, 36, ragL, ragM, ragD);
             g.ShadedRect(16, 22, 14, 12, ragL, ragM, ragD);
 
-            // Goblin head with HUGE pointed ears & fierce yellow-red eyes
+            // Goblin head with big pointed ears & fierce yellow-red eyes
             g.Triangle(6, 14, 16, 14, 15, 21, gobL, gobM, gobD);   // Left pointed ear
             g.Triangle(39, 14, 29, 14, 30, 21, gobL, gobM, gobD);  // Right pointed ear
             g.Ellipse(23, 17, 7.5f, 6.5f, gobL, gobM, gobD);
@@ -645,7 +638,7 @@ namespace BastionCore.Visuals
             g.Rect(26, 16, 1, 1, BastionPalette.DangerRed);
             g.Rect(21, 20, 5, 1, Color.white); // Toothy grin
 
-            // Jagged rusted iron cleaver held on right!
+            // Jagged rusted iron cleaver held on right.
             g.Line(29, 27, 36, 25, gobM, 3);
             g.ShadedRect(35, 13, 6, 14, steelL, steelD, BastionPalette.ArenaFloor);
             g.Triangle(41, 11, 35, 14, 41, 18, steelL, steelL, steelD);
@@ -763,7 +756,7 @@ namespace BastionCore.Visuals
                         col = (n1 > 0.65f) ? BastionPalette.ForestCanopy1 : BastionPalette.ArenaDeep;
                     }
 
-                    // Crisp 2px pixel grass blade tufts
+                    // 2px pixel grass blade tufts
                     if (r < 0.72f && ((x + (y / 2) * 5) % 13 == 0) && (y % 7 < 2) && n1 > 0.4f)
                     {
                         col = Shade(col, 0.78f);
@@ -809,7 +802,7 @@ namespace BastionCore.Visuals
             pc.Triangle(20, 44, 14, 51, 22, 51, trunkL, trunkM, trunkD);
             pc.Triangle(28, 44, 26, 51, 34, 51, trunkM, trunkD, trunkD);
 
-            // Multi-clustered volumetric 4-tone pixel canopy (deep foliage depth!)
+            // Multi-clustered volumetric 4-tone pixel canopy (deep foliage depth.)
             pc.Ellipse(16, 26, 12f, 11f, leafMid, leafDark, Shade(leafDark, 0.72f), dither: true);
             pc.Ellipse(32, 26, 12f, 11f, leafMid, leafDark, Shade(leafDark, 0.72f), dither: true);
             pc.Ellipse(24, 24, 15f, 12f, leafLite, leafMid, leafDark, dither: true);

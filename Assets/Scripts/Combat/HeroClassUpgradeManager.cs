@@ -6,11 +6,7 @@ using UnityEngine;
 
 namespace BastionCore.Combat
 {
-    /// <summary>
-    /// OOP Interface IUpgradeable Implementation (Class-Wide Upgrade Node):
-    /// Represents the permanent upgrade tier for an entire Hero class (e.g. all Paladins or all Archers).
-    /// Stored inside HeroClassUpgradeManager's Dictionary&lt;HeroClassType, HeroClassUpgrade&gt;.
-    /// </summary>
+    // OOP Interface IUpgradeable Implementation (Class-Wide Upgrade Node): Represents the permanent upgrade tier for an entire Hero class (e.g.
     public sealed class HeroClassUpgrade : IUpgradeable
     {
         public HeroClassType HeroType { get; }
@@ -153,10 +149,7 @@ namespace BastionCore.Combat
         }
     }
 
-    /// <summary>
-    /// Data Structure Implementation: Dictionary&lt;HeroClassType, HeroClassUpgrade&gt; + Observer Events
-    /// Manages shared class-wide upgrades so upgrading a class strengthens ALL deployed AND future Heroes of that class.
-    /// </summary>
+    // Data Structure Implementation:
     public class HeroClassUpgradeManager
     {
         private readonly Dictionary<HeroClassType, HeroClassUpgrade> upgrades = new Dictionary<HeroClassType, HeroClassUpgrade>();

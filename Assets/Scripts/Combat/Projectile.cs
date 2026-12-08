@@ -14,10 +14,7 @@ namespace BastionCore.Combat
         FrostShard
     }
 
-    /// <summary>
-    /// Pooled combat projectile supporting Single-Target, AoE Splash (Mage), and Slow Debuff (Frost).
-    /// Recycled via ObjectPoolManager (Dictionary&lt;string, Queue&lt;GameObject&gt;&gt;).
-    /// </summary>
+    // Pooled combat projectile supporting Single-Target, AoE Splash (Mage), and Slow Debuff (Frost).
     public class Projectile : MonoBehaviour
     {
         public const string PoolKey = "CombatProjectile";
@@ -202,9 +199,7 @@ namespace BastionCore.Combat
         }
     }
 
-    /// <summary>
-    /// Pooled expanding AoE ring feedback for MageHero explosions.
-    /// </summary>
+    // Pooled expanding AoE ring feedback for MageHero explosions.
     public class ExplosionRingEffect : MonoBehaviour
     {
         public const string PoolKey = "ExplosionRing";
@@ -247,9 +242,7 @@ namespace BastionCore.Combat
         }
     }
 
-    /// <summary>
-    /// Pooled jagged chain-lightning visual rendered with LineRenderer for LightningHero.
-    /// </summary>
+    // Pooled jagged chain-lightning visual rendered with LineRenderer for LightningHero.
     public class LightningBeamEffect : MonoBehaviour
     {
         public const string PoolKey = "LightningBeam";
@@ -314,9 +307,7 @@ namespace BastionCore.Combat
         }
     }
 
-    /// <summary>
-    /// Pooled crisp crescent sword/halberd cleave arc for Melee Heroes (PaladinHero & FrostHero).
-    /// </summary>
+    // Pooled crescent sword/halberd cleave arc for Melee Heroes (PaladinHero & FrostHero).
     public class MeleeSlashEffect : MonoBehaviour
     {
         public const string PoolKey = "MeleeSlash";

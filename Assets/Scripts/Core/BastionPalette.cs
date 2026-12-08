@@ -2,11 +2,7 @@ using UnityEngine;
 
 namespace BastionCore.Core
 {
-    /// <summary>
-    /// Single source of truth for the Clair Obscur: Expedition 33 inspired pixel-art palette.
-    /// Chiaroscuro obsidian shadows, weathered Parisian stone, antique gilded bronze,
-    /// parchment ivory, paintress rose crimson, and luminous cyan/amber accents.
-    /// </summary>
+    // Single source of truth for the Clair Obscur: Expedition 33 inspired pixel-art palette.
     public static class BastionPalette
     {
         // Chiaroscuro Forest Clearing & Stone
@@ -46,7 +42,7 @@ namespace BastionCore.Core
         public static readonly Color EnemyBoss       = Hex("#9E1B32"); // Sovereign Wine-Red
         public static readonly Color BossCrown       = Hex("#F5D37E"); // Radiant Gilded Halo
 
-        // Hades II / Tactical Card Minimalist Dark-Fantasy UI System
+        // UI / Tactical Card Minimalist Dark-Fantasy UI System
         public static readonly Color PersonaRed      = Hex("#C9364A"); // Deep Wine-Crimson Boss/Danger Accent
         public static readonly Color PersonaBlack    = Hex("#0D0B14"); // Deep Translucent Obsidian
         public static readonly Color PersonaWhite    = Hex("#F4ECE0"); // Warm Parchment Ivory

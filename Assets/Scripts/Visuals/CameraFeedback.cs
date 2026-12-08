@@ -2,10 +2,7 @@ using UnityEngine;
 
 namespace BastionCore.Visuals
 {
-    /// <summary>
-    /// Provides micro screen-shake feedback on hits/bosses and subtle idle camera breathing on Title screen.
-    /// Runs smoothly on unscaled time so transitions never freeze.
-    /// </summary>
+    // Provides micro screen-shake feedback on hits/bosses and subtle idle camera breathing on Title screen.
     public class CameraFeedback : MonoBehaviour
     {
         private Vector3 basePosition;

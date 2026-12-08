@@ -39,11 +39,7 @@ namespace BastionCore.Combat
         public void Reset() => StatLevel = 1;
     }
 
-    /// <summary>
-    /// Central Bastion Tower:
-    /// Inherits DefenderBase (auto-attack + IUpgradeable + ITargetingStrategy) and implements IDamageable.
-    /// Uses Data Structure Dictionary&lt;TowerStatType, TowerUpgradeStat&gt; for modular stat upgrades.
-    /// </summary>
+    // Central Bastion Tower: Inherits DefenderBase (auto-attack + IUpgradeable + ITargetingStrategy) and implements IDamageable.
     public class MainTower : DefenderBase, IDamageable, IHealable
     {
         private readonly Dictionary<TowerStatType, TowerUpgradeStat> upgradeStats = new Dictionary<TowerStatType, TowerUpgradeStat>();

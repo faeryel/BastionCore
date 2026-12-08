@@ -9,12 +9,7 @@ using UnityEngine;
 
 namespace BastionCore.Combat
 {
-    /// <summary>
-    /// OOP Multiple Interface Implementation (GI161 Week 3):
-    /// HeroBase inherits DefenderBase (IUpgradeable) AND implements both IDamageable and IHealable!
-    /// Heroes can be deployed anywhere in the forest clearing, walk/kite dynamically,
-    /// receive damage from monsters, and be healed by HealerHero via IHealable.
-    /// </summary>
+    // OOP Multiple Interface Implementation (GI161 Week 3): HeroBase inherits DefenderBase (IUpgradeable) AND implements both IDamageable and IHealable.
     public abstract class HeroBase : DefenderBase, IDamageable, IHealable
     {
         protected HeroCardData cardData;
@@ -136,7 +131,7 @@ namespace BastionCore.Combat
             levelBadge.sortingOrder = 30;
             levelBadge.rectTransform.sizeDelta = new Vector2(2.0f, 0.5f);
 
-            // Subtle glowing Synergy Combo Tether line (visible when paired with a nearby ally!)
+            // Synergy Combo Tether line (visible when paired with a nearby ally.)
             var tetherGo = new GameObject("SynergyTether");
             tetherGo.transform.SetParent(transform, false);
             synergyTether = tetherGo.AddComponent<LineRenderer>();
@@ -149,9 +144,7 @@ namespace BastionCore.Combat
             synergyTether.enabled = false;
         }
 
-        /// <summary>
-        /// Syncs this Hero's stats to its shared Class Level (called on spawn and whenever the Class upgrades!).
-        /// </summary>
+        // Syncs this Hero's stats to its shared Class Level (called on spawn and whenever the Class upgrades.).
         public void SyncToClassLevel(int targetLevel, bool showPopup = false)
         {
             while (level < targetLevel && level < maxLevel)
@@ -277,7 +270,7 @@ namespace BastionCore.Combat
             Vector2 desiredVelocity = Vector2.zero;
             if (IsMeleeInterceptor)
             {
-                // Melee Tanks/Bruisers aggressively charge forward to intercept monsters before they reach allies!
+                // Melee Tanks/Bruisers charge forward to intercept monsters before they reach allies.
                 float desiredEngage = Mathf.Max(0.85f, attackRange * 0.55f);
                 if (distToEnemy > desiredEngage)
                 {
@@ -385,12 +378,7 @@ namespace BastionCore.Combat
             hpBarFill.localScale = new Vector3(ratio, 1f, 1f);
         }
 
-        /// <summary>
-        /// Proximity Hero Synergy Combo System:
-        /// - Chroma Infusion (Chroma Painter + nearby Attacker): +20% DMG & attacks inflict BURN DoT!
-        /// - Frost Shatter (Frost Knight + Ranger/Clairvoyant/Chroma): +25% bonus DMG vs Slowed foes!
-        /// - Bastion Bulwark (Bastion Vanguard + Cleric/Artisan): +15% bonus Armor!
-        /// </summary>
+        // Proximity Hero Synergy Combo System: - Chroma Infusion (Chroma Painter + nearby Attacker):
         protected void UpdateSynergyCombos(float dt)
         {
             synergyCheckTimer -= dt;
@@ -613,10 +601,7 @@ namespace BastionCore.Combat
         }
     }
 
-    /// <summary>
-    /// Concrete Hero Subclass 4 (Melee Frost Bruiser — 310 HP + 15% Frost Armor):
-    /// Charges enemies and sweeps a crystalline Frost Halberd cleave that damages & slows all nearby enemies by 45%!
-    /// </summary>
+    // Concrete Hero Subclass 4 (Melee Frost Bruiser — 310 HP + 15% Frost Armor):
     public class FrostHero : HeroBase
     {
         private const float FrostArmor = 0.10f;
@@ -683,10 +668,7 @@ namespace BastionCore.Combat
         }
     }
 
-    /// <summary>
-    /// Concrete Hero Subclass 6 (TRUE MELEE SHIELD TANK — aligned with GI161 Week 3 Paladin Lab!):
-    /// Balanced 220 Base HP + 18% Shield Armor Reduction + Aggressive Melee Intercept + Wide Sword Cleave with Knockback.
-    /// </summary>
+    // Concrete Hero Subclass 6 ( MELEE SHIELD TANK — aligned with GI161 Week 3 Paladin Lab.):
     public class PaladinHero : HeroBase
     {
         private const float ShieldArmorReduction = 0.18f;
@@ -715,7 +697,7 @@ namespace BastionCore.Combat
             Vector2 dir = ((Vector2)target.transform.position - (Vector2)transform.position).normalized;
             if (bodyRenderer != null) bodyRenderer.flipX = dir.x < 0f;
 
-            // Wide Melee Greatsword Cleave + gentle knockback to hold the frontline!
+            // Wide Melee Greatsword Cleave + soft knockback to hold the frontline.
             float cleaveRadius = attackRange + 0.45f;
             List<EnemyBase> hits = new List<EnemyBase>();
             var enemies = waveManager.ActiveEnemies;
@@ -757,11 +739,7 @@ namespace BastionCore.Combat
         }
     }
 
-    /// <summary>
-    /// Concrete Hero Subclass 5 (Polymorphism + IHealable Interface from GI161 Week 3):
-    /// Balanced Lumina Cleric heals wounded HeroBase allies within its 3.6m aura (does NOT repair the Monolith Base).
-    /// When all nearby Heroes are at full HP, fires a modest radiant bolt at incoming enemies.
-    /// </summary>
+    // Concrete Hero Subclass 5 (Polymorphism + IHealable Interface from GI161 Week 3):
     public class HealerHero : HeroBase
     {
         protected override void ConfigureHeroVitals()
@@ -782,7 +760,7 @@ namespace BastionCore.Combat
             float lowestRatio = 0.995f;
             float sqrRange = attackRange * attackRange;
 
-            // Heals wounded Heroes ONLY (cannot infinitely repair the Monolith — use Gadgets to protect your base!)
+            // Heals wounded Heroes ONLY (cannot infinitely repair the Monolith — use Gadgets to protect your base.)
             var heroes = waveManager.GetActiveHeroes();
             for (int i = 0; i < heroes.Count; i++)
             {
@@ -832,7 +810,7 @@ namespace BastionCore.Combat
 
         protected override void ApplyUpgradeBonuses()
         {
-            // Nerfed Healer scaling: modest +12% heal, +5% speed, +8% HP so stacked Healers don't grant immortality!
+            // Nerfed Healer scaling: modest +12% heal, +5% speed, +8% HP so stacked Healers don't grant immortality.
             damage = Mathf.Round(damage * 1.12f + 1.5f);
             fireRate *= 1.05f;
             attackRange += 0.12f;
@@ -854,11 +832,7 @@ namespace BastionCore.Combat
         }
     }
 
-    /// <summary>
-    /// Concrete Hero Subclass 7 (Dedicated Tower Repair Class — Interface Segregation with IHealable):
-    /// Bastion Artisan repairs the Main Monolith Tower (MainTower : IHealable) while HealerHero mends Heroes!
-    /// Automatically walks back into repair range when the Monolith is damaged (unless manually ordered).
-    /// </summary>
+    // Concrete Hero Subclass 7 (Dedicated Tower Repair Class — Interface Segregation with IHealable):
     public class EngineerHero : HeroBase
     {
         protected override void ConfigureHeroVitals()
@@ -872,7 +846,7 @@ namespace BastionCore.Combat
 
         protected override void UpdateMovement(float dt)
         {
-            // When Monolith is damaged and no manual Right-Click order is active, walk back to repair the Monolith!
+            // When Monolith is damaged and no manual Right-Click order is active, walk back to repair the Monolith.
             if (!hasManualOrder && waveManager != null && waveManager.Tower != null && waveManager.Tower.NeedsHealing)
             {
                 Vector3 towerPos = waveManager.Tower.transform.position;

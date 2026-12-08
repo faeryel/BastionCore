@@ -17,11 +17,7 @@ namespace BastionCore.Combat
         Taunt
     }
 
-    /// <summary>
-    /// Deployable Taunt Beacon spawned by TauntGadget:
-    /// Implements IDamageable so monsters forced to aggro the beacon can attack and destroy it,
-    /// pulling pressure away from the Main Monolith during critical waves!
-    /// </summary>
+    // Deployable Taunt Beacon spawned by TauntGadget:
     public class TauntBeacon : MonoBehaviour, IDamageable
     {
         private float currentHealth;
@@ -165,11 +161,7 @@ namespace BastionCore.Combat
         }
     }
 
-    /// <summary>
-    /// OOP Polymorphism & Command Pattern (GI161):
-    /// Abstract TacticalGadget base class; concrete subclasses override Execute() to deliver
-    /// Bomb AoE, Frost Freeze, Stun Pulse, and Taunt Beacon battlefield abilities.
-    /// </summary>
+    // OOP Polymorphism & Command Pattern (GI161):
     public abstract class TacticalGadget
     {
         public abstract GadgetType Kind { get; }
@@ -385,10 +377,7 @@ namespace BastionCore.Combat
         }
     }
 
-    /// <summary>
-    /// Data Structure: Dictionary&lt;GadgetType, TacticalGadget&gt; + Observer Event.
-    /// Manages player gadget inventory, purchases in Post-Wave Shop, and live combat execution.
-    /// </summary>
+    // Data Structure: Dictionary<GadgetType, TacticalGadget> + Observer Event.
     public class TacticalGadgetManager
     {
         private readonly Dictionary<GadgetType, TacticalGadget> gadgets = new Dictionary<GadgetType, TacticalGadget>();
@@ -417,7 +406,7 @@ namespace BastionCore.Combat
         public void ResetForNewRun()
         {
             if (gadgets.Count == 0) Initialize();
-            // Give players 1 Bomb + 1 Taunt starter charges so they can immediately test tactical play on Wave 1!
+            // Give players 1 Bomb + 1 Taunt starter charges so they can immediately test tactical play on Wave 1.
             gadgets[GadgetType.Bomb].SetCharges(1);
             gadgets[GadgetType.Frost].SetCharges(0);
             gadgets[GadgetType.Stun].SetCharges(0);

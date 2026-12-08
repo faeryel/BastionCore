@@ -1,9 +1,6 @@
 namespace BastionCore.Interfaces
 {
-    /// <summary>
-    /// OOP Interface: Unified upgrade contract implemented by MainTower and all HeroBase subclasses.
-    /// The upgrade UI interacts with any selected unit via IUpgradeable without type-checking.
-    /// </summary>
+    // OOP Interface: Unified upgrade contract implemented by MainTower and all HeroBase subclasses.
     public interface IUpgradeable
     {
         string DisplayName { get; }

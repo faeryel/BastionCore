@@ -6,19 +6,13 @@ using UnityEngine;
 
 namespace BastionCore.Factories
 {
-    /// <summary>
-    /// GoF Factory Method Pattern (Abstract Creator — aligned with GI161 Week 9):
-    /// Eliminates monolithic switch-case instantiation by delegating concrete HeroBase creation
-    /// to dedicated Concrete Factory subclasses.
-    /// </summary>
+    // GoF Factory Method Pattern (Abstract Creator — aligned with GI161 Week 9):
     public abstract class HeroFactory
     {
         public abstract HeroCardData CreateCardData();
         protected abstract HeroBase AddConcreteHeroComponent(GameObject heroGo);
 
-        /// <summary>
-        /// Template method combining Factory Method creation with uniform dependency binding.
-        /// </summary>
+        // Template method combining Factory Method creation with uniform dependency binding.
         public HeroBase SpawnHero(
             HeroCardData data,
             Vector3 position,

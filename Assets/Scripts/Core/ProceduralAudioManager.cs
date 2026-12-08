@@ -2,10 +2,7 @@ using UnityEngine;
 
 namespace BastionCore.Core
 {
-    /// <summary>
-    /// Procedural WebGL-compatible audio synthesizer that generates clean mono SFX clips at runtime
-    /// with no external audio asset dependencies, plus volume control for the Settings panel.
-    /// </summary>
+    // Procedural WebGL-compatible audio synthesizer that generates clean mono SFX clips at runtime with no external audio asset dependencies, plus...
     public class ProceduralAudioManager : MonoBehaviour
     {
         private AudioSource sfxSource;
@@ -54,7 +51,7 @@ namespace BastionCore.Core
             bossWarningClip = SynthesizeSweep(0.55f, 140f, 92f, 0.32f, WaveForm.Square);
             gameOverClip = SynthesizeTwoTone(0.45f, 330f, 196f, 0.28f);
 
-            // Distinct unmistakable Hero Fallen mournful bell + horn descent
+            // Distinct clear Hero Fallen mournful bell + horn descent
             heroDeathClip = SynthesizeHeroDeathToll();
             countdownTickClip = SynthesizeTwoTone(0.11f, 587.33f, 659.25f, 0.24f);
             countdownGoClip = SynthesizeTwoTone(0.28f, 587.33f, 880f, 0.30f);
@@ -191,9 +188,7 @@ namespace BastionCore.Core
             return clip;
         }
 
-        /// <summary>
-        /// Unmistakable mournful dark-bell + low brass descent (E4 -> C4 -> A3) when a Hero falls in combat.
-        /// </summary>
+        // clear mournful dark-bell + low brass descent (E4 -> C4 -> A3) when a Hero falls in combat.
         private static AudioClip SynthesizeHeroDeathToll()
         {
             const int sampleRate = 22050;
@@ -222,10 +217,7 @@ namespace BastionCore.Core
             return clip;
         }
 
-        /// <summary>
-        /// Seamless 16-second procedural Dark-Fantasy Forest BGM & Ambient Breeze loop:
-        /// Warm D-minor/Dorian pad drone + gentle harp arpeggios + soft filtered forest wind.
-        /// </summary>
+        // 16-second procedural Dark-Fantasy Forest BGM & Ambient Breeze loop: Warm D-minor/Dorian pad drone + soft harp arpeggios + soft filtered forest wind.
         private static AudioClip SynthesizeForestAmbienceBGM()
         {
             const int sampleRate = 22050;
@@ -257,7 +249,7 @@ namespace BastionCore.Core
                            + Mathf.Sin(2f * Mathf.PI * ch[1] * t) * 0.25f
                            + Mathf.Sin(2f * Mathf.PI * ch[2] * t) * 0.20f) * padEnv * 0.16f;
 
-                // Gentle plucked harp arpeggio (8 notes per 4s bar = 0.5s per pluck)
+                // soft plucked harp arpeggio (8 notes per 4s bar = 0.5s per pluck)
                 int noteIdx = Mathf.FloorToInt(barT / 0.5f) % ch.Length;
                 float noteT = barT % 0.5f;
                 float pluckFreq = ch[(noteIdx + (bar % 2)) % ch.Length] * 2f;
@@ -271,7 +263,7 @@ namespace BastionCore.Core
                 float windLfo = 0.55f + 0.45f * Mathf.Sin(2f * Mathf.PI * (t / 8f));
                 float wind = windLp * windLfo * 0.14f;
 
-                // Seamless loop fade at extreme edges (0.15s)
+                // loop fade at extreme edges (0.15s)
                 float loopFade = Mathf.Clamp01(t / 0.15f) * Mathf.Clamp01((duration - t) / 0.15f);
                 data[i] = Mathf.Clamp((pad + harp + wind) * loopFade, -0.8f, 0.8f);
             }

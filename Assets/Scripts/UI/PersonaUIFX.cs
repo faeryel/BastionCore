@@ -5,11 +5,7 @@ using UnityEngine.UI;
 
 namespace BastionCore.UI
 {
-    /// <summary>
-    /// Persona 5-inspired uGUI Mesh Effect:
-    /// Skews the background Image quad cleanly (-9 to -11 deg) while leaving child TextMeshProUGUI
-    /// completely upright and razor-sharp for WCAG-friendly readability.
-    /// </summary>
+    // Persona 5-inspired uGUI Mesh Effect:
     [RequireComponent(typeof(Graphic))]
     public class PersonaSkew : BaseMeshEffect
     {
@@ -46,10 +42,7 @@ namespace BastionCore.UI
         }
     }
 
-    /// <summary>
-    /// Persona 5-inspired Snappy Micro-Interaction (140ms unscaled snap):
-    /// Slightly scales and tilts buttons on hover for energetic JRPG responsiveness.
-    /// </summary>
+    // Persona 5-inspired Snappy Micro-Interaction (140ms unscaled snap): Slightly scales and tilts buttons on hover for energetic JRPG responsiveness.
     public class PersonaButtonSnap : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler
     {
         public float HoverScale = 1.045f;

@@ -4,12 +4,7 @@ using UnityEngine;
 
 namespace BastionCore.Visuals
 {
-    /// <summary>
-    /// Renders the Clair Obscur pixel-art Forest Clearing battlefield:
-    /// lush mossy glade grass with wildflowers, an ancient stone sanctuary disc around the central Monolith,
-    /// an enclosing ring of pixel-art evergreen & crimson-autumn forest trees, mossy rocks,
-    /// drifting rose/gold leaves, and a crisp range indicator.
-    /// </summary>
+    // Renders the Clair Obscur pixel-art Forest Clearing battlefield:
     public class ArenaRenderer : MonoBehaviour
     {
         private SpriteRenderer rangeIndicator;
@@ -27,7 +22,7 @@ namespace BastionCore.Visuals
 
         public void BuildArena(float heroRingRadius, float spawnRadius)
         {
-            // 1. Hand-crafted 16:9 Pixel-Art Forest Clearing Backdrop (with godrays, cracked ruins & trees!)
+            // 1. Hand-crafted 16:9 Pixel-Art Forest Clearing Backdrop (with godrays, cracked ruins & trees.)
             var bgGo = new GameObject("ForestClearingGround");
             bgGo.transform.SetParent(transform, false);
             var bgSr = bgGo.AddComponent<SpriteRenderer>();
@@ -100,7 +95,7 @@ namespace BastionCore.Visuals
             Sprite[] treeVariants = { pineTree, emeraldOak, pineTree, crimsonTree, emeraldOak, goldTree };
             Sprite rockSprite = ProceduralSpriteFactory.GetPixelRockSprite();
 
-            // Place an organic outer ring of 30 trees framing the open clearing (leaving the center completely open!)
+            // Place an organic outer ring of 30 trees framing the open clearing (leaving the center completely open.)
             System.Random rng = new System.Random(2026);
             int treeCount = 30;
             for (int i = 0; i < treeCount; i++)

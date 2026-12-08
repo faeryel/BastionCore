@@ -7,12 +7,7 @@ using UnityEngine;
 
 namespace BastionCore.Enemies
 {
-    /// <summary>
-    /// Data Structure Core:
-    /// Uses Queue&lt;EnemySpawnEntry&gt; (FIFO) to schedule and dequeue enemy waves dynamically,
-    /// and List&lt;EnemyBase&gt; to track living enemies for defender targeting strategies.
-    /// Every 10th wave enqueues a BossEnemy!
-    /// </summary>
+    // Data Structure Core:
     public class WaveManager : MonoBehaviour
     {
         private readonly Queue<EnemySpawnEntry> spawnQueue = new Queue<EnemySpawnEntry>();
@@ -187,10 +182,7 @@ namespace BastionCore.Enemies
             }
         }
 
-        /// <summary>
-        /// Populates Queue&lt;EnemySpawnEntry&gt; with progressive wave composition and scaling.
-        /// Every 10 waves spawns a BossEnemy with guards.
-        /// </summary>
+        // Populates Queue<EnemySpawnEntry> with progressive wave composition and scaling. Every 10 waves spawns a BossEnemy with guards.
         private void BuildWaveQueue(int wave, bool isBossWave)
         {
             spawnQueue.Clear();
@@ -202,7 +194,7 @@ namespace BastionCore.Enemies
 
             if (isBossWave)
             {
-                // Spawn Boss early with dramatic entrance, followed by escort wave
+                // Spawn Boss early with entrance, followed by escort wave
                 spawnQueue.Enqueue(new EnemySpawnEntry(EnemyType.Boss, 0.6f, hpMult, spdMult));
                 totalEnemies = Mathf.Max(8, totalEnemies / 2);
             }

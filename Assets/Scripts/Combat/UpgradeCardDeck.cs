@@ -5,11 +5,7 @@ using UnityEngine;
 
 namespace BastionCore.Combat
 {
-    /// <summary>
-    /// OOP Polymorphic Post-Wave Relic / Upgrade Card:
-    /// After every wave, 3 random cards are drafted from UpgradeCardDeck for the player to choose 1!
-    /// Uses Action&lt;GameManager&gt; delegate (GI161 Week 5) + List Fisher-Yates Shuffle.
-    /// </summary>
+    // OOP Polymorphic Post-Wave Relic / Upgrade Card: After every wave, 3 random cards are drafted from UpgradeCardDeck for the player to choose 1.
     public sealed class UpgradeCardData
     {
         public string Title { get; }
