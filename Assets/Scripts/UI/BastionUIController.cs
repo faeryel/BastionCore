@@ -1107,9 +1107,9 @@ namespace BastionCore.UI
 
         private void BuildTitleScreen()
         {
-            titleScreen = UIHelper.CreatePanel(canvas.transform, "TitleScreen", BastionPalette.WithAlpha(BastionPalette.ScrimDark, 0.44f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, ornateFrame: false).gameObject;
+            titleScreen = UIHelper.CreatePanel(canvas.transform, "TitleScreen", BastionPalette.WithAlpha(BastionPalette.ScrimDark, 0.50f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, ornateFrame: false).gameObject;
 
-            // UI / Dark-Fantasy Gilded Minimalist Title Emblem with custom Art Deco Crest
+            // 1. Top Prestige Title Lockup (Gilded Crest + BASTION CORE + Expedition 33 Subtitle)
             Sprite crestSprite = UIHelper.GetTitleCrest();
             if (crestSprite != null)
             {
@@ -1119,40 +1119,86 @@ namespace BastionCore.UI
                 crestImg.sprite = crestSprite;
                 crestImg.preserveAspect = true;
                 crestImg.raycastTarget = false;
-                SetAnchored(crestImg.rectTransform, new Vector2(0.5f, 0.845f), new Vector2(0.5f, 0.845f), Vector2.zero, new Vector2(680f, 96f), new Vector2(0.5f, 0.5f));
+                SetAnchored(crestImg.rectTransform, new Vector2(0.5f, 0.895f), new Vector2(0.5f, 0.895f), Vector2.zero, new Vector2(680f, 92f), new Vector2(0.5f, 0.5f));
             }
             else
             {
-                UIHelper.CreatePanel(titleScreen.transform, "TopGoldRule", BastionPalette.WithAlpha(BastionPalette.GoldAccent, 0.72f), new Vector2(0.5f, 0.81f), new Vector2(0.5f, 0.81f), new Vector2(-280f, -1f), new Vector2(280f, 1f), ornateFrame: false);
+                UIHelper.CreatePanel(titleScreen.transform, "TopGoldRule", BastionPalette.WithAlpha(BastionPalette.GoldAccent, 0.72f), new Vector2(0.5f, 0.86f), new Vector2(0.5f, 0.86f), new Vector2(-280f, -1f), new Vector2(280f, 1f), ornateFrame: false);
             }
-            var botRule = UIHelper.CreatePanel(titleScreen.transform, "BotGoldRule", BastionPalette.WithAlpha(BastionPalette.GoldAccent, 0.72f), new Vector2(0.5f, 0.675f), new Vector2(0.5f, 0.675f), new Vector2(-220f, -1f), new Vector2(220f, 1f), ornateFrame: false);
 
-            var titleTmp = UIHelper.CreateText(titleScreen.transform, "GameTitle", "BASTION CORE", 94f, BastionPalette.GoldAccent, TextAlignmentOptions.Center, FontStyles.Bold);
-            SetAnchored(titleTmp.rectTransform, new Vector2(0.5f, 0.745f), new Vector2(0.5f, 0.745f), Vector2.zero, new Vector2(1150f, 118f), new Vector2(0.5f, 0.5f));
+            var titleTmp = UIHelper.CreateText(titleScreen.transform, "GameTitle", "BASTION CORE", 96f, BastionPalette.GoldAccent, TextAlignmentOptions.Center, FontStyles.Bold);
+            SetAnchored(titleTmp.rectTransform, new Vector2(0.5f, 0.795f), new Vector2(0.5f, 0.795f), Vector2.zero, new Vector2(1150f, 114f), new Vector2(0.5f, 0.5f));
             UIHelper.AddHardShadow(titleTmp.gameObject, BastionPalette.OutlineDark, 3f, -3f);
 
-            var subtitle = UIHelper.CreateText(titleScreen.transform, "Subtitle", "TACTICAL FOREST TOWER DEFENSE  •  7 HERO CLASSES  •  4 GADGETS", 20f, BastionPalette.TextPrimary, TextAlignmentOptions.Center, FontStyles.Bold);
-            SetAnchored(subtitle.rectTransform, new Vector2(0.5f, 0.635f), new Vector2(0.5f, 0.635f), Vector2.zero, new Vector2(1240f, 34f), new Vector2(0.5f, 0.5f));
+            UIHelper.CreatePanel(titleScreen.transform, "BotGoldRule", BastionPalette.WithAlpha(BastionPalette.GoldAccent, 0.75f), new Vector2(0.5f, 0.725f), new Vector2(0.5f, 0.725f), new Vector2(-260f, -1f), new Vector2(260f, 1f), ornateFrame: false);
 
-            titleBestWaveText = UIHelper.CreateText(titleScreen.transform, "BestWave", "", 18f, BastionPalette.GoldAccent, TextAlignmentOptions.Center, FontStyles.Bold);
-            SetAnchored(titleBestWaveText.rectTransform, new Vector2(0.5f, 0.585f), new Vector2(0.5f, 0.585f), Vector2.zero, new Vector2(760f, 28f), new Vector2(0.5f, 0.5f));
+            var subtitle = UIHelper.CreateText(titleScreen.transform, "Subtitle", "EXPEDITION 33 INSPIRED  •  ENDLESS TACTICAL TOWER DEFENSE", 19f, BastionPalette.TextPrimary, TextAlignmentOptions.Center, FontStyles.Bold);
+            SetAnchored(subtitle.rectTransform, new Vector2(0.5f, 0.690f), new Vector2(0.5f, 0.690f), Vector2.zero, new Vector2(1100f, 30f), new Vector2(0.5f, 0.5f));
 
-            // Primary CTA (Antique Gold Gilded Button)
+            // Record Badge Pill
+            var bestPill = UIHelper.CreatePanel(titleScreen.transform, "BestWavePill", BastionPalette.WithAlpha(BastionPalette.PanelBg, 0.88f), new Vector2(0.5f, 0.632f), new Vector2(0.5f, 0.632f), new Vector2(-210f, -18f), new Vector2(210f, 18f), ornateFrame: true);
+            titleBestWaveText = UIHelper.CreateText(bestPill, "BestWave", "NEW EXPEDITION READY", 16f, BastionPalette.GoldAccent, TextAlignmentOptions.Center, FontStyles.Bold);
+            UIHelper.StretchFull(titleBestWaveText.rectTransform, 12f, 2f);
+
+            // 2. Main Menu Action Buttons (Primary Gold CTA + Secondary Row: Guide & BGM Toggle)
             var playBtn = UIHelper.CreateButton(titleScreen.transform, "PlayButton", "BEGIN EXPEDITION", BastionPalette.GoldAccent, BastionPalette.OutlineDark, 28f, out _);
-            SetAnchored(playBtn.GetComponent<RectTransform>(), new Vector2(0.5f, 0.35f), new Vector2(0.5f, 0.35f), Vector2.zero, new Vector2(390f, 70f), new Vector2(0.5f, 0.5f));
+            SetAnchored(playBtn.GetComponent<RectTransform>(), new Vector2(0.5f, 0.365f), new Vector2(0.5f, 0.365f), Vector2.zero, new Vector2(420f, 68f), new Vector2(0.5f, 0.5f));
             playBtn.onClick.AddListener(() =>
             {
                 TriggerFade();
                 gameManager.StartNewRun();
             });
 
-            // Secondary Onboarding CTA (Translucent Obsidian Button)
-            var guideBtn = UIHelper.CreateButton(titleScreen.transform, "HowToPlayBtn", "HOW TO PLAY  [H]", BastionPalette.PanelBg, BastionPalette.TextPrimary, 19f, out _);
-            SetAnchored(guideBtn.GetComponent<RectTransform>(), new Vector2(0.5f, 0.245f), new Vector2(0.5f, 0.245f), Vector2.zero, new Vector2(280f, 46f), new Vector2(0.5f, 0.5f));
+            var guideBtn = UIHelper.CreateButton(titleScreen.transform, "HowToPlayBtn", "HOW TO PLAY  [H]", BastionPalette.PanelBg, BastionPalette.TextPrimary, 17.5f, out _);
+            SetAnchored(guideBtn.GetComponent<RectTransform>(), new Vector2(0.5f, 0.270f), new Vector2(0.5f, 0.270f), new Vector2(-108f, 0f), new Vector2(204f, 46f), new Vector2(0.5f, 0.5f));
             guideBtn.onClick.AddListener(ToggleHelpModal);
 
-            titlePromptText = UIHelper.CreateText(titleScreen.transform, "Prompt", "PRESS SPACE OR CLICK TO LAUNCH WAVE 1  •  [1-3] HEROES  [Q/W/E/T] GADGETS  [R-CLICK] MOVE", 15f, BastionPalette.TextMuted, TextAlignmentOptions.Center, FontStyles.Bold);
-            SetAnchored(titlePromptText.rectTransform, new Vector2(0.5f, 0.16f), new Vector2(0.5f, 0.16f), Vector2.zero, new Vector2(1140f, 28f), new Vector2(0.5f, 0.5f));
+            var titleBgmBtn = UIHelper.CreateButton(titleScreen.transform, "TitleBgmBtn", "MUSIC: ON", BastionPalette.PanelBg, BastionPalette.SuccessGreen, 17.5f, out TextMeshProUGUI titleBgmLbl);
+            SetAnchored(titleBgmBtn.GetComponent<RectTransform>(), new Vector2(0.5f, 0.270f), new Vector2(0.5f, 0.270f), new Vector2(108f, 0f), new Vector2(204f, 46f), new Vector2(0.5f, 0.5f));
+            titleBgmBtn.onClick.AddListener(() =>
+            {
+                gameManager.Audio?.ToggleBgm();
+                bool on = gameManager.Audio == null || gameManager.Audio.IsBgmEnabled;
+                titleBgmLbl.text = on ? "MUSIC: ON" : "MUSIC: OFF";
+                titleBgmLbl.color = on ? BastionPalette.SuccessGreen : BastionPalette.TextMuted;
+                if (bgmBtnLabel != null)
+                {
+                    bgmBtnLabel.text = on ? "BGM: ON" : "BGM: OFF";
+                    bgmBtnLabel.color = on ? BastionPalette.SuccessGreen : BastionPalette.TextMuted;
+                }
+            });
+
+            // 3. 7-Class Expedition Hero Showcase Strip
+            var showcaseBar = UIHelper.CreatePanel(titleScreen.transform, "HeroShowcaseStrip", BastionPalette.WithAlpha(BastionPalette.PanelBg, 0.86f), new Vector2(0.5f, 0.145f), new Vector2(0.5f, 0.145f), new Vector2(-560f, -46f), new Vector2(560f, 46f), ornateFrame: true);
+            HeroClassType[] showcaseOrder =
+            {
+                HeroClassType.Paladin, HeroClassType.Frost, HeroClassType.Archer,
+                HeroClassType.Mage, HeroClassType.Lightning, HeroClassType.Healer, HeroClassType.Engineer
+            };
+            string[] shortNames = { "Vanguard", "Frostblade", "Marksman", "Painter", "Arcanist", "Mender", "Artisan" };
+            for (int i = 0; i < showcaseOrder.Length; i++)
+            {
+                float x0 = i / (float)showcaseOrder.Length;
+                float x1 = (i + 1) / (float)showcaseOrder.Length;
+                var cell = UIHelper.CreatePanel(showcaseBar, $"Showcase_{showcaseOrder[i]}", BastionPalette.WithAlpha(BastionPalette.PanelCardBg, 0.72f), new Vector2(x0, 0f), new Vector2(x1, 1f), new Vector2(5f, 8f), new Vector2(-5f, -8f), ornateFrame: false);
+                UIHelper.CreatePanel(cell, "TopAccent", GetClassColor(showcaseOrder[i]), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -3f), Vector2.zero, ornateFrame: false);
+
+                var pGo = new GameObject("Icon", typeof(RectTransform), typeof(Image));
+                pGo.transform.SetParent(cell, false);
+                var pImg = pGo.GetComponent<Image>();
+                pImg.sprite = GetHeroPortrait(showcaseOrder[i]);
+                pImg.preserveAspect = true;
+                pImg.raycastTarget = false;
+                SetAnchored(pImg.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -29f), new Vector2(44f, 44f), new Vector2(0.5f, 0.5f));
+
+                var nLbl = UIHelper.CreateText(cell, "Name", shortNames[i], 12.5f, BastionPalette.TextPrimary, TextAlignmentOptions.Center, FontStyles.Bold);
+                SetAnchored(nLbl.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 12f), new Vector2(-6f, 18f), new Vector2(0.5f, 0.5f));
+            }
+
+            // 4. Bottom Feature & Controls Footer Strip
+            var footer = UIHelper.CreatePanel(titleScreen.transform, "TitleFooter", BastionPalette.WithAlpha(BastionPalette.OutlineDark, 0.84f), new Vector2(0f, 0f), new Vector2(1f, 0f), Vector2.zero, new Vector2(0f, 38f), ornateFrame: false);
+            titlePromptText = UIHelper.CreateText(footer, "Prompt", "PRESS [SPACE] TO BEGIN  •  7 CLASSES (MAX 2/CLASS)  •  14 PERKS (EVERY 5 WAVES)  •  4 GADGETS  •  HERO SYNERGY COMBOS", 14f, BastionPalette.TextMuted, TextAlignmentOptions.Center, FontStyles.Bold);
+            UIHelper.StretchFull(titlePromptText.rectTransform, 16f, 2f);
         }
 
         private void BuildPauseScreen()
