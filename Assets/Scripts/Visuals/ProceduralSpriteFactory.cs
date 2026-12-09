@@ -649,9 +649,39 @@ namespace BastionCore.Visuals
             return g.Build(key, 36);
         }
 
+        private static Sprite LoadResSpriteWithPpu(string resPath, float ppu)
+        {
+            string cacheKey = $"VFX_RES_{resPath}_{ppu:0}";
+            if (Cache.TryGetValue(cacheKey, out Sprite hit) && hit != null) return hit;
+
+            Texture2D tex = Resources.Load<Texture2D>(resPath);
+            if (tex == null)
+            {
+                Sprite spLoaded = Resources.Load<Sprite>(resPath);
+                if (spLoaded != null) tex = spLoaded.texture;
+            }
+            if (tex == null) return null;
+
+            tex.filterMode = FilterMode.Bilinear;
+            tex.wrapMode = TextureWrapMode.Clamp;
+            Sprite created = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), ppu);
+            Cache[cacheKey] = created;
+            return created;
+        }
+
         public static Sprite GetMeleeSlashSprite(string key, Color outerColor, Color coreColor)
         {
             if (Cache.TryGetValue(key, out Sprite cached) && cached != null) return cached;
+
+            string res = (key != null && key.IndexOf("Frost", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                ? "Sprites/vfx_slash_frost"
+                : "Sprites/vfx_slash_gold";
+            Sprite custom = LoadResSpriteWithPpu(res, 154f);
+            if (custom != null)
+            {
+                Cache[key] = custom;
+                return custom;
+            }
 
             var pc = new PixelCanvas(40, 40);
             for (int y = 0; y < 40; y++)
@@ -679,6 +709,21 @@ namespace BastionCore.Visuals
         {
             string key = $"HD_Proj_{projKey}";
             if (Cache.TryGetValue(key, out Sprite cached) && cached != null) return cached;
+
+            string resPath = projKey switch
+            {
+                "Arrow" => "Sprites/vfx_proj_arrow",
+                "MageOrb" => "Sprites/vfx_proj_fireball",
+                "Frost" => "Sprites/vfx_proj_frost",
+                _ => "Sprites/vfx_proj_tower"
+            };
+            float ppu = projKey == "MageOrb" ? 128f : 120f;
+            Sprite custom = LoadResSpriteWithPpu(resPath, ppu);
+            if (custom != null)
+            {
+                Cache[key] = custom;
+                return custom;
+            }
 
             var pc = new PixelCanvas(20, 14);
             switch (projKey)
@@ -843,6 +888,16 @@ namespace BastionCore.Visuals
         {
             if (Cache.TryGetValue(key, out Sprite cached) && cached != null) return cached;
 
+            if (key == "AoE_Ring_PA" || key == "TauntAuraRing")
+            {
+                Sprite customRing = LoadResSpriteWithPpu("Sprites/vfx_explosion_ring", 256f);
+                if (customRing != null)
+                {
+                    Cache[key] = customRing;
+                    return customRing;
+                }
+            }
+
             Texture2D tex = CreatePointTexture(size, size);
             float inv = 1f / size;
             for (int y = 0; y < size; y++)
@@ -947,6 +1002,13 @@ namespace BastionCore.Visuals
         {
             const string key = "TauntBeacon_32";
             if (Cache.TryGetValue(key, out Sprite cached) && cached != null) return cached;
+
+            Sprite custom = LoadResSpriteWithPpu("Sprites/vfx_taunt_beacon", 180f);
+            if (custom != null)
+            {
+                Cache[key] = custom;
+                return custom;
+            }
 
             var c = new PixelCanvas(32, 32);
             Color ink = BastionPalette.OutlineDark;
