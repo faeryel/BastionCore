@@ -1109,20 +1109,6 @@ namespace BastionCore.UI
         {
             titleScreen = UIHelper.CreatePanel(canvas.transform, "TitleScreen", BastionPalette.WithAlpha(BastionPalette.ScrimDark, 0.50f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, ornateFrame: false).gameObject;
 
-            // Dedicated 16:9 Main Menu Key Art Background (auto-loads Resources/UI/ui_title_bg)
-            Texture2D titleBgTex = Resources.Load<Texture2D>("UI/ui_title_bg");
-            if (titleBgTex != null)
-            {
-                titleBgTex.filterMode = FilterMode.Bilinear;
-                var bgGo = new GameObject("TitleKeyArtBg", typeof(RectTransform), typeof(Image));
-                bgGo.transform.SetParent(titleScreen.transform, false);
-                var bgImg = bgGo.GetComponent<Image>();
-                bgImg.sprite = Sprite.Create(titleBgTex, new Rect(0, 0, titleBgTex.width, titleBgTex.height), new Vector2(0.5f, 0.5f), 100f);
-                bgImg.preserveAspect = false;
-                bgImg.raycastTarget = false;
-                UIHelper.StretchFull(bgImg.rectTransform);
-            }
-
             // 1. Top Prestige Title Lockup (Gilded Crest + BASTION CORE + Expedition 33 Subtitle)
             Sprite crestSprite = UIHelper.GetTitleCrest();
             if (crestSprite != null)
