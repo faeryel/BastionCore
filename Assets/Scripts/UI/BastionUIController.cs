@@ -1146,7 +1146,7 @@ namespace BastionCore.UI
 
                 UIHelper.CreatePanel(titleScreen.transform, "BotGoldRule", BastionPalette.WithAlpha(BastionPalette.GoldAccent, 0.75f), new Vector2(0.5f, 0.725f), new Vector2(0.5f, 0.725f), new Vector2(-260f, -1f), new Vector2(260f, 1f), ornateFrame: false);
 
-                var subtitle = UIHelper.CreateText(titleScreen.transform, "Subtitle", "EXPEDITION 33 INSPIRED  •  ENDLESS TACTICAL TOWER DEFENSE", 19f, BastionPalette.TextPrimary, TextAlignmentOptions.Center, FontStyles.Bold);
+                var subtitle = UIHelper.CreateText(titleScreen.transform, "Subtitle", "ENDLESS TACTICAL TOWER DEFENSE", 19f, BastionPalette.TextPrimary, TextAlignmentOptions.Center, FontStyles.Bold);
                 SetAnchored(subtitle.rectTransform, new Vector2(0.5f, 0.690f), new Vector2(0.5f, 0.690f), Vector2.zero, new Vector2(1100f, 30f), new Vector2(0.5f, 0.5f));
             }
 
