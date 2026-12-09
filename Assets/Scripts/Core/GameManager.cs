@@ -14,6 +14,7 @@ namespace BastionCore.Core
     {
         public const int RerollCost = 15;
         public const int MaxActiveHeroes = 10;
+        public const int MaxPerHeroClass = 2;
         public const int PerkWaveInterval = 5;
         public const float HeroRingRadius = 2.65f;
 
@@ -256,6 +257,12 @@ namespace BastionCore.Core
                 return;
             }
 
+            if (CountDeployedOfClass(card.HeroType) >= MaxPerHeroClass)
+            {
+                floatingText?.Show(Vector3.up * 1.1f, $"MAX {MaxPerHeroClass}x {card.CardTitle.ToUpper()}!", BastionPalette.DangerRed, 3.0f, 0.85f);
+                return;
+            }
+
             CancelArmedGadget();
             selectedCardIndex = cardIndex;
             ShowPlacementGhost(card);
@@ -329,6 +336,7 @@ namespace BastionCore.Core
             if (activeHeroes.Count >= MaxActiveHeroes) return false;
 
             HeroCardData card = heroCardDeck.CurrentOffer[selectedCardIndex];
+            if (CountDeployedOfClass(card.HeroType) >= MaxPerHeroClass) return false;
             if (!economyManager.TrySpendCoins(card.CoinCost)) return false;
 
             Vector3 safePos = HeroBase.ClampToArena(worldPosition);
@@ -432,6 +440,27 @@ namespace BastionCore.Core
         {
             mainTower.ApplyStatRelic(1f, 1f, flatBonus);
             for (int i = 0; i < activeHeroes.Count; i++) activeHeroes[i].ApplyStatRelic(1f, 1f, flatBonus);
+        }
+
+        public void GrantAllGadgetCharges(int amount)
+        {
+            var all = gadgetManager.AllGadgets;
+            for (int i = 0; i < all.Count; i++)
+            {
+                all[i].AddCharge(amount);
+            }
+            OnGadgetSelectionChanged?.Invoke();
+        }
+
+        public void HealAllHeroesFull()
+        {
+            for (int i = 0; i < activeHeroes.Count; i++)
+            {
+                if (activeHeroes[i] != null && activeHeroes[i].IsAlive)
+                {
+                    activeHeroes[i].HealPercent(1f);
+                }
+            }
         }
 
         private void HandleHeroClassUpgraded(HeroClassType heroType, int newLevel)

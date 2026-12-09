@@ -1514,12 +1514,14 @@ namespace BastionCore.UI
                 slot.Root.SetActive(true);
                 HeroCardData card = offer[i];
                 bool selected = gameManager.SelectedCardIndex == i;
-                bool affordable = gameManager.Economy.CanAfford(card.CoinCost) && !atHeroCap;
+                int classDeployed = gameManager.CountDeployedOfClass(card.HeroType);
+                bool atClassCap = classDeployed >= GameManager.MaxPerHeroClass;
+                bool affordable = gameManager.Economy.CanAfford(card.CoinCost) && !atHeroCap && !atClassCap;
                 int classLv = gameManager.ClassUpgrades.GetClassLevel(card.HeroType);
 
                 slot.HeaderStrip.color = card.ThemeColor;
                 slot.Portrait.sprite = GetHeroPortrait(card.HeroType);
-                slot.Title.text = card.CardTitle;
+                slot.Title.text = $"{card.CardTitle} ({classDeployed}/{GameManager.MaxPerHeroClass})";
                 slot.RoleTag.text = $"[{card.RoleTag}]  •  Lv.{classLv}";
                 slot.RoleTag.color = card.ThemeColor;
                 slot.Stats.text = card.HeroType == HeroClassType.Healer
@@ -1528,8 +1530,13 @@ namespace BastionCore.UI
                         ? $"REPAIR {card.BaseDamage:0} • SPD {card.BaseFireRate:0.0}"
                         : $"DMG {card.BaseDamage:0} • SPD {card.BaseFireRate:0.0}";
 
-                // Accessibility Week 6: Never rely on color alone — show explicit "NEED Xg" / "FULL" text + dim opacity
-                if (atHeroCap)
+                // Accessibility Week 6: Never rely on color alone — show explicit "NEED Xg" / "MAX 2/2" / "FULL" text + dim opacity
+                if (atClassCap)
+                {
+                    slot.Cost.text = $"MAX {GameManager.MaxPerHeroClass}/{GameManager.MaxPerHeroClass}";
+                    slot.Cost.color = BastionPalette.DangerRed;
+                }
+                else if (atHeroCap)
                 {
                     slot.Cost.text = "FULL";
                     slot.Cost.color = BastionPalette.DangerRed;

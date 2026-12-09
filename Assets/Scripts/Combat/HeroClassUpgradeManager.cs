@@ -163,13 +163,13 @@ namespace BastionCore.Combat
             upgrades.Clear();
             orderedList.Clear();
 
-            Register(HeroClassType.Paladin,   "Bastion Vanguard", BastionPalette.HeroPaladin,   45, economy);
-            Register(HeroClassType.Frost,     "Frost Knight",     BastionPalette.HeroFrost,     48, economy);
-            Register(HeroClassType.Archer,    "Lumina Ranger",    BastionPalette.HeroArcher,    40, economy);
-            Register(HeroClassType.Mage,      "Chroma Painter",   BastionPalette.HeroMage,      50, economy);
-            Register(HeroClassType.Lightning, "Clairvoyant",      BastionPalette.HeroLightning, 55, economy);
-            Register(HeroClassType.Healer,    "Lumina Cleric",    BastionPalette.HeroHealer,    48, economy);
-            Register(HeroClassType.Engineer,  "Bastion Artisan",  BastionPalette.HeroEngineer,  50, economy);
+            Register(HeroClassType.Paladin,   "Lumiere Vanguard",     BastionPalette.HeroPaladin,   45, economy);
+            Register(HeroClassType.Frost,     "Monolith Frostblade",  BastionPalette.HeroFrost,     48, economy);
+            Register(HeroClassType.Archer,    "Lumina Marksman",      BastionPalette.HeroArcher,    40, economy);
+            Register(HeroClassType.Mage,      "Chroma Painter",       BastionPalette.HeroMage,      50, economy);
+            Register(HeroClassType.Lightning, "Clairvoyant Arcanist", BastionPalette.HeroLightning, 55, economy);
+            Register(HeroClassType.Healer,    "Lumina Mender",        BastionPalette.HeroHealer,    48, economy);
+            Register(HeroClassType.Engineer,  "Monolith Artisan",     BastionPalette.HeroEngineer,  50, economy);
         }
 
         private void Register(HeroClassType type, string name, Color color, int baseCost, EconomyManager economy)

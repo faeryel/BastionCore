@@ -91,6 +91,67 @@ namespace BastionCore.Combat
                 "All deployed Heroes & Monolith gain +18% Attack Damage.",
                 BastionPalette.HeroMage,
                 gm => gm.ApplyGlobalDamageRelic(1.18f)));
+
+            pool.Add(new UpgradeCardData(
+                "Pictos: Rapid Brushwork",
+                "HASTE RELIC",
+                "Main Monolith gains +28% Attack Speed permanently.",
+                BastionPalette.HeroArcher,
+                gm => gm.Tower.ApplyStatRelic(1f, 1.28f, 0f)));
+
+            pool.Add(new UpgradeCardData(
+                "Lumiere War Chest",
+                "FORTUNE RELIC",
+                "Receive +120 Gold immediately & +1 charge to ALL 4 Gadgets.",
+                BastionPalette.GoldAccent,
+                gm =>
+                {
+                    gm.Economy.AddCoins(120);
+                    gm.GrantAllGadgetCharges(1);
+                }));
+
+            pool.Add(new UpgradeCardData(
+                "Aegis of Expedition 33",
+                "VITALITY RELIC",
+                "Restore 100% HP to ALL deployed Heroes and +45 Max Monolith HP.",
+                BastionPalette.SuccessGreen,
+                gm =>
+                {
+                    gm.HealAllHeroesFull();
+                    gm.Tower.ApplyRelicHealthBonus(45f, 0.30f);
+                }));
+
+            pool.Add(new UpgradeCardData(
+                "Chroma Resonance",
+                "OFFENSE RELIC",
+                "Main Monolith & all Heroes gain +14% DMG and +10% Attack Speed.",
+                BastionPalette.HeroMage,
+                gm =>
+                {
+                    gm.ApplyGlobalDamageRelic(1.14f);
+                    gm.ApplyGlobalFireRateRelic(1.10f);
+                }));
+
+            pool.Add(new UpgradeCardData(
+                "Monolith Overcharge",
+                "TOWER RELIC",
+                "Main Monolith gains +30% Attack Damage & +1.2m Attack Range.",
+                BastionPalette.TowerPrimary,
+                gm => gm.Tower.ApplyStatRelic(1.30f, 1f, 1.2f)));
+
+            pool.Add(new UpgradeCardData(
+                "Nevron Bounty",
+                "FORTUNE RELIC",
+                "Permanently earn +35% Gold from all future enemy kills.",
+                BastionPalette.GoldAccent,
+                gm => gm.Economy.AddCoinMultiplier(0.35f)));
+
+            pool.Add(new UpgradeCardData(
+                "Tactical Arsenal",
+                "GADGET RELIC",
+                "Gain +2 charges to Bomb, Frost Nova, Stun Pulse & Taunt Beacon.",
+                BastionPalette.HeroLightning,
+                gm => gm.GrantAllGadgetCharges(2)));
         }
 
         public IReadOnlyList<UpgradeCardData> DrawThreeCards()

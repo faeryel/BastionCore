@@ -36,7 +36,7 @@ namespace BastionCore.Factories
     {
         public override HeroCardData CreateCardData() => new HeroCardData(
             HeroClassType.Archer,
-            "Lumina Ranger",
+            "Lumina Marksman",
             "FAST DPS",
             "Rapid Lumina arrows with long reach.",
             45,
@@ -66,7 +66,7 @@ namespace BastionCore.Factories
     {
         public override HeroCardData CreateCardData() => new HeroCardData(
             HeroClassType.Lightning,
-            "Clairvoyant",
+            "Clairvoyant Arcanist",
             "CHAIN ZAP",
             "Arcs chroma lightning across 3 enemies.",
             75,
@@ -81,7 +81,7 @@ namespace BastionCore.Factories
     {
         public override HeroCardData CreateCardData() => new HeroCardData(
             HeroClassType.Paladin,
-            "Bastion Vanguard",
+            "Lumiere Vanguard",
             "MELEE TANK",
             "220 HP Shield Tank (18% Armor). Intercepts & cleaves enemies!",
             55,
@@ -96,7 +96,7 @@ namespace BastionCore.Factories
     {
         public override HeroCardData CreateCardData() => new HeroCardData(
             HeroClassType.Frost,
-            "Frost Knight",
+            "Monolith Frostblade",
             "MELEE BRUISER",
             "165 HP Ice Halberd Knight (10% Armor). Cleaves & slows 45%!",
             60,
@@ -111,7 +111,7 @@ namespace BastionCore.Factories
     {
         public override HeroCardData CreateCardData() => new HeroCardData(
             HeroClassType.Healer,
-            "Lumina Cleric",
+            "Lumina Mender",
             "HEALER",
             "Mends nearby wounded Heroes (3.6m aura). Cannot repair Monolith.",
             70,
@@ -126,7 +126,7 @@ namespace BastionCore.Factories
     {
         public override HeroCardData CreateCardData() => new HeroCardData(
             HeroClassType.Engineer,
-            "Bastion Artisan",
+            "Monolith Artisan",
             "TOWER REPAIR",
             "Walks to the Monolith to repair its HP (+10/pulse) via IHealable!",
             70,
