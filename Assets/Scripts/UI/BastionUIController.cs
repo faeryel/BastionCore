@@ -313,17 +313,23 @@ namespace BastionCore.UI
             SetAnchored(pauseBtn.GetComponent<RectTransform>(), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-16f, 0f), new Vector2(106f, 44f), new Vector2(1f, 0.5f));
             pauseBtn.onClick.AddListener(() => gameManager.TogglePause());
 
-            // 4-Second Wave Prep Countdown Overlay Banner (allows deploying initial Heroes before Wave 1 spawns.)
+            // 4-Second Wave Prep Countdown centered on screen (lets player deploy initial Heroes before Wave 1 spawns)
             var prepRt = UIHelper.CreatePanel(
-                hudRoot.transform, "WavePrepCountdown", BastionPalette.WithAlpha(BastionPalette.PanelBg, 0.94f),
-                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(-360f, -166f), new Vector2(360f, -94f));
+                hudRoot.transform, "WavePrepCountdown", BastionPalette.WithAlpha(BastionPalette.PanelBg, 0.88f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(-240f, -112f), new Vector2(240f, 112f));
+            prepRt.GetComponent<Image>().raycastTarget = false;
             prepCountdownPanel = prepRt.gameObject;
-            prepCountdownText = UIHelper.CreateText(prepRt, "PrepText", "WAVE 1 INCOMING IN 4s  •  DEPLOY YOUR HEROES!", 20f, BastionPalette.GoldAccent, TextAlignmentOptions.Left, FontStyles.Bold);
-            SetAnchored(prepCountdownText.rectTransform, new Vector2(0f, 0.5f), new Vector2(0.75f, 0.5f), new Vector2(22f, 0f), new Vector2(0f, 42f), new Vector2(0f, 0.5f));
 
-            var skipPrepBtn = UIHelper.CreateButton(prepRt, "StartNowBtn", "START [SPACE]", BastionPalette.GoldAccent, BastionPalette.OutlineDark, 14f, out _);
-            SetAnchored(skipPrepBtn.GetComponent<RectTransform>(), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-16f, 0f), new Vector2(150f, 42f), new Vector2(1f, 0.5f));
+            var prepLabel = UIHelper.CreateText(prepRt, "PrepHeader", "WAVE 1 INCOMING  •  DEPLOY YOUR HEROES!", 17f, BastionPalette.TextPrimary, TextAlignmentOptions.Center, FontStyles.Bold);
+            SetAnchored(prepLabel.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -28f), new Vector2(-24f, 26f), new Vector2(0.5f, 0.5f));
+
+            prepCountdownText = UIHelper.CreateText(prepRt, "PrepText", "4", 78f, BastionPalette.GoldAccent, TextAlignmentOptions.Center, FontStyles.Bold);
+            SetAnchored(prepCountdownText.rectTransform, new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), new Vector2(0f, 8f), new Vector2(-24f, 88f), new Vector2(0.5f, 0.5f));
+            UIHelper.AddHardShadow(prepCountdownText.gameObject, BastionPalette.OutlineDark, 3f, -3f);
+
+            var skipPrepBtn = UIHelper.CreateButton(prepRt, "StartNowBtn", "START NOW  [SPACE]", BastionPalette.GoldAccent, BastionPalette.OutlineDark, 15f, out _);
+            SetAnchored(skipPrepBtn.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 32f), new Vector2(210f, 40f), new Vector2(0.5f, 0.5f));
             skipPrepBtn.onClick.AddListener(() => gameManager.SkipWavePrepCountdown());
             prepCountdownPanel.SetActive(false);
 
@@ -1805,7 +1811,7 @@ namespace BastionCore.UI
             if (show)
             {
                 int sec = Mathf.CeilToInt(remaining);
-                prepCountdownText.text = $"WAVE 1 INCOMING IN {sec}s  •  DEPLOY YOUR HEROES!";
+                prepCountdownText.text = $"{sec}";
             }
         }
 
