@@ -1109,31 +1109,46 @@ namespace BastionCore.UI
         {
             titleScreen = UIHelper.CreatePanel(canvas.transform, "TitleScreen", BastionPalette.WithAlpha(BastionPalette.ScrimDark, 0.50f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, ornateFrame: false).gameObject;
 
-            // 1. Top Prestige Title Lockup (Gilded Crest + BASTION CORE + Expedition 33 Subtitle)
-            Sprite crestSprite = UIHelper.GetTitleCrest();
-            if (crestSprite != null)
+            // 1. Top Prestige Game Logo (auto-loads transparent PNG Resources/UI/ui_game_logo)
+            Texture2D logoTex = Resources.Load<Texture2D>("UI/ui_game_logo");
+            if (logoTex != null)
             {
-                var crestGo = new GameObject("TitleCrest", typeof(RectTransform), typeof(Image));
-                crestGo.transform.SetParent(titleScreen.transform, false);
-                var crestImg = crestGo.GetComponent<Image>();
-                crestImg.sprite = crestSprite;
-                crestImg.preserveAspect = true;
-                crestImg.raycastTarget = false;
-                SetAnchored(crestImg.rectTransform, new Vector2(0.5f, 0.895f), new Vector2(0.5f, 0.895f), Vector2.zero, new Vector2(680f, 92f), new Vector2(0.5f, 0.5f));
+                logoTex.filterMode = FilterMode.Bilinear;
+                var logoGo = new GameObject("GameLogoImage", typeof(RectTransform), typeof(Image));
+                logoGo.transform.SetParent(titleScreen.transform, false);
+                var logoImg = logoGo.GetComponent<Image>();
+                logoImg.sprite = Sprite.Create(logoTex, new Rect(0, 0, logoTex.width, logoTex.height), new Vector2(0.5f, 0.5f), 100f);
+                logoImg.preserveAspect = true;
+                logoImg.raycastTarget = false;
+                SetAnchored(logoImg.rectTransform, new Vector2(0.5f, 0.80f), new Vector2(0.5f, 0.80f), Vector2.zero, new Vector2(980f, 322f), new Vector2(0.5f, 0.5f));
             }
             else
             {
-                UIHelper.CreatePanel(titleScreen.transform, "TopGoldRule", BastionPalette.WithAlpha(BastionPalette.GoldAccent, 0.72f), new Vector2(0.5f, 0.86f), new Vector2(0.5f, 0.86f), new Vector2(-280f, -1f), new Vector2(280f, 1f), ornateFrame: false);
+                Sprite crestSprite = UIHelper.GetTitleCrest();
+                if (crestSprite != null)
+                {
+                    var crestGo = new GameObject("TitleCrest", typeof(RectTransform), typeof(Image));
+                    crestGo.transform.SetParent(titleScreen.transform, false);
+                    var crestImg = crestGo.GetComponent<Image>();
+                    crestImg.sprite = crestSprite;
+                    crestImg.preserveAspect = true;
+                    crestImg.raycastTarget = false;
+                    SetAnchored(crestImg.rectTransform, new Vector2(0.5f, 0.895f), new Vector2(0.5f, 0.895f), Vector2.zero, new Vector2(680f, 92f), new Vector2(0.5f, 0.5f));
+                }
+                else
+                {
+                    UIHelper.CreatePanel(titleScreen.transform, "TopGoldRule", BastionPalette.WithAlpha(BastionPalette.GoldAccent, 0.72f), new Vector2(0.5f, 0.86f), new Vector2(0.5f, 0.86f), new Vector2(-280f, -1f), new Vector2(280f, 1f), ornateFrame: false);
+                }
+
+                var titleTmp = UIHelper.CreateText(titleScreen.transform, "GameTitle", "BASTION CORE", 96f, BastionPalette.GoldAccent, TextAlignmentOptions.Center, FontStyles.Bold);
+                SetAnchored(titleTmp.rectTransform, new Vector2(0.5f, 0.795f), new Vector2(0.5f, 0.795f), Vector2.zero, new Vector2(1150f, 114f), new Vector2(0.5f, 0.5f));
+                UIHelper.AddHardShadow(titleTmp.gameObject, BastionPalette.OutlineDark, 3f, -3f);
+
+                UIHelper.CreatePanel(titleScreen.transform, "BotGoldRule", BastionPalette.WithAlpha(BastionPalette.GoldAccent, 0.75f), new Vector2(0.5f, 0.725f), new Vector2(0.5f, 0.725f), new Vector2(-260f, -1f), new Vector2(260f, 1f), ornateFrame: false);
+
+                var subtitle = UIHelper.CreateText(titleScreen.transform, "Subtitle", "EXPEDITION 33 INSPIRED  •  ENDLESS TACTICAL TOWER DEFENSE", 19f, BastionPalette.TextPrimary, TextAlignmentOptions.Center, FontStyles.Bold);
+                SetAnchored(subtitle.rectTransform, new Vector2(0.5f, 0.690f), new Vector2(0.5f, 0.690f), Vector2.zero, new Vector2(1100f, 30f), new Vector2(0.5f, 0.5f));
             }
-
-            var titleTmp = UIHelper.CreateText(titleScreen.transform, "GameTitle", "BASTION CORE", 96f, BastionPalette.GoldAccent, TextAlignmentOptions.Center, FontStyles.Bold);
-            SetAnchored(titleTmp.rectTransform, new Vector2(0.5f, 0.795f), new Vector2(0.5f, 0.795f), Vector2.zero, new Vector2(1150f, 114f), new Vector2(0.5f, 0.5f));
-            UIHelper.AddHardShadow(titleTmp.gameObject, BastionPalette.OutlineDark, 3f, -3f);
-
-            UIHelper.CreatePanel(titleScreen.transform, "BotGoldRule", BastionPalette.WithAlpha(BastionPalette.GoldAccent, 0.75f), new Vector2(0.5f, 0.725f), new Vector2(0.5f, 0.725f), new Vector2(-260f, -1f), new Vector2(260f, 1f), ornateFrame: false);
-
-            var subtitle = UIHelper.CreateText(titleScreen.transform, "Subtitle", "EXPEDITION 33 INSPIRED  •  ENDLESS TACTICAL TOWER DEFENSE", 19f, BastionPalette.TextPrimary, TextAlignmentOptions.Center, FontStyles.Bold);
-            SetAnchored(subtitle.rectTransform, new Vector2(0.5f, 0.690f), new Vector2(0.5f, 0.690f), Vector2.zero, new Vector2(1100f, 30f), new Vector2(0.5f, 0.5f));
 
             // Record Badge Pill
             var bestPill = UIHelper.CreatePanel(titleScreen.transform, "BestWavePill", BastionPalette.WithAlpha(BastionPalette.PanelBg, 0.88f), new Vector2(0.5f, 0.632f), new Vector2(0.5f, 0.632f), new Vector2(-210f, -18f), new Vector2(210f, 18f), ornateFrame: true);
