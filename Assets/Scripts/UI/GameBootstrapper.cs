@@ -74,6 +74,9 @@ namespace BastionCore.UI
             // UI Controller
             var uiCtrl = CreateChild<BastionUIController>("BastionUIController");
             uiCtrl.Initialize(gm, cam);
+
+            // Start directly into gameplay (skip Main Menu)
+            gm.StartNewRun();
         }
 
         private T CreateChild<T>(string objName) where T : Component

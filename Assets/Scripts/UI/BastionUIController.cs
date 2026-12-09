@@ -1259,12 +1259,8 @@ namespace BastionCore.UI
             dsBtn.onClick.AddListener(ToggleOopTelemetry);
 
             var restartBtn = UIHelper.CreateButton(card, "RestartBtn", "RESTART EXPEDITION", BastionPalette.PanelCardBg, BastionPalette.GoldAccent, 18f, out _);
-            SetAnchored(restartBtn.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 112f), new Vector2(340f, 46f), new Vector2(0.5f, 0.5f));
+            SetAnchored(restartBtn.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 82f), new Vector2(340f, 48f), new Vector2(0.5f, 0.5f));
             restartBtn.onClick.AddListener(() => { TriggerFade(); gameManager.StartNewRun(); });
-
-            var titleBtn = UIHelper.CreateButton(card, "TitleBtn", "TITLE SCREEN", BastionPalette.PanelCardBg, BastionPalette.TextMuted, 17f, out _);
-            SetAnchored(titleBtn.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 52f), new Vector2(340f, 44f), new Vector2(0.5f, 0.5f));
-            titleBtn.onClick.AddListener(() => { TriggerFade(); gameManager.EnterTitleState(); });
 
             pauseScreen.SetActive(false);
         }
@@ -1282,12 +1278,8 @@ namespace BastionCore.UI
             SetAnchored(gameOverStatsText.rectTransform, new Vector2(0.5f, 0.54f), new Vector2(0.5f, 0.54f), Vector2.zero, new Vector2(520f, 130f), new Vector2(0.5f, 0.5f));
 
             var retryBtn = UIHelper.CreateButton(card, "RetryBtn", "NEW EXPEDITION", BastionPalette.GoldAccent, BastionPalette.OutlineDark, 24f, out _);
-            SetAnchored(retryBtn.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 108f), new Vector2(340f, 56f), new Vector2(0.5f, 0.5f));
+            SetAnchored(retryBtn.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 72f), new Vector2(340f, 56f), new Vector2(0.5f, 0.5f));
             retryBtn.onClick.AddListener(() => { TriggerFade(); gameManager.StartNewRun(); });
-
-            var titleBtn = UIHelper.CreateButton(card, "TitleBtn", "TITLE SCREEN", BastionPalette.PanelCardBg, BastionPalette.TextMuted, 18f, out _);
-            SetAnchored(titleBtn.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 44f), new Vector2(340f, 46f), new Vector2(0.5f, 0.5f));
-            titleBtn.onClick.AddListener(() => { TriggerFade(); gameManager.EnterTitleState(); });
 
             gameOverScreen.SetActive(false);
         }
