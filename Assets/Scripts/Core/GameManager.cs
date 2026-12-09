@@ -522,7 +522,7 @@ namespace BastionCore.Core
         public void RefreshSelectedRangeRing()
         {
             if (selectedCardIndex >= 0) return; // Placement ghost owns range ring while deploying
-            if (selectedDefender != null && selectedDefender.gameObject != null)
+            if (selectedDefender != null && selectedDefender.gameObject != null && selectedDefender.AttackRange > 0.05f)
             {
                 arenaRenderer?.ShowRangeIndicator(selectedDefender.transform.position, selectedDefender.AttackRange, selectedDefender.AccentColor);
             }
@@ -610,7 +610,7 @@ namespace BastionCore.Core
             HandleWorldPointerInput();
 
             // Keep range indicator synced as walking Heroes move.
-            if (selectedCardIndex < 0 && !armedGadget.HasValue && selectedDefender != null && selectedDefender.gameObject != null)
+            if (selectedCardIndex < 0 && !armedGadget.HasValue && selectedDefender != null && selectedDefender.gameObject != null && selectedDefender.AttackRange > 0.05f)
             {
                 arenaRenderer?.ShowRangeIndicator(selectedDefender.transform.position, selectedDefender.AttackRange, selectedDefender.AccentColor);
             }

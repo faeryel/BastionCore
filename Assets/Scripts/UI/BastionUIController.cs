@@ -673,7 +673,7 @@ namespace BastionCore.UI
             var tHeader = UIHelper.CreateText(towerShopRect, "Header", "MONOLITH UPGRADES  (GOLD)", 16f, BastionPalette.TowerPrimary, TextAlignmentOptions.Left, FontStyles.Bold);
             SetAnchored(tHeader.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(16f, -20f), new Vector2(-32f, 24f), new Vector2(0f, 0.5f));
 
-            TowerStatType[] statTypes = { TowerStatType.Damage, TowerStatType.FireRate, TowerStatType.Range, TowerStatType.MaxHealth };
+            TowerStatType[] statTypes = { TowerStatType.MaxHealth, TowerStatType.Armor, TowerStatType.Regen, TowerStatType.Fortify };
             for (int i = 0; i < statTypes.Length; i++)
             {
                 TowerStatType st = statTypes[i];
@@ -1917,17 +1917,24 @@ namespace BastionCore.UI
             else
             {
                 inspectorPortrait.sprite = ProceduralSpriteFactory.GetMainTowerSprite();
-                inspectorRoleTag.text = $"[CENTRAL CORE]  •  Lv.{def.Level}";
+                inspectorRoleTag.text = $"[SANCTUARY CORE]  •  Lv.{def.Level}";
                 inspectorRoleTag.color = BastionPalette.TowerPrimary;
                 UpdateInspectorHealthBar(gameManager.Tower.CurrentHealth, gameManager.Tower.MaxHealth);
 
                 inspectorStats.text =
-                    $"DMG: {def.Damage:0}   •   SPD: {def.FireRate:0.00}/s\n" +
-                    $"RANGE: {def.AttackRange:0.0}m";
-                inspectorNextSummary.text = "Upgrade Monolith stats with Gold in the Post-Wave Camp Shop.";
+                    $"ARMOR: {Mathf.RoundToInt(gameManager.Tower.ArmorReduction * 100f)}%   •   REGEN: {gameManager.Tower.RegenPerSecond:0.0}/s\n" +
+                    $"NON-COMBAT CORE  •  DEFENDED BY HEROES";
+                inspectorNextSummary.text = "Fortify Monolith HP, Armor & Regen in the Post-Wave Camp Shop.";
             }
 
-            inspectorStrategyLabel.text = $"TARGET: {def.TargetingStrategy.StrategyName.ToUpper()}";
+            if (inspectorStrategyBtn != null)
+            {
+                inspectorStrategyBtn.gameObject.SetActive(isHero);
+            }
+            if (isHero)
+            {
+                inspectorStrategyLabel.text = $"TARGET: {def.TargetingStrategy.StrategyName.ToUpper()}";
+            }
         }
 
         private void UpdateInspectorHealthBar(float current, float max)

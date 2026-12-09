@@ -40,16 +40,16 @@ namespace BastionCore.Combat
         public UpgradeCardDeck()
         {
             pool.Add(new UpgradeCardData(
-                "Gilded Caliber",
+                "Bastion Aegis",
                 "TOWER RELIC",
-                "Main Monolith gains +22% Attack Damage permanently.",
+                "Main Monolith gains +12% Damage Reduction & +40 Max HP.",
                 BastionPalette.TowerPrimary,
-                gm => gm.Tower.ApplyRelicDamageBonus(1.22f, 4f)));
+                gm => gm.Tower.ApplyRelicArmorBonus(0.12f, 40f)));
 
             pool.Add(new UpgradeCardData(
                 "Expedition Cadence",
                 "HASTE RELIC",
-                "Main Monolith & all deployed Heroes fire +15% faster.",
+                "All deployed Heroes attack +15% faster.",
                 BastionPalette.HeroArcher,
                 gm => gm.ApplyGlobalFireRateRelic(1.15f)));
 
@@ -74,7 +74,7 @@ namespace BastionCore.Combat
             pool.Add(new UpgradeCardData(
                 "Chiaroscuro Sight",
                 "RANGE RELIC",
-                "Main Monolith & all deployed Heroes gain +0.8m Attack Range.",
+                "All deployed Heroes gain +0.8m Attack Range.",
                 BastionPalette.HeroFrost,
                 gm => gm.ApplyGlobalRangeRelic(0.8f)));
 
@@ -88,16 +88,16 @@ namespace BastionCore.Combat
             pool.Add(new UpgradeCardData(
                 "Crimson Overdrive",
                 "OFFENSE RELIC",
-                "All deployed Heroes & Monolith gain +18% Attack Damage.",
+                "All deployed Heroes gain +18% Attack Damage.",
                 BastionPalette.HeroMage,
                 gm => gm.ApplyGlobalDamageRelic(1.18f)));
 
             pool.Add(new UpgradeCardData(
                 "Pictos: Rapid Brushwork",
                 "HASTE RELIC",
-                "Main Monolith gains +28% Attack Speed permanently.",
+                "All deployed Heroes gain +22% Attack Speed permanently.",
                 BastionPalette.HeroArcher,
-                gm => gm.Tower.ApplyStatRelic(1f, 1.28f, 0f)));
+                gm => gm.ApplyGlobalFireRateRelic(1.22f)));
 
             pool.Add(new UpgradeCardData(
                 "Lumiere War Chest",
@@ -124,7 +124,7 @@ namespace BastionCore.Combat
             pool.Add(new UpgradeCardData(
                 "Chroma Resonance",
                 "OFFENSE RELIC",
-                "Main Monolith & all Heroes gain +14% DMG and +10% Attack Speed.",
+                "All deployed Heroes gain +14% DMG and +10% Attack Speed.",
                 BastionPalette.HeroMage,
                 gm =>
                 {
@@ -133,11 +133,11 @@ namespace BastionCore.Combat
                 }));
 
             pool.Add(new UpgradeCardData(
-                "Monolith Overcharge",
+                "Monolith Sanctuary",
                 "TOWER RELIC",
-                "Main Monolith gains +30% Attack Damage & +1.2m Attack Range.",
+                "Main Monolith gains +4.0 HP/s Regen & restores 50% Core HP.",
                 BastionPalette.TowerPrimary,
-                gm => gm.Tower.ApplyStatRelic(1.30f, 1f, 1.2f)));
+                gm => gm.Tower.ApplyRelicRegenBonus(4.0f, 0.50f)));
 
             pool.Add(new UpgradeCardData(
                 "Nevron Bounty",

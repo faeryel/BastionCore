@@ -10,10 +10,10 @@ namespace BastionCore.Combat
 {
     public enum TowerStatType
     {
-        Damage,
-        FireRate,
-        Range,
-        MaxHealth
+        MaxHealth,
+        Armor,
+        Regen,
+        Fortify
     }
 
     public class TowerUpgradeStat
@@ -39,13 +39,15 @@ namespace BastionCore.Combat
         public void Reset() => StatLevel = 1;
     }
 
-    // Central Bastion Tower: Inherits DefenderBase (auto-attack + IUpgradeable + ITargetingStrategy) and implements IDamageable.
+    // Central Bastion Monolith: Non-combat sanctuary core (implements IDamageable & IHealable). Heroes defend it.
     public class MainTower : DefenderBase, IDamageable, IHealable
     {
         private readonly Dictionary<TowerStatType, TowerUpgradeStat> upgradeStats = new Dictionary<TowerStatType, TowerUpgradeStat>();
 
         private float currentHealth = 150f;
         private float maxHealth = 150f;
+        private float armorReduction = 0f;
+        private float regenPerSecond = 0f;
         private float hitFlashTimer;
         private CameraFeedback cameraFeedback;
         private Transform coreCrystal;
@@ -53,6 +55,8 @@ namespace BastionCore.Combat
         public float CollisionRadius => 0.85f;
         public float CurrentHealth => currentHealth;
         public float MaxHealth => maxHealth;
+        public float ArmorReduction => armorReduction;
+        public float RegenPerSecond => regenPerSecond;
         public bool IsAlive => currentHealth > 0f;
         public bool NeedsHealing => IsAlive && currentHealth < maxHealth - 0.5f;
         public override string DisplayName => "BASTION CORE";
@@ -76,10 +80,10 @@ namespace BastionCore.Combat
 
         private void InitStatDictionary()
         {
-            upgradeStats[TowerStatType.Damage] = new TowerUpgradeStat("Attack DMG", 25, 1.40f);
-            upgradeStats[TowerStatType.FireRate] = new TowerUpgradeStat("Attack SPD", 30, 1.45f);
-            upgradeStats[TowerStatType.Range] = new TowerUpgradeStat("Attack RNG", 25, 1.38f);
             upgradeStats[TowerStatType.MaxHealth] = new TowerUpgradeStat("Max HP + Heal", 25, 1.35f);
+            upgradeStats[TowerStatType.Armor] = new TowerUpgradeStat("Bastion Armor", 30, 1.42f, 12);
+            upgradeStats[TowerStatType.Regen] = new TowerUpgradeStat("Core Regen", 28, 1.40f);
+            upgradeStats[TowerStatType.Fortify] = new TowerUpgradeStat("Sanctuary Repair", 22, 1.25f, 20);
         }
 
         public void ResetTower()
@@ -90,11 +94,13 @@ namespace BastionCore.Combat
             }
 
             level = 1;
-            damage = 16f;
-            fireRate = 1.5f;
-            attackRange = 5.4f;
+            damage = 0f;
+            fireRate = 0f;
+            attackRange = 0f;
             maxHealth = 150f;
             currentHealth = maxHealth;
+            armorReduction = 0f;
+            regenPerSecond = 0f;
             attackCooldown = 0f;
             hitFlashTimer = 0f;
 
@@ -118,24 +124,28 @@ namespace BastionCore.Combat
             coreSr.sprite = ProceduralSpriteFactory.GetPixelRing("TowerHalo", 32, BastionPalette.WithAlpha(BastionPalette.TowerCore, 0.65f), 0.80f, 0.96f);
             coreSr.sortingOrder = 9;
             coreGo.transform.localScale = Vector3.one * 0.75f;
-
-            // Rotating gilded pixel-art barrel
-            var pivotGo = new GameObject("TurretPivot");
-            pivotGo.transform.SetParent(transform, false);
-            turretPivot = pivotGo.transform;
-
-            var barrelGo = new GameObject("Barrel");
-            barrelGo.transform.SetParent(turretPivot, false);
-            barrelGo.transform.localPosition = new Vector3(0.42f, 0f, 0f);
-            var barrelSr = barrelGo.AddComponent<SpriteRenderer>();
-            barrelSr.sprite = ProceduralSpriteFactory.GetTowerBarrelSprite();
-            barrelSr.sortingOrder = 11;
-            barrelGo.transform.localScale = Vector3.one * 0.85f;
         }
 
-        public void ApplyRelicDamageBonus(float mult, float flatAdd)
+        public void ApplyRelicArmorBonus(float extraArmor, float extraMaxHp)
         {
-            damage = Mathf.Round(damage * mult + flatAdd);
+            armorReduction = Mathf.Clamp(armorReduction + extraArmor, 0f, 0.65f);
+            if (extraMaxHp > 0f)
+            {
+                maxHealth += extraMaxHp;
+                currentHealth = Mathf.Min(maxHealth, currentHealth + extraMaxHp);
+                OnHealthChanged?.Invoke(currentHealth, maxHealth);
+            }
+            OnStatsChanged?.Invoke();
+        }
+
+        public void ApplyRelicRegenBonus(float extraRegen, float healFraction)
+        {
+            regenPerSecond += extraRegen;
+            if (healFraction > 0f)
+            {
+                currentHealth = Mathf.Min(maxHealth, currentHealth + maxHealth * healFraction);
+                OnHealthChanged?.Invoke(currentHealth, maxHealth);
+            }
             OnStatsChanged?.Invoke();
         }
 
@@ -160,37 +170,29 @@ namespace BastionCore.Combat
                 bodyRenderer.color = hitFlashTimer > 0f ? BastionPalette.DangerRed : Color.white;
             }
 
-            if (IsAlive)
+            // Passive Monolith HP regeneration (no auto-attack)
+            if (IsAlive && regenPerSecond > 0f && currentHealth < maxHealth)
             {
-                base.Update();
+                currentHealth = Mathf.Min(maxHealth, currentHealth + regenPerSecond * Time.deltaTime);
+                OnHealthChanged?.Invoke(currentHealth, maxHealth);
             }
         }
 
         protected override void PerformAttack(EnemyBase target)
         {
-            if (poolManager == null || target == null) return;
-
-            Vector3 spawnPos = turretPivot != null
-                ? turretPivot.position + turretPivot.right * 0.65f
-                : transform.position;
-
-            GameObject projGo = poolManager.Spawn(Projectile.PoolKey, spawnPos, Quaternion.identity);
-            projGo.GetComponent<Projectile>().Launch(
-                poolManager, waveManager, audioManager, target,
-                damage, 12.5f, ProjectileKind.TowerBolt);
-
-            audioManager?.PlayTowerShot();
+            // Monolith is a non-combat sanctuary core and does not fire projectiles.
         }
 
         public void TakeDamage(float amount)
         {
             if (!IsAlive || amount <= 0f) return;
 
-            currentHealth = Mathf.Max(0f, currentHealth - amount);
+            float mitigated = amount * (1f - armorReduction);
+            currentHealth = Mathf.Max(0f, currentHealth - mitigated);
             hitFlashTimer = 0.14f;
             cameraFeedback?.Shake(0.18f, 0.22f);
             audioManager?.PlayTowerHit();
-            floatingText?.Show(transform.position + Vector3.up * 0.9f, $"-{Mathf.RoundToInt(amount)}", BastionPalette.DangerRed, 3.3f, 0.75f);
+            floatingText?.Show(transform.position + Vector3.up * 0.9f, $"-{Mathf.RoundToInt(mitigated)}", BastionPalette.DangerRed, 3.3f, 0.75f);
 
             OnHealthChanged?.Invoke(currentHealth, maxHealth);
 
@@ -214,14 +216,12 @@ namespace BastionCore.Combat
 
         public (string before, string after) GetStatBeforeAfter(TowerStatType statType)
         {
-            TowerUpgradeStat stat = upgradeStats[statType];
-            int nextLv = stat.StatLevel + 1;
             return statType switch
             {
-                TowerStatType.Damage => ($"{damage:0}", $"{Mathf.Round(damage + 6f + nextLv * 1.5f):0}"),
-                TowerStatType.FireRate => ($"{fireRate:0.0}/s", $"{fireRate + 0.25f:0.0}/s"),
-                TowerStatType.Range => ($"{attackRange:0.0}m", $"{attackRange + 0.55f:0.0}m"),
-                _ => ($"{maxHealth:0}", $"{maxHealth + 45f:0}")
+                TowerStatType.MaxHealth => ($"{maxHealth:0}", $"{maxHealth + 45f:0}"),
+                TowerStatType.Armor => ($"{Mathf.RoundToInt(armorReduction * 100f)}%", $"{Mathf.RoundToInt(Mathf.Min(0.65f, armorReduction + 0.05f) * 100f)}%"),
+                TowerStatType.Regen => ($"{regenPerSecond:0.0}/s", $"{regenPerSecond + 1.5f:0.0}/s"),
+                _ => ($"{Mathf.CeilToInt(currentHealth)}/{maxHealth:0}", $"{Mathf.CeilToInt(Mathf.Min(maxHealth + 15f, currentHealth + 110f))}/{maxHealth + 15f:0}")
             };
         }
 
@@ -238,23 +238,25 @@ namespace BastionCore.Combat
 
             switch (statType)
             {
-                case TowerStatType.Damage:
-                    damage = Mathf.Round(damage + 6f + stat.StatLevel * 1.5f);
-                    floatingText?.Show(transform.position + Vector3.up * 1.0f, $"DMG {damage:0}!", BastionPalette.TowerPrimary, 3.3f, 0.85f);
-                    break;
-                case TowerStatType.FireRate:
-                    fireRate += 0.25f;
-                    floatingText?.Show(transform.position + Vector3.up * 1.0f, $"SPD {fireRate:0.0}/s!", BastionPalette.TowerPrimary, 3.3f, 0.85f);
-                    break;
-                case TowerStatType.Range:
-                    attackRange += 0.55f;
-                    floatingText?.Show(transform.position + Vector3.up * 1.0f, $"RNG {attackRange:0.0}!", BastionPalette.TowerPrimary, 3.3f, 0.85f);
-                    break;
                 case TowerStatType.MaxHealth:
                     maxHealth += 45f;
                     currentHealth = Mathf.Min(maxHealth, currentHealth + 65f);
                     OnHealthChanged?.Invoke(currentHealth, maxHealth);
                     floatingText?.Show(transform.position + Vector3.up * 1.0f, $"+45 MAX HP!", BastionPalette.SuccessGreen, 3.3f, 0.85f);
+                    break;
+                case TowerStatType.Armor:
+                    armorReduction = Mathf.Clamp(armorReduction + 0.05f, 0f, 0.65f);
+                    floatingText?.Show(transform.position + Vector3.up * 1.0f, $"ARMOR {Mathf.RoundToInt(armorReduction * 100f)}%!", BastionPalette.TowerPrimary, 3.3f, 0.85f);
+                    break;
+                case TowerStatType.Regen:
+                    regenPerSecond += 1.5f;
+                    floatingText?.Show(transform.position + Vector3.up * 1.0f, $"REGEN {regenPerSecond:0.0}/s!", BastionPalette.SuccessGreen, 3.3f, 0.85f);
+                    break;
+                case TowerStatType.Fortify:
+                    maxHealth += 15f;
+                    currentHealth = Mathf.Min(maxHealth, currentHealth + 110f);
+                    OnHealthChanged?.Invoke(currentHealth, maxHealth);
+                    floatingText?.Show(transform.position + Vector3.up * 1.0f, $"REPAIRED +110 HP!", BastionPalette.SuccessGreen, 3.3f, 0.85f);
                     break;
             }
 
