@@ -11,7 +11,7 @@ using UnityEngine.UI;
 
 namespace BastionCore.UI
 {
-    // GI241 HCI & UX/UI Redesign for Bastion Core: - Gestalt 3-Zone Top HUD:
+    // UX/UI Controller for Bastion Core: - Gestalt 3-Zone Top HUD:
     public class BastionUIController : MonoBehaviour
     {
         private GameManager gameManager;
