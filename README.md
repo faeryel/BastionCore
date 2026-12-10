@@ -1,6 +1,6 @@
 # Bastion Core
 
-2D Endless Wave Tower Defense made with Unity 6 (URP / WebGL) for **GI161 (Data Structures & OOP for Games)**, **GI241 (HCI/UX)**, and the [Data Structures for Game 2026 Jam](https://itch.io/jam/data-structures-for-game-2026) on itch.io.
+2D Endless Wave Tower Defense made with Unity 6 (URP / WebGL) for **GI161 (Data Structures & OOP for Games)**, and the [Data Structures for Game 2026 Jam](https://itch.io/jam/data-structures-for-game-2026) on itch.io.
 
 ## About the Game
 
